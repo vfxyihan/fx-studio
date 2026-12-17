@@ -1,0 +1,29 @@
+:root{
+  color-scheme:dark;
+  --bg:#111419;--dark:#111419;--panel:#1a1f26;--card:#1a1f26;--panel2:#242b35;
+  --line:#303943;--txt:#dfe6ee;--ink:#dfe6ee;--dim:#95a3b6;
+  --acc:#76ddcb;--amber:#76ddcb;--amber-soft:#183b3c;--amber-line:#317b76;
+  --color-primary:#76ddcb;--color-primary-hover:#99efdf;--color-primary-light:#183b3c;
+  --color-bg:#111419;--color-surface:#1a1f26;--color-border:#303943;
+}
+body{font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+header,header.app-header{padding:14px 22px;min-height:auto}
+header .back,header .tag{white-space:nowrap}
+.embedded header .back,.embedded header .tag{display:none}
+.embedded header h1,.embedded header .logo h1{display:none}
+.embedded header .sub,.embedded header p,.embedded header .subtitle{margin:0;font-size:13px;color:#a9b6c8}
+.embedded header,.embedded header.app-header{padding:10px 20px;margin:0;border-bottom:1px solid var(--line);background:var(--panel)}
+.btn.primary:not(:disabled),.btn-primary:not(:disabled),.mode-tab.active:not(:disabled),.mode-tab.active:hover{background:#76ddcb;border-color:#76ddcb;color:#102926}
+.btn-primary:not(:disabled):hover,.btn.primary:not(:disabled):hover{background:#91ebdb;color:#102926}
+.btn.fx-send{display:block;width:100%;font-size:13px;padding:9px 8px;cursor:pointer;background:#183b3c;color:#90f1dc;border:1px solid #317b76;border-radius:7px;margin-top:7px}
+.btn.fx-send:hover{border-color:#76ddcb;color:white}
+.btn.fx-send[hidden]{display:none}
+.btn.fx-send:disabled{opacity:.5;cursor:wait}
+.sprite-result-actions{flex-wrap:wrap}
+.sprite-result-actions .fx-send{width:auto;margin:0}
+input{accent-color:#76ddcb}
+.fill-btn.active{color:#102926}
+#fillName{color:#a8b8cc!important}
+main>*{min-width:0}
+@media(max-width:900px){.container{max-width:100%;grid-template-columns:minmax(250px,304px) minmax(0,1fr);padding:12px;gap:12px}main{grid-template-columns:260px minmax(0,1fr);padding:12px;gap:12px}}
+@media(max-width:650px){main,.container{display:flex;flex-direction:column}header,.embedded header{padding:9px 12px}.embedded header .sub,.embedded header p{font-size:12px}}

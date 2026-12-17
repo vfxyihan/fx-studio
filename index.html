@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>纹光 / FX Studio 04</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>纹光 / FX Studio 05</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#111419;color:#dfE6ee;font:13px "Segoe UI","Microsoft YaHei",sans-serif;--hi:#76ddcb;--dim:#95a3b6;--border:#303640;height:100dvh;min-height:636px;display:flex;flex-direction:column}header,footer,.row,.bar,.line,.group,.tabs,.layer{display:flex;align-items:center;gap:7px}header,footer{padding:11px 17px;background:#1a1f26;border-bottom:1px solid var(--border)}footer{border-top:1px solid var(--border);border-bottom:none}header b{font-size:18px;letter-spacing:2px}em{color:var(--hi);font-style:normal}small,.note{font-size:12px;color:var(--dim)}i{flex:1}button,select,input{font:inherit;color:inherit;border:1px solid #333c48;background:#242b35;border-radius:6px;padding:6px 9px;min-width:0}button,select{cursor:pointer;white-space:nowrap}button:hover,select:hover{border-color:var(--hi);color:white;background:#303b45}button.on,.on{background:#183b3c;color:#90f1dc;border-color:#317b76}button:disabled{opacity:.36;cursor:default}button.primary{background:var(--hi);color:#12211f;font-weight:bold;border:none;padding:9px 24px}select{max-width:140px}input[type=color]{width:43px;height:29px;padding:2px;cursor:pointer}input[type=number]{width:66px;text-align:right;padding:4px;background:#151a20;font:12px Consolas,monospace;color:#c0ddd9;appearance:textfield}input::-webkit-inner-spin-button{appearance:none}input[type=range]{padding:0;width:100%;height:4px;margin:0;accent-color:var(--hi);cursor:pointer}input[type=checkbox]{accent-color:var(--hi)}
 main{display:grid;grid-template-columns:minmax(400px,1fr) clamp(375px,39vw,460px);flex:1;min-height:0}article,aside{display:flex;flex-direction:column;min-height:0;padding:13px;gap:10px}aside{background:#1a1f26;border-left:1px solid var(--border);padding:13px 0 0}aside>.row,aside>.tabs{padding:0 14px}#stage{position:relative;flex:1;display:grid;place-items:center;min-height:100px;container-type:size;overflow:hidden;border:1px solid #292f37;background:#0c0e12;border-radius:9px}canvas{width:min(96cqw,96cqh);aspect-ratio:1;touch-action:none;cursor:grab;background:repeating-conic-gradient(#333840 0 25%,#292e34 0 50%) 0/16px 16px}canvas:active{cursor:grabbing}#types{display:grid;gap:5px;grid-template-columns:repeat(5,1fr)}#types button{display:flex;align-items:center;gap:7px;padding:4px 6px}#types img{height:34px;width:34px;background:#11141a;border-radius:4px}#layers{max-height:113px;overflow:auto;display:flex;flex-direction:column-reverse;gap:4px;padding:0 14px;flex-shrink:0}.layer{border-radius:7px;border:1px solid #313842;padding:3px 6px}.layer button{flex:1;text-align:left;background:transparent;border:0}.layer select{font-size:12px;padding:4px;color:#e3ecf3}.tabs button{flex:1}.tabs{border-bottom:1px solid var(--border);padding-bottom:10px!important}.group{font-weight:bold;padding:12px 0 8px;color:#b2bfcc;letter-spacing:.5px}.group:not(:first-child){margin-top:12px;border-top:1px solid var(--border)}#params{overflow:auto;flex:1;padding:0 16px 20px;scrollbar-gutter:stable}.line{min-height:34px;gap:10px}.line span{width:94px;flex-shrink:0;color:#c0cbd8}.line span[title]{cursor:pointer}.line button{flex:1;font-size:12px;padding:5px 7px}.line .switch{max-width:59px}.line select{flex:1}.group button{font-weight:400}#msg{font-size:12px;max-width:36vw;color:var(--hi)}#note{padding:10px 0;line-height:1.7}*{scrollbar-width:thin;scrollbar-color:#42505f transparent}#branding{font:600 11px Consolas;letter-spacing:1.8px;color:#a5b6c9}#warn{position:absolute;max-width:80%;color:#ffbba1;background:#20242c;padding:12px;white-space:pre-wrap}#warn:empty{display:none}svg{flex-shrink:0}#stage small{position:absolute;left:9px;bottom:8px;pointer-events:none;background:#17191db8;padding:3px 6px;border-radius:4px;font:11px Consolas}
@@ -8,8 +8,30 @@ main{display:grid;grid-template-columns:minmax(400px,1fr) clamp(375px,39vw,460px
 .line{gap:7px}.line .resetOne,.resetOne{flex:none;display:grid;place-items:center;width:24px;height:25px;font:17px Arial;padding:0;color:#a6b5c6;background:transparent;border:1px solid transparent}.resetOne:hover,.resetOne.changed{color:var(--hi);border-color:#365b5c;background:#1a3034}
 .line span{width:88px}.line input[type=range]{flex:1}.line input[type=number]{width:61px}
 #bg{max-width:88px}.line .resetOne:focus-visible{outline:1px solid var(--hi)}
+#kitOpen{display:flex;align-items:center;gap:6px;background:#173435;color:#85e5d4;border-color:#315f5d;margin-left:8px}
+#kitOpen:hover,#kitOpen:has(+ :popover-open){border-color:var(--hi)}
+#kitMenu{position:fixed;inset:auto;margin:0;padding:6px;width:min(300px,90vw);max-height:75dvh;background:#1b212a;color:inherit;border:1px solid #394452;border-radius:12px;box-shadow:0 16px 50px #03060899}
+#kitMenu button{width:100%;text-align:left;padding:11px;display:grid;grid-template-columns:34px 1fr;gap:4px 9px;background:none;border-color:transparent;align-items:center}
+#kitMenu button:hover,#kitMenu button:focus-visible{background:#26343d}
+#kitMenu strong{font-size:14px}#kitMenu small{white-space:normal}
+#kitMenu svg{grid-row:span 2;color:#82e3d2}
+#kitDialog{position:fixed;inset:0;padding:0;margin:0;border:0;width:100%;height:100dvh;max-width:none;max-height:none;background:#111419;color:inherit}
+#kitDialog[open]{display:flex;flex-direction:column}
+body:has(#kitDialog[open]){overflow:hidden}
+#kitNav{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:10px 16px;background:#1a1f26;border-bottom:1px solid var(--border)}
+#kitNav nav{display:flex;gap:4px;flex-wrap:wrap}
+#kitNav nav button{background:none;border-color:transparent;color:#acb7c6}
+#kitNav nav button[aria-pressed=true]{color:#8debd9;background:#183b3c;border-color:#317b76}
+#kitNav nav button:hover{color:white;background:#26343d}
+#kitBack{margin-right:12px}
+#kitCanvas{padding:7px 12px}
+#kitDialog iframe{width:100%;flex:1;min-height:0;border:0;background:#111419}
+#kitStatus{font-size:12px;color:#b8c5d3}
+@media(max-width:960px){#kitNav{padding:8px}#kitBack{margin-right:0}#kitOpen{margin-left:0}#kitNav button{font-size:12px}header{flex-wrap:wrap}#kitStatus:empty{display:none}}
+@media(max-width:680px){#kitNav nav{order:5;width:100%;justify-content:space-between}#kitNav nav button{padding:6px 3px}#kitStatus{max-width:35vw}}
 </style>
-<header><svg width="30" height="30" viewBox="0 0 32 32"><path fill="#79e7d1" d="M16 0Q16 16 32 16Q16 16 16 32Q16 16 0 16Q16 16 16 0"/><circle cx="25" cy="6" r="3" fill="#79e7d1"/></svg><b>纹光</b><span id="branding">FX STUDIO / 04</span><i></i><button id="undo" title="Ctrl+Z">撤销</button><button id="redo" title="Ctrl+Y">重做</button><select id="pres"></select><button id="save">存预设</button><button id="open">打开工程</button><button id="project">存工程</button></header>
+<header><svg width="30" height="30" viewBox="0 0 32 32"><path fill="#79e7d1" d="M16 0Q16 16 32 16Q16 16 16 32Q16 16 0 16Q16 16 16 0"/><circle cx="25" cy="6" r="3" fill="#79e7d1"/></svg><b>纹光</b><span id="branding">FX STUDIO / 05</span><button id="kitOpen" popovertarget="kitMenu"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><path d="M15 11v8m-4-4h8"/></svg>工具箱 ▾</button><div id="kitMenu" popover aria-label="贴图工具箱"></div><i></i><button id="undo" title="Ctrl+Z">撤销</button><button id="redo" title="Ctrl+Y">重做</button><select id="pres"></select><button id="save">存预设</button><button id="open">打开工程</button><button id="project">存工程</button></header>
+<dialog id="kitDialog" aria-label="贴图工具箱"><div id="kitNav"><button id="kitBack" title="保留工作进度，返回编辑器">← 返回纹光</button><nav aria-label="选择工具"></nav><i></i><span id="kitStatus" role="status"></span><button id="kitCanvas" class="primary" title="按导出分辨率导入当前画布的透明 PNG，替换工具中的原图">使用当前画布</button></div></dialog>
 <main><article><div class="row"><button id="tile">平铺 1×1</button><button id="guide">参考线</button><select id="bg" aria-label="预览背景" title="只影响预览，导出背景在下方选择"><option value="check">透明底</option><option value="black">黑底</option><option value="gray">灰底</option></select><i></i><button id="fit">重置视图</button><select id="quality" title="预览分辨率"><option>256</option><option selected>512</option><option>1024</option></select></div>
 <div id="stage" title="滚轮缩放 · 拖动平移 · Shift 拖动图层 · 双击复位"><canvas id="cv" width="512" height="512"></canvas><small id="zoom">100%</small><div id="warn"></div></div>
 <div class="row"><b>生成器</b><small class="wide">替换选中层 · ＋ 可叠加新层</small><i></i><button id="imp">导入图片</button><button id="reset">重置本层</button></div><div id="types"></div></article>
@@ -800,7 +822,7 @@ cv.onpointermove=e=>{if(!drag)return
  else{ox=drag.ox+dx;oy=drag.oy+dy;preview(false)}}
 cv.onlostpointercapture=()=>{if(drag?.change)panel();drag=null};cv.ondblclick=fit
 cv.onwheel=e=>{e.preventDefault();let s=clamp(scale*Math.exp(-e.deltaY*.0013),.25,8),x=e.offsetX/cv.clientWidth-.5,y=e.offsetY/cv.clientHeight-.5;ox=x-(x-ox)*s/scale;oy=y-(y-oy)*s/scale;scale=s;preview(false)}
-document.onkeydown=e=>{if(e.isComposing||!(e.ctrlKey||e.metaKey))return
+document.onkeydown=e=>{if($('kitDialog').open||e.isComposing||!(e.ctrlKey||e.metaKey))return
  let k=e.key.toLowerCase()
  if(k==='c'&&e.target.matches('input,select,textarea'))return
  if(!['z','y','s','c'].includes(k))return
@@ -819,6 +841,85 @@ function init(){
  }catch(e){$('warn').textContent=e.message}
 }
 init()
+// Tools load on demand. Keep frames mounted to preserve work across tab switches.
+;(()=>{
+ const menu=$('kitMenu'),dialog=$('kitDialog'),nav=dialog.querySelector('nav')
+ const take=$('kitCanvas'),status=$('kitStatus')
+ const items=[
+ ['刀光拉直','沿曲线展开条带，提取透明刀光','slash.html','M3 22Q5 6 25 4Q10 9 3 22Z M6 24H25'],
+ ['圆形法阵提取','拟合椭圆，展平并提取法阵','magic-circle.html','M26 14a12 12 0 1 1-24 0a12 12 0 1 1 24 0M14 4L23 19H5Z M14 24L5 9H23Z'],
+ ['精灵图生成','视频抽帧、拼图与 ZIP 导出','sprites.html','M3 3H12V12H3Z M16 3H25V12H16Z M3 16H12V25H3Z M17 16L25 20.5L17 25Z'],
+ ['一键遮罩','黑白遮罩、Sobel 边缘与 Alpha 输出','mask-tool.html','M25 14a11 11 0 1 1-22 0a11 11 0 1 1 22 0 M14 3V25M18 5V23M22 7V21']
+ ]
+ const frames=[],tabs=[]
+ const origin=location.protocol==='file:'?'*':location.origin
+ let selected=-1
+ items.forEach(([name,note,url,path],id)=>{
+   let entry=document.createElement('button'),tab=document.createElement('button')
+   entry.innerHTML='<svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="'+path+'"/></svg><strong>'+name+'</strong><small>'+note+'</small>'
+   tab.textContent=name
+   menu.append(entry);nav.append(tab);tabs.push(tab)
+   entry.onclick=tab.onclick=()=>openTool(id)
+ })
+ menu.addEventListener('beforetoggle',()=>{
+   const r=$('kitOpen').getBoundingClientRect()
+   menu.style.left=Math.max(5,Math.min(innerWidth-320,r.left))+'px'
+   menu.style.top=r.bottom+7+'px'
+ })
+ function openTool(id){
+   if(menu.matches(':popover-open'))menu.hidePopover()
+   if(!dialog.open)dialog.showModal()
+   selected=id
+   let frame=frames[id]
+   if(!frame){
+     frame=frames[id]=document.createElement('iframe')
+     frame.title=items[id][0]
+     frame.src=items[id][2]
+     dialog.append(frame)
+   }
+   frames.forEach((f,j)=>f.hidden=id!==j)
+   tabs.forEach((t,j)=>t.setAttribute('aria-pressed',id===j))
+   take.hidden=id===2
+   take.disabled=!frame.dataset.ready
+   status.textContent=take.disabled?'加载中…':''
+   tabs[id].focus()
+ }
+ $('kitBack').onclick=()=>dialog.close()
+ dialog.onclose=()=>{$('kitOpen').focus()}
+ take.onclick=async()=>{
+   const frame=frames[selected]
+   take.disabled=true;status.textContent='正在读取画布…'
+   try{
+     const blob=await new Promise(resolve=>render(+$('res').value).toBlob(resolve,'image/png'))
+     if(frame!==frames[selected]||!dialog.open)return
+     if(!blob)throw Error()
+     frame.contentWindow.postMessage({type:'fx:source',blob},origin)
+     status.textContent='已发送到工具'
+   }catch{status.textContent='读取失败，请降低导出分辨率重试'}
+   finally{if(frame===frames[selected])take.disabled=false}
+ }
+ window.addEventListener('message',async e=>{
+   const frame=frames.find(f=>f&&f.contentWindow===e.source)
+   if(!frame||e.origin!==(origin==='*'?'null':origin))return
+   if(e.data?.type==='fx:ready'){
+     frame.dataset.ready='1'
+     if(frame===frames[selected]){take.disabled=false;status.textContent=''}
+     return
+   }
+   if(frame!==frames[selected]||!dialog.open)return
+   if(e.data?.type==='fx:back'){dialog.close();return}
+   const blob=e.data?.blob
+   if(e.data?.type!=='fx:add'||!(blob instanceof Blob)||!/^image\/(png|jpeg|webp)$/.test(blob.type))return
+   status.textContent='正在添加图层…'
+   try{
+     const src=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)})
+     await decode(src)
+     add({...fresh(10),src})
+     if(frame===frames[selected]&&dialog.open)dialog.close()
+     msg('已添加图片图层 · 可撤销')
+   }catch{status.textContent='添加失败，请降低输出尺寸后重试'}
+ })
+})()
 
 
 </script></html>

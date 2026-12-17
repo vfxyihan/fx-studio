@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>纹光 / FX Studio 05</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>纹光 / FX Studio 06</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#111419;color:#dfE6ee;font:13px "Segoe UI","Microsoft YaHei",sans-serif;--hi:#76ddcb;--dim:#95a3b6;--border:#303640;height:100dvh;min-height:636px;display:flex;flex-direction:column}header,footer,.row,.bar,.line,.group,.tabs,.layer{display:flex;align-items:center;gap:7px}header,footer{padding:11px 17px;background:#1a1f26;border-bottom:1px solid var(--border)}footer{border-top:1px solid var(--border);border-bottom:none}header b{font-size:18px;letter-spacing:2px}em{color:var(--hi);font-style:normal}small,.note{font-size:12px;color:var(--dim)}i{flex:1}button,select,input{font:inherit;color:inherit;border:1px solid #333c48;background:#242b35;border-radius:6px;padding:6px 9px;min-width:0}button,select{cursor:pointer;white-space:nowrap}button:hover,select:hover{border-color:var(--hi);color:white;background:#303b45}button.on,.on{background:#183b3c;color:#90f1dc;border-color:#317b76}button:disabled{opacity:.36;cursor:default}button.primary{background:var(--hi);color:#12211f;font-weight:bold;border:none;padding:9px 24px}select{max-width:140px}input[type=color]{width:43px;height:29px;padding:2px;cursor:pointer}input[type=number]{width:66px;text-align:right;padding:4px;background:#151a20;font:12px Consolas,monospace;color:#c0ddd9;appearance:textfield}input::-webkit-inner-spin-button{appearance:none}input[type=range]{padding:0;width:100%;height:4px;margin:0;accent-color:var(--hi);cursor:pointer}input[type=checkbox]{accent-color:var(--hi)}
 main{display:grid;grid-template-columns:minmax(400px,1fr) clamp(375px,39vw,460px);flex:1;min-height:0}article,aside{display:flex;flex-direction:column;min-height:0;padding:13px;gap:10px}aside{background:#1a1f26;border-left:1px solid var(--border);padding:13px 0 0}aside>.row,aside>.tabs{padding:0 14px}#stage{position:relative;flex:1;display:grid;place-items:center;min-height:100px;container-type:size;overflow:hidden;border:1px solid #292f37;background:#0c0e12;border-radius:9px}canvas{width:min(96cqw,96cqh);aspect-ratio:1;touch-action:none;cursor:grab;background:repeating-conic-gradient(#333840 0 25%,#292e34 0 50%) 0/16px 16px}canvas:active{cursor:grabbing}#types{display:grid;gap:5px;grid-template-columns:repeat(5,1fr)}#types button{display:flex;align-items:center;gap:7px;padding:4px 6px}#types img{height:34px;width:34px;background:#11141a;border-radius:4px}#layers{max-height:113px;overflow:auto;display:flex;flex-direction:column-reverse;gap:4px;padding:0 14px;flex-shrink:0}.layer{border-radius:7px;border:1px solid #313842;padding:3px 6px}.layer button{flex:1;text-align:left;background:transparent;border:0}.layer select{font-size:12px;padding:4px;color:#e3ecf3}.tabs button{flex:1}.tabs{border-bottom:1px solid var(--border);padding-bottom:10px!important}.group{font-weight:bold;padding:12px 0 8px;color:#b2bfcc;letter-spacing:.5px}.group:not(:first-child){margin-top:12px;border-top:1px solid var(--border)}#params{overflow:auto;flex:1;padding:0 16px 20px;scrollbar-gutter:stable}.line{min-height:34px;gap:10px}.line span{width:94px;flex-shrink:0;color:#c0cbd8}.line span[title]{cursor:pointer}.line button{flex:1;font-size:12px;padding:5px 7px}.line .switch{max-width:59px}.line select{flex:1}.group button{font-weight:400}#msg{font-size:12px;max-width:36vw;color:var(--hi)}#note{padding:10px 0;line-height:1.7}*{scrollbar-width:thin;scrollbar-color:#42505f transparent}#branding{font:600 11px Consolas;letter-spacing:1.8px;color:#a5b6c9}#warn{position:absolute;max-width:80%;color:#ffbba1;background:#20242c;padding:12px;white-space:pre-wrap}#warn:empty{display:none}svg{flex-shrink:0}#stage small{position:absolute;left:9px;bottom:8px;pointer-events:none;background:#17191db8;padding:3px 6px;border-radius:4px;font:11px Consolas}
@@ -29,8 +29,13 @@ body:has(#kitDialog[open]){overflow:hidden}
 #kitStatus{font-size:12px;color:#b8c5d3}
 @media(max-width:960px){#kitNav{padding:8px}#kitBack{margin-right:0}#kitOpen{margin-left:0}#kitNav button{font-size:12px}header{flex-wrap:wrap}#kitStatus:empty{display:none}}
 @media(max-width:680px){#kitNav nav{order:5;width:100%;justify-content:space-between}#kitNav nav button{padding:6px 3px}#kitStatus{max-width:35vw}}
+#stage{min-height:160px}
+#kitOpen{margin-left:0}
+
+.moduleHeader{position:sticky;top:0;background:#1a1f26;z-index:4;border-bottom:1px solid var(--border);padding:9px 0}
+.moduleHeader button{font-size:12px;color:var(--hi);white-space:nowrap}
 </style>
-<header><svg width="30" height="30" viewBox="0 0 32 32"><path fill="#79e7d1" d="M16 0Q16 16 32 16Q16 16 16 32Q16 16 0 16Q16 16 16 0"/><circle cx="25" cy="6" r="3" fill="#79e7d1"/></svg><b>纹光</b><span id="branding">FX STUDIO / 05</span><button id="kitOpen" popovertarget="kitMenu"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><path d="M15 11v8m-4-4h8"/></svg>工具箱 ▾</button><div id="kitMenu" popover aria-label="贴图工具箱"></div><i></i><button id="undo" title="Ctrl+Z">撤销</button><button id="redo" title="Ctrl+Y">重做</button><select id="pres"></select><button id="save">存预设</button><button id="open">打开工程</button><button id="project">存工程</button></header>
+<header><svg width="30" height="30" viewBox="0 0 32 32"><path fill="#79e7d1" d="M16 0Q16 16 32 16Q16 16 16 32Q16 16 0 16Q16 16 16 0"/><circle cx="25" cy="6" r="3" fill="#79e7d1"/></svg><b>纹光</b><span id="branding">FX STUDIO / 06</span><button id="kitOpen" popovertarget="kitMenu"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><path d="M15 11v8m-4-4h8"/></svg>工具箱 ▾</button><div id="kitMenu" popover aria-label="贴图工具箱"></div><i></i><button id="undo" title="Ctrl+Z">撤销</button><button id="redo" title="Ctrl+Y">重做</button><select id="pres"></select><button id="save">存预设</button><button id="open">打开工程</button><button id="project">存工程</button></header>
 <dialog id="kitDialog" aria-label="贴图工具箱"><div id="kitNav"><button id="kitBack" title="保留工作进度，返回编辑器">← 返回纹光</button><nav aria-label="选择工具"></nav><i></i><span id="kitStatus" role="status"></span><button id="kitCanvas" class="primary" title="按导出分辨率导入当前画布的透明 PNG，替换工具中的原图">使用当前画布</button></div></dialog>
 <main><article><div class="row"><button id="tile">平铺 1×1</button><button id="guide">参考线</button><select id="bg" aria-label="预览背景" title="只影响预览，导出背景在下方选择"><option value="check">透明底</option><option value="black">黑底</option><option value="gray">灰底</option></select><i></i><button id="fit">重置视图</button><select id="quality" title="预览分辨率"><option>256</option><option selected>512</option><option>1024</option></select></div>
 <div id="stage" title="滚轮缩放 · 拖动平移 · Shift 拖动图层 · 双击复位"><canvas id="cv" width="512" height="512"></canvas><small id="zoom">100%</small><div id="warn"></div></div>
@@ -48,7 +53,7 @@ const schemas=[
 '四方连续:1:?|尺度:6:2:40:1|边数:0:三角形,四边形,六边形|抖动:0.35:0:1|尺寸随机:0.35:0:1|棱线深度:0.61:0:1|棱线宽度:0.01:0:.15:.001|切面差异:1:0:1|光照角度°:55:-180:180:1|内面凸起:.5:0:1',
 '二方连续:0:?|弯曲频率:4:1:14:1|转角圆润:0:0:1|锯齿:.6:0:1|锯齿频率:10:1:30:1|路径偏移:.45:0:1.5|宽度:1:.02:4|粗细变化:1:0:3|两端收尖:1:?|收尖急缓:.2:.01:1|噪波溶解:0:0:1|噪波 X 平铺:.5:.1:5|噪波 Y 平铺:2:.1:5|噪波变化:0:0:5|分叉:0:?|分叉数量:1:1:10:1|分叉长度:.22:.02:.49|分叉角度°:32:0:85:1|层数:1:1:4:1|长度:.62:.05:1|分叉宽度:1:0:2',
 '频率:3:.5:7|形态:1:写实烟,卡通烟|元球数量:5:2:10:1|边缘羽化:1.12:.01:1.5|立体纵深:1:0:1.5|液桥:0:0:1|色阶:0:0:8:1|受光角度°:-180:-180:180:1|轮廓描边:0:0:1|竖直拉伸:1:.3:3|上升倾斜:0:-1:1|卷曲:.67:0:4|顶部透明度:.39:0:1|烟团尺寸:1:.4:1.8',
-'二方连续:1:?|激光模式:0:?|光束粗细:1.2:.05:3|尺度:2.2:.5:10|扭曲样式:1:平滑波纹,噪波起伏,破碎拉伸|硬边缘:0:?|扭曲:.6:0:3|剖面过渡:1:.01:1|边缘锐化:2:.1:5|偏移 X:-.42:-1:1|光芯强度:.85:0:2|光芯宽度:1:.03:4|光芯亮度:1:0:2.5|边缘柔化:.15:0:2|外发光强度:.8:0:2.5|外发光范围:1:0:4|外发光硬度:.35:0:1|能量脉动:0:0:1.5|脉动密度:8:1:24:1|脉动样式:0:内流纹,光晕起伏|暗纹宽度:.45:.05:.85|边缘扰动:.65:0:1.5',
+'二方连续:1:?|激光模式:0:?|光束粗细:1.2:.05:3|尺度:2.2:.5:10|扭曲样式:1:平滑波纹,噪波起伏,破碎拉伸|硬边缘:0:?|扭曲:.6:0:3|剖面过渡:1:.01:1|边缘锐化:2:.1:5|偏移 X:-.42:-1:1|光芯强度:.85:0:2|光芯宽度:1:.03:4|光芯亮度:1:0:2.5|边缘柔化:.15:0:2|外发光强度:.8:0:2.5|外发光范围:1:0:4|外发光硬度:.35:0:1|能量脉动:0:0:1.5|脉动密度:8:1:24:1|脉动样式:0:内流纹,光晕起伏|暗纹宽度:.45:.05:.85|边缘扰动:.65:0:1.5|光束造型:0:常规,放射星芒,柔光散射,扇形光束|光线数量:8:1:32:1|延伸长度:.48:.08:1.2|旋转角度°:0:-180:180:1|起始宽度:.01:.001:.12:.001|展开半角°:9:.2:40:.1|内部柔化:1:.1:2|内部纹理:.5:0:1.5|随机差异:.6:0:1|光源半径:.04:.001:.25:.001|光束亮度:1:0:2.5|辉光强度:.23:0:1|横向光线:0:0:1.5|起点位置:.1:0:.85|暗心模式:0:?|边缘硬度:0:0:1|径向衰减:1:0:5|衰减起点:0:0:.95|起点形状:0:尖角,小圆弧,平头|头部淡入:0:0:.6:.005|长度渐变:0:径向向外,反向渐变,中段亮 · 两端暗,两端亮 · 中段暗|中段位置:.5:.05:.95|镜像渐变:0:均匀,中间亮,两侧亮|横向衰减:.85:0:1|渐变曲线:1.5:.1:8:.05|双层光束:0:?|内层宽度:.5:.05:.95|外层亮度:.44:0:1|亮边宽度:.009:.001:.08:.001|亮边强度:0:0:1|对称轴:.5:.05:.95',
 '二方连续:0:?|尺寸:1:.05:1.5|对比度:1:.05:6|Power:1:.05:5|镜像:0:?|径向:0:?|实边显现:0:?|反向:0:?|重复:1:1:12:1|边缘宽度:.02:0:.30:.001|边缘柔化:0:0:1|边缘亮度:1:0:1|光晕强度:.4:0:2|光晕 Power:1.6:.1:5|边缘扰动:0:0:4|色带平移:0:-1:1|扰动频率:2:.1:10|扰动图:0:平滑波纹,噪波起伏,破碎拉伸|光晕范围:.45:.01:1',
 '光线数:4:1:12:1|宽度:1.7:.05:9|光线长度:.46:.02:1|核心大小:1.5:0:8|宽度随机:.3:0:1|长度随机:.3:0:1|光线柔边:.39:0:1|内角圆化:0:0:1|层数:2:1:3:1|小芒:.4:0:1|核心硬度:.5:0:1|核心拉伸:0:-1:1|旋转抖动:0:0:45:1|光晕:.25:0:1|衰减:1:.05:4',
 '频率:1.52:.1:8|宽度:.10:.01:3|扭曲:.23:0:1.6|波纹频率:1.9:.1:12|相位:2.9:0:20|缺口大小:.07:0:.45|缺口相位:.51:0:1|硬边缘:0:?|浮雕锐利:0:-1:1|两端收尖:1:?|收尖急缓:.18:.01:.5|二方连续:0:?|条带数量:1:1:8:1',
@@ -159,7 +164,7 @@ float radial(vec2 q,float r,float mainWidth){
  return dst;
 }
 uniform int kind;
-uniform float a[32];
+uniform float a[53];
 uniform sampler2D tex;
 uniform vec3 hi;
 float sat(float x){return clamp(x,0.,1.);}
@@ -282,7 +287,154 @@ float laserNoise(vec2 p,float period){
  return mix(mix(hash(vec2(col.x,i.y)),hash(vec2(col.y,i.y)),f.x),
             mix(hash(vec2(col.x,i.y+1.)),hash(vec2(col.y,i.y+1.)),f.x),f.y)-.5;
 }
+// Feathered volumetric rays. Angular detail is stretched away from the origin.
+// Symmetric angular coverage. Hardness affects only the side boundaries.
+float beamSides(float sd,float span,float aa){
+ float feather=aa+span*(1.-a[37])*(1.-a[37])*1.45;
+ return 1.-smoothstep(-feather,feather,abs(sd)-span);
+}
+// Measured from the emitter, independently of the angular profile.
+float beamFall(float t){
+ float u=sat((t-a[39])/max(.001,1.-a[39]));
+ float fall=a[38]<=0.?1.:pow(max(0.,1.-u),a[38]);
+ return fall*(1.-smoothstep(.96,1.,t));
+}
+// Normalized distance from the gradient pivot to either boundary.
+float mirrorDistance(float t,float pivot){
+ return sat((t<pivot)?(pivot-t)/pivot:(t-pivot)/(1.-pivot));
+}
+float coneLength(float u,float radial){
+ if(a[42]<.5)return beamFall(radial);
+ float d=mirrorDistance(u,a[43]);
+ float t=a[42]<1.5?1.-u:(a[42]<2.5?d:1.-d);
+ float q=sat((t-a[39])/(1.-a[39]));
+ float gain=a[38]<=0.?1.:pow(1.-q,a[38]);
+ return gain*(1.-smoothstep(.96,1.,u));
+}
+// Evaluate mirrored shading per layer to keep rims aligned as the fan opens.
+float coneProfile(float y,float w,float aa){
+ float d=mirrorDistance(.5+.5*y/max(w,aa),a[52]);
+ float brightness=1.;
+ if(a[44]>.5){
+   float shape=pow(d,a[46]);
+   brightness=mix(1.,a[44]<1.5?1.-shape:shape,a[45]);
+ }
+ float rim=gauss((w-abs(y))/max(aa,a[50]));
+ return brightness*(1.+a[51]*rim);
+}
+float volumeBeam(vec2 uv) {
+ float aa=.62/size;
+ float count=a[23],reach=a[24],width=a[26],spread=tan(radians(a[27]));
+ float soft=a[28],dust=a[29],jitter=a[30],spot=a[31],hard=a[37];
+ vec2 p=rot(uv-.5,-radians(a[25]));
+ float r=length(p),energy=0.;
+ if(a[22]>2.5){
+   vec2 b=p-vec2(a[35]-.5,0.);
+   float u=max(0.,b.x)/reach;
+   // The emitter coordinate is the actual tip. Join the circle and both
+   // sides at their tangencies. A zero radius gives the exact pointed wedge.
+   bool planar=a[40]>1.5;
+   float cap=a[40]>.5?width:0.;
+   float norm=inversesqrt(1.+spread*spread);
+   float dx=b.x-cap;
+   float lineDist=(abs(b.y)-dx*spread)*norm-cap;
+   float dist=dx+abs(b.y)*spread<0.?length(vec2(dx,b.y))-cap:lineDist;
+   float w=max(aa,cap/norm+dx*spread);
+   if(planar){
+     w=width+max(0.,b.x)*spread;
+     dist=(abs(b.y)-w)*norm;
+   }
+   float signedY=b.y/max(aa,w);
+   float edge=gauss(max(0.,abs(signedY)-.62)/soft);
+   float grain=field(vec2(u*3.,signedY*5.))*.6+field(vec2(u*6.,signedY*14.))*.4;
+   float halo=gauss(length(vec2((b.x-.28*reach)/(.49*reach),b.y/.29)));
+   float feather=aa+(1.-hard)*(1.-hard)*max(cap,w*norm)*1.1;
+   float rays=0.;
+   for(int j=0;j<32;j++){
+     if(float(j)>=count)break;
+     vec2 h=h2(vec2(j,40));
+     float side=count<2.?0.:float(j)/(count-1.)*2.-1.;
+     float strip=gauss((signedY-side-(h.x-.5)*jitter*.46)/(.21+soft*.34));
+     rays+=strip*(1.+(h.y-.5)*jitter);
+   }
+   energy=(mix(edge,1.,hard*.78)*.79+rays*.19*(count<1.5?1.-hard:1.))*(1.+dust*(grain-.5)*1.4);
+   energy+=gauss(length(b)/max(spot,aa))*.52+a[33]*halo*(.2+.8*smoothstep(-.14,.16,b.x));
+   if(!planar)energy+=.14*gauss((b.x-.18)/.20)*gauss(b.y/.13);
+   // Mask all lighting together so even a bright halo cannot extrude the tip.
+   float coverage=1.-smoothstep(-feather,feather,dist);
+   if(planar)coverage*=smoothstep(-aa,aa,b.x);
+   if(a[41]>0.)coverage*=smoothstep(0.,a[41],u);
+   float profile=coneProfile(b.y,w,aa);
+   if(a[47]>.5){
+     float innerW=w*a[48];
+     float innerFeather=aa+(feather-aa)*a[48];
+     float inner=1.-smoothstep(-innerFeather,innerFeather,abs(b.y)-innerW);
+     profile=mix(a[49]*profile,coneProfile(b.y,innerW,aa),inner);
+   }
+   energy*=coneLength(u,planar?u:length(b)/reach);
+   energy*=1.-smoothstep(planar?.49:.42,.5,max(abs(uv.x-.5),abs(uv.y-.5)));
+   return sat(energy*a[32]*profile)*coverage;
+ }else{
+   bool mist=a[22]>1.5;
+   bool dark=mist && a[36]>.5;
+   bool arranged=dark && count==8. && seed==7518.;
+   const float angles[8]=float[8](9.,69.,90.,113.,145.,215.,249.,293.);
+   const float widths[8]=float[8](1.39,.89,.47,.82,1.07,1.02,.71,.79);
+   const float strengths[8]=float[8](1.,.81,.45,.88,.78,.93,.75,.7);
+   float turb=field(p*17.+7.)*.6+field(p*58.)*.4-.5;
+   float fog=0.,cover=0.;
+   for(int j=0;j<32;j++){
+     if(float(j)>=count)break;
+     float k=float(j);
+     vec2 h=h2(vec2(k,dark?19.:37.));
+     float base=k*TAU/count;
+     float ang=base+(h.x-.5)*.93*jitter*TAU/count;
+     float variance=hash(vec2(k,81.));
+     float mult=mix(1.,.38+variance*1.18,jitter);
+     float gain=mix(1.,.52+1.02*hash(vec2(k,27.)),jitter);
+     if(dark){
+       mult=mix(1.,.65+.7*h.x,jitter);
+       gain=.79+.42*(h.y-.5)*jitter;
+       if(arranged){
+         ang=mix(base,radians(angles[j]),jitter);
+         mult=mix(1.,widths[j],jitter);
+         gain=mix(.88,strengths[j],jitter);
+       }
+     }
+     vec2 q=rot(p,dark?ang:-ang);
+     if(q.x<=0.)continue;
+     float len=reach*(1.+(h.y-.58)*jitter*(dark?.21:1.));
+     float t=r/max(.001,len);
+     if(t>=1.)continue;
+     float w=(width+q.x*spread)*mult;
+     float side=(q.y+turb*.10*w*dust*(1.-hard))/max(aa,w);
+     float scatter=field(vec2(side*2.+k*11.,t*3.))*.64+field(vec2(side*8.+51.,t*8.))*.36;
+     float ray=gauss(side/soft);
+     float streak=gauss(side/.29);
+     float baseLight=dark?ray:ray*(mist?.76:.56)+streak*(mist?.085:.18);
+     float boundary=beamSides(q.y,w,aa*sqrt(1.+sq(spread*mult)));
+     float profile=mix(baseLight,(dark?.64:(mist?.52:.41))+.23*baseLight,hard);
+     profile*=mix(1.,boundary,1.-sq(1.-hard));
+     float beam=profile*beamFall(t)*gain*smoothstep(0.,.001+width*.58,q.x);
+     beam*=max(0.,1.+dust*(1.5*(scatter-.5)+.6*turb));
+     fog=dark?max(fog,beam):fog+beam;
+     cover=max(cover,boundary);
+   }
+   float ambient=a[33]*gauss(r/(mist?.22:.124))*beamFall(r/reach);
+   if(dark){
+     energy=(fog+ambient*mix(1.,cover,hard))*smoothstep(0.,spot,r);
+   }else{
+     float crossWidth=.004+.025*r;
+     float crossRay=mix(gauss(p.y/crossWidth),beamSides(p.y,crossWidth,aa),hard)*beamFall(r/.5);
+     energy=fog*mix(mist?.37:.32,1.,smoothstep(0.,.085,r))+crossRay*a[34]+ambient*mix(1.,cover,hard);
+     energy+=1.18*gauss(r/max(spot,aa))*beamFall(r/reach);
+   }
+   energy*=1.-smoothstep(.43,.5,r);
+ }
+ return max(0.,energy*a[32]);
+}
 float beam(vec2 uv){
+ if(a[22]>.5)return volumeBeam(uv);
  if(a[1]>.5){
   float x=uv.x,y=abs(uv.y-.5),px=.55/size;
   float w=.0165*a[11],soft=px+.009*a[13]*sqrt(a[11]);
@@ -618,6 +770,13 @@ async function decode(src){
  let im=new Image;im.src=src;await im.decode();imgs.set(src,im)
 }
 function adapt03(t,arr){
+ if(+t===4&&Array.isArray(arr)&&arr.length===41)return arr.concat(fresh(4).a.slice(41))
+ if(+t===4&&Array.isArray(arr)&&arr.length===39){
+  const edge=arr[22]===2&&arr[36]===1
+  return arr.slice(0,37).concat(edge?1-arr[38]:0,edge?1.08:[1,1.64,1.32,1.6][arr[22]],0,+(arr[22]===3),...fresh(4).a.slice(41))
+ }
+ if(+t===4&&Array.isArray(arr)&&arr.length===40)return arr.concat(+(arr[22]===3),...fresh(4).a.slice(41))
+ if(+t===4&&Array.isArray(arr)&&[22,36].includes(arr.length))return arr.concat(fresh(4).a.slice(arr.length))
  if(+t===4&&Array.isArray(arr)&&arr.length===19){
   let out=arr.concat(fresh(4).a.slice(19));if(arr[17]>0)out[19]=1;return out
  }
@@ -645,13 +804,13 @@ async function restore(input){
  for(let f of p.chain)if(!Number.isInteger(f.id)||!effects[f.id]||!num(f.strength)||!num(f.scale)||!col(f.color))throw 0
  for(let k of ['bright','contrast','invert','alpha','style','mix','angle'])if(!num(p[k]))throw 0
  mark();doc=d;tab=0;ui();msg('已载入工程')
- }catch(e){alert('无法打开，请检查 03 或 04 版工程和内嵌图片。')}
+ }catch(e){alert('无法打开，请检查 兼容的纹光工程和内嵌图片。')}
 }
-$('project').onclick=()=>download(new Blob([JSON.stringify({version:4,data:doc})],{type:'application/json'}),'纹光_'+names[L().t]+'_'+L().seed+'.json')
+$('project').onclick=()=>download(new Blob([JSON.stringify({version:9,data:doc})],{type:'application/json'}),'纹光_'+names[L().t]+'_'+L().seed+'.json')
 $('open').onclick=()=>$('json').click();$('imp').onclick=()=>$('file').click()
 async function accept(files){
  for(let f of Array.from(files))try{
- if(f.name.toLowerCase().endsWith('.json')){let d=JSON.parse(await f.text());if(![3,4].includes(d.version))throw Error('需要 03 或 04 版工程');await restore(d.data);continue}
+ if(f.name.toLowerCase().endsWith('.json')){let d=JSON.parse(await f.text());if(![3,4,6,7,8,9].includes(d.version))throw Error('需要 兼容的纹光工程');await restore(d.data);continue}
  let src=await new Promise((resolve,reject)=>{let reader=new FileReader;reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(f)})
  await decode(src);add({...fresh(10),src})
  }catch(err){msg(err.message||'导入失败')}
@@ -728,46 +887,101 @@ function toggle(label,obj,key,cb,def){
 function choose(label,obj,key,items,def){
  let d=line(label)
  const change=i=>{mark();obj[key]=i;panel();preview()}
- if(items.length>3){let sel=el('select',d);items.forEach((s,i)=>sel.add(new Option(s,i)));sel.value=obj[key];sel.onchange=()=>change(+sel.value)}
+ if(items.length>3){let sel=el('select',d);sel.setAttribute('aria-label',label);items.forEach((s,i)=>sel.add(new Option(s,i)));sel.value=obj[key];sel.onchange=()=>change(+sel.value)}
  else items.forEach((s,i)=>btn(d,s,()=>change(i),obj[key]===i))
  if(def!==undefined)resetOne(d,label,items[def],()=>{if(obj[key]!==def)change(def)})
+}
+function moduleLabel(p){
+ if(p.t===4)return beamNames[p.a[22]-1]||(p.a[1]?'激光':'常规光束')
+ return names[p.t]
+}
+function resetModule(){
+ const p=L(),defaults=fresh(p.t)
+ const label=tab===0?moduleLabel(p):tab===1?'图层外观与变换':'全局后期'
+ mark()
+ if(tab===0){
+   const shape=p.a[22],laser=p.a[1],preset=p.beamPreset
+   if(p.t===4){
+     // Regular/laser and volume beam settings occupy separate parts of the same array.
+     if(shape)defaults.a.splice(0,22,...p.a.slice(0,22))
+     else defaults.a.splice(22,31,...p.a.slice(22))
+   }
+   // Keep the layer, source image, transforms, blend mode and other generators intact.
+   Object.assign(p,{a:defaults.a,color:defaults.color,seed:defaults.seed})
+   if(p.t===4){
+     if(shape===3&&preset==='dual')dualPreset(p)
+     else if(shape===2&&preset==='edge')edgePreset(p)
+     else if(shape)applyShape(p,shape)
+     else p.a[1]=laser
+   }
+   if(p.bank&&Object.hasOwn(p.bank,p.t))p.bank[p.t]=p.a
+ }else if(tab===1){
+   for(const key of ['opacity','gain','glow','blur','x','y','angle','lock','sx','sy'])p[key]=defaults[key]
+ }else doc.post=clean()
+ ui(true);msg('已重置'+label+'，可撤销')
+}
+function moduleHeader(label,tip){
+ const header=group(label);header.classList.add('moduleHeader');el('i',header)
+ const reset=btn(header,'重置本模块',resetModule)
+ reset.title=tip+'。可用 Ctrl+Z 撤销'
+ return header
 }
 function panel(reset=false){
  let scroll=reset?0:box.scrollTop;box.replaceChildren();links={}
  for(let i=0;i<3;i++)$('t'+i).classList.toggle('on',i==tab)
  let p=L(),a=p.a
  if(tab==0){
- let d=group(names[p.t]);el('i',d)
+ moduleHeader(moduleLabel(p),'恢复当前生成器的参数、种子与颜色，保留图层外观和后期')
+ let d=el('div',box,'row');d.style.margin='8px 0';el('i',d)
  btn(d,'随机种子',()=>{mark();p.seed=Math.floor(Math.random()*999999);panel();preview()})
  let seed=el('input',d);seed.type='number';seed.value=p.seed;seed.style.width='80px';seed.onchange=()=>{mark();p.seed=clamp(Math.round(+seed.value),0,9999999);seed.value=p.seed;preview()};seed.onkeydown=e=>{if(e.key=='Enter')seed.blur()};resetOne(d,"种子",7518,()=>{if(p.seed!==7518){mark();p.seed=7518;panel();preview()}});color(d,p,'color')
  let groups=[{1:'网格',4:'渐变',10:'尺寸与外观'},{5:'棱线与受光'},{6:'宽度与收尖',10:'溶解',14:'分叉与层次'},{6:'明暗与轮廓',9:'形态'},{5:'边缘与光芯'},{},{7:'次级光线与光晕'},{5:'缺口与收尖'},{6:'泛光与亮边'},{10:'细节与描边',15:'球面与地面'},{}]
  if(p.t===4&&a[1])groups[4]={11:'激光光芯',14:'外发光',19:'能量脉动'}
  if(p.t===5&&a[6])groups[5]={9:'实边与光晕',14:'边缘变化'}
  let order=schemas[p.t].map((_,i)=>i)
- if(p.t===4)order.splice(17,3,19,17,18)
+ if(p.t===4){
+  beamSelector(p)
+  if(a[22]){
+   if(a[22]===3){
+    groups[4]={44:'横向明暗',42:'沿长度衰减',47:'内外层与亮边',23:'光束形状',32:'明暗与细节'}
+    order=[40,...(a[40]?[26]:[]),41,35,44,...(a[44]?[45,46,52]:[]),42,...(a[42]>=2?[43]:[]),39,38,37,47,...(a[47]?[48,49]:[]),51,50,23,24,25,27,28,31,32,33,29,30]
+   }else{
+   groups[4]={23:'光束形状',32:'明暗与细节'}
+   order=[37,39,38,23,24,25,26,27,28,...(a[22]===2?[36]:[]),31,32,33,...(a[22]===2&&a[36]?[]:[34]),29,30]
+   }
+  }else{order=order.slice(0,22);order.splice(17,3,19,17,18)}
+ }
  if(p.t===2)order=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,20,17,18,19]
  if(p.t===9)order=[0,5,6,7,21,8,9,1,2,3,4,10,11,12,13,14,15,16,17,18,19,20]
  order.forEach(i=>{
- const [title,val,min,max,step]=schemas[p.t][i]
- if(p.t===4&&(a[1]?i>1&&i<11||a[19]&&i>=20:i>=11))return
+ let [title,val,min,max,step]=schemas[p.t][i];if(p.t===4&&a[22]===2&&a[36]&&i===31)title="中心暗部"
+ if(p.t===4&&a[22]===3&&i===26)title=a[40]===2?"平头半宽":"圆弧半径"
+ if(p.t===4&&!a[22]&&(a[1]?i>1&&i<11||a[19]&&i>=20:i>=11))return
  if(p.t===5&&i>=9&&!a[6])return
  if(p.t==2&&((!a[14]&&[15,16,17,20].includes(i))||(a[0]&&[8,9,19].includes(i))))return
  if(p.t==9&&((!a[17]&&(i==18||i==19))||(!a[15]&&i==16)))return
+ if(p.t===4&&i===37){
+   const row=group(a[22]===3?'双侧边缘':'双侧边缘与衰减');el('i',row)
+   for(const [label,x] of [['柔边',0],['硬边',1]]){
+    const b=btn(row,label,()=>{if(a[37]!==x){mark();a[37]=x;links['边缘硬度'](x);preview()}})
+    b.title='将两侧硬度设为 '+x
+   }
+ }
  if(groups[p.t][i])group(groups[p.t][i])
  if(min=='?')toggle(title,a,i,()=>{if(p.t===0&&i===14&&a[i])a[2]=a[1]},+val)
  else if(max===undefined)choose(title,a,i,min.split(','),+val)
  else slider(title,a,i,+min,+max,step?+step:.01,+val,x=>{if(p.t===0&&a[14]&&(i==1||i==2)){a[3-i]=x;links[i==1?'行数':'列数'](x)}})
  })
- el('div',box,'note',p.t===4&&a[1]&&!a[19]?'调高能量脉动可显出光芯内的暗纹。试试「光束 · 流纹激光」预设，或换随机种子改变纹理分布。':p.t==10?'粘贴或拖入 PNG、JPG、WebP 可新增图片层。':'点击 ↶ 或双击滑条恢复默认值。连续纹理请用平铺模式检查，旋转和全局后期可能改变接缝。').id='note'
+ el('div',box,'note',p.t===4&&a[22]===3?'镜像渐变控制光束横截面的明暗。长度渐变控制沿光束方向的明暗。头部淡入设为 0 可保留清晰的起点。':p.t===4&&a[22]?'硬度 1 时两侧均为硬边。衰减起点按光线长度的比例计算，径向衰减越大，光线向外变暗越快。':p.t===4&&a[1]&&!a[19]?'调高能量脉动可显出光芯内的暗纹。试试「光束 · 流纹激光」预设，或换随机种子改变纹理分布。':p.t==10?'粘贴或拖入 PNG、JPG、WebP 可新增图片层。':'点击 ↶ 或双击滑条恢复默认值。连续纹理请用平铺模式检查，旋转和全局后期可能改变接缝。').id='note'
  }else if(tab==1){
- let d=group('图层外观');el('i',d);btn(d,'恢复变换',()=>{mark();Object.assign(p,{x:0,y:0,sx:100,sy:100,angle:0});panel();preview()})
+ let d=moduleHeader('图层外观','只重置本层外观与变换');btn(d,'恢复变换',()=>{mark();Object.assign(p,{x:0,y:0,sx:100,sy:100,angle:0});panel();preview()})
  slider('不透明度 %',p,'opacity',0,100,1,100);slider('亮度 %',p,'gain',0,300,1,100);slider('外发光',p,'glow',0,120,1,0);slider('模糊',p,'blur',0,60,.1,0)
  group('坐标与大小');slider('位置 X %',p,'x',-150,150,.1,0);slider('位置 Y %',p,'y',-150,150,.1,0)
  slider('旋转°',p,'angle',-180,180,1,0);toggle('等比缩放',p,'lock',()=>{if(p.lock)p.sy=p.sx})
  for(let [k,h] of [['sx','宽度 %'],['sy','高度 %']])slider(h,p,k,1,500,1,100,x=>{if(p.lock){p.sx=p.sy=x;links[k=='sx'?'高度 %':'宽度 %'](x)}})
  el('div',box,'note','拖动画布平移视图，Shift + 拖动移动选中层。滚轮只改变预览倍率。').id='note'
  }else{
- let z=doc.post,d=group('整体调色');el('i',d);btn(d,'重置后期',()=>{mark();doc.post=clean();panel();preview()})
+ let z=doc.post;moduleHeader('全局后期','恢复整体调色及效果链，影响所有图层')
  toggle('按 Alpha 映射',z,'alpha');slider('对比度',z,'contrast',0,5,.01,1);slider('亮度',z,'bright',0,5,.01,1);toggle('反相',z,'invert')
  choose('上色模式',z,'style',['原色','双色','坐标渐变','径向渐变'])
  if(z.style){let row=line('渐变色');color(row,z,'low');color(row,z,'high');slider('混合',z,'mix',0,1,.01,1);if(z.style==2)slider('渐变方向',z,'angle',-180,180,1,30)}
@@ -831,10 +1045,47 @@ document.onkeydown=e=>{if($('kitDialog').open||e.isComposing||!(e.ctrlKey||e.met
  if(k==='s')$('project').click()
  else if(k==='c')output(true)
  else historyStep(...(k==='y'||e.shiftKey?[redoStack,undoStack]:[undoStack,redoStack]))}
+const beamNames=['放射星芒','柔光散射','扇形光束']
+const beamData=[[1,19,.5,-13,.002,8.6,1.09,.95,.78,.037,.88,.14,.58,.1],[2,10,.45,40,.005,13.5,1.18,.46,.5,.045,.79,.12,0,.1],[3,1,.79,0,.034,14.8,.72,0,0,.025,.99,.145,0,.094]]
+const beamSeeds=[189,7518,441]
+function applyShape(p,m){
+ delete p.beamPreset
+ if(m===0){p.a[22]=0;return}
+ p.a.splice(22,31,...beamData[m-1],0,+(m===3),[1,1.64,1.32,1.95][m],m===3?.36:0,0,...fresh(4).a.slice(41))
+ p.seed=beamSeeds[m-1]
+}
+function chooseShape(m){
+ let p=L()
+ if(p.t!==4){mark();p=fresh(4);doc.list[doc.k]=p}else mark()
+ applyShape(p,m)
+ tab=0;ui(true)
+}
+function beamSelector(p){
+ let d=line('光束造型'),sel=el('select',d)
+ ;['常规 / 激光',...beamNames].forEach((n,i)=>sel.add(new Option(n,i)))
+ sel.setAttribute('aria-label','光束造型');sel.value=p.a[22];sel.onchange=()=>chooseShape(+sel.value)
+ if(p.a[22]===2)btn(d,'双侧硬边',()=>{mark();edgePreset(p);ui(true)})
+ if(p.a[22]===3){
+  let row=line('扇形预设')
+  btn(row,'基础扇形',()=>chooseShape(3),p.beamPreset!=='dual')
+  btn(row,'双层平头',()=>{mark();dualPreset(p);ui(true)},p.beamPreset==='dual')
+ }
+}
+function edgePreset(p){applyShape(p,2);p.beamPreset='edge';p.a.splice(22,18,2,8,.51,0,.001,8.2,1.05,.13,1,.082,1.36,.04,0,.1,1,1,1.22,.06)}
+function dualPreset(p){
+ applyShape(p,3)
+ p.beamPreset='dual'
+ Object.assign(p.a,{24:1.04,25:180,26:.045,27:11.6,28:1.3,31:.01,32:1.1,33:0,35:0,
+  38:1.44,39:.08,40:2,41:.095,47:1,48:.49,49:.43,50:.008,51:.26})
+}
+dualPreset(doc.list[0]=fresh(4))
+$('bg').value='black';cv.dataset.bg='black'
+
 function init(){
  menu()
  try{
  gpu=setupGPU()
+
  for(let i=0;i<10;i++){let b=btn($('types'),'',()=>select(i)),im=el('img',b);im.alt=''
  let f=fresh(i);im.src=gpu(i,f.a,96,'#d2efee',f.seed).toDataURL();el('span',b,'',names[i])}
  ui(true)

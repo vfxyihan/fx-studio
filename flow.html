@@ -1,0 +1,253 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>纹光 · FlowMap 绘制</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e1219;color:#dae5ef;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;color-scheme:dark}header,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{padding:13px 18px;border-bottom:1px solid #303846;background:#191e27}strong{font-size:18px;letter-spacing:.5px;margin-right:auto}em,h3,output{color:#80e6cf;font-style:normal}button,select,input{font:inherit;min-width:0;cursor:pointer;accent-color:#76dfcb}button,select{padding:7px 10px;border-radius:6px;color:#dce7f2;border:1px solid #323e4f;background:#222a36;font-size:13px}button:hover,button.on{border-color:#68d6bf;color:#8ef5df;background:#193b3e}button.go{color:#0b2526;background:#80e6cf;font-weight:650}button:disabled{opacity:.4}main{display:grid;grid-template-columns:211px minmax(0,1fr) 220px;gap:12px;padding:14px}aside,article{min-width:0;background:#191f29;border-radius:10px;border:1px solid #29323f;padding:14px}h3{font-size:14px;margin:0 0 10px}hr{border:0;border-top:1px solid #303a48;margin:16px 0}small,#msg{font-size:12px;color:#96a7bd}#brushes{display:grid;grid-template-columns:1fr 1fr;gap:6px}label{display:block;font-size:13px;margin-top:12px}output{float:right;font-variant-numeric:tabular-nums}input[type=range],aside select{width:100%;margin:5px 0}#center{min-width:0}.bar{margin:0 0 12px}.bar small{margin-right:auto}.views{display:grid;grid-template-columns:1fr 1fr;gap:10px}.views.solo{grid-template-columns:1fr}.views.solo article:nth-child(2){display:none}article{padding:10px}article .row{margin-bottom:10px;justify-content:space-between}.well{display:grid;place-items:center;background:repeating-conic-gradient(#171d26 0 25%,#1d2530 0 50%) 0 0/20px 20px;overflow:hidden;border-radius:5px}canvas{width:100%;height:auto;display:block;max-height:66vh;object-fit:contain}#paint{touch-action:none;cursor:crosshair;max-height:none}.well:first-child{position:relative}.foot{padding:12px 0}.note{padding:12px;background:#141d26;border-radius:8px;border-left:3px solid #3b827d;color:#a9bbcc;font-size:13px}#msg{margin:10px 0;color:#82dfcd}.check{display:flex;align-items:center;gap:6px}.check input{margin:0}#hint{min-height:42px;display:block;margin-top:10px}#size{color:#a4b6c9}summary{cursor:pointer;color:#b7cadd}details{margin-top:12px;font-size:13px}details p{color:#a4b4c6}#view{max-height:none}#file,#map,#mask,[hidden]{display:none!important}
+@media(max-width:1060px){main{grid-template-columns:185px minmax(0,1fr) 190px;padding:8px;gap:7px}aside{padding:10px}.views{grid-template-columns:1fr}.views .well{max-width:52vh;margin:auto}}@media(max-width:760px){main{display:flex;flex-direction:column}#center{order:-1}.views{grid-template-columns:1fr 1fr}#brushes{grid-template-columns:repeat(4,1fr)}}
+</style>
+<header><strong><em>≋</em>　FlowMap 绘制</strong><button id="open">导入底图</button><button id="load">读取流向图</button><button id="undo">↶ 撤销</button><button id="redo">↷ 重做</button><button id="back" hidden>送回图层</button><button class="go" id="save">导出 FlowMap</button></header>
+<input type="file" id="file" accept="image/*"><input type="file" id="map" accept="image/png,image/webp"><input type="file" id="mask" accept="image/*">
+<main><aside><h3>绘制工具</h3><div id="brushes"></div><small id="hint"></small><hr><h3>画笔参数</h3><div id="brush"></div>
+<label>对称绘制<select id="mirror"><option>关闭</option><option>左右镜像</option><option>上下镜像</option><option>四向镜像</option></select></label>
+<div class="row"><button id="clear">清空流向</button><button id="reset">重置画笔</button></div></aside>
+<div id="center"><div class="row bar"><small>流向预设</small><button data-p="0">两侧扬尘</button><button data-p="1">旋涡吸入</button><button data-p="2">火焰上升</button><button data-p="3">径向扩散</button></div>
+<div class="views" id="views"><article><div class="row"><b>绘制流向</b><select id="layer"><option>底图叠加</option><option>RG 颜色</option><option>只看底图</option><option>流动强度</option></select></div><div class="well"><canvas id="paint"></canvas></div></article>
+<article><div class="row"><b>动态预览</b><button id="play">Ⅱ 暂停</button></div><div class="well"><canvas id="view"></canvas></div></article></div>
+<div class="row foot"><label class="check" style="margin:0"><input id="arrows" type="checkbox" checked>显示箭头</label><button id="big">放大绘制</button><button id="still">导出预览帧</button><span id="size"></span></div>
+<div class="note" id="note">直接在左图拖动，右图跟随笔迹流动。按住右键擦除，滚轮调笔刷大小，空格暂停。拖入图片可替换烟雾底图。</div>
+<div id="msg" role="status"></div><div class="row"><button id="sample">恢复烟雾底图</button><button id="maskOpen">导入流动遮罩</button><button id="maskClear" disabled>移除遮罩</button></div>
+<details><summary>Unity 导入与方向约定</summary><p>导出 PNG 的 R 向右、G 向上，静止值为 (128,128)，B 为 0。线性数据贴图建议关闭 sRGB，使用无压缩。解码方向为 RG × 2 − 1，静止附近可设 0.005 死区。预览使用 UV 减去方向乘位移，双相位交叉淡化。若你的 Shader 使用加法，可反转 R 和 G。速度、周期和位移属于预览参数，不写入流向图。遮罩白色流动、黑色静止，导出时会烘焙进 RG。</p></details>
+</div>
+<aside><h3>流动预览</h3><div id="params"></div><label>边缘处理<select id="wrap"><option>边缘延伸</option><option>重复平铺</option><option>透明边界</option></select></label><button id="resetFlow">重置预览</button><hr><h3>流向图输出</h3>
+<label>绘制分辨率<select id="res"><option>256</option><option selected>512</option><option>1024</option><option>2048</option></select></label>
+<small>长边尺寸，自动匹配底图比例</small>
+<label class="check"><input type="checkbox" id="ir">反转 R · 水平</label><label class="check"><input type="checkbox" id="ig">反转 G · 垂直</label>
+<hr><small id="engine"></small></aside></main>
+<script>
+const $=k=>document.getElementById(k),val=k=>+$(k).value,idx=k=>$(k).selectedIndex,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),pi=Math.PI
+function cv(w,h){return Object.assign(document.createElement('canvas'),{width:w,height:h})}
+let paint=$('paint'),view=$('view'),base=cv(1,1),map=cv(1,1),src,maskSrc,mask,W,H,F,tool=0,stroke,cursor,undo=[],redo=[],running=true,phase=0,last=0,dirty=true,raw,field,anim,pausedByTab=false
+const say=m=>$('msg').textContent=m
+function controls(box,list){
+ for(let [id,name,a,b,v,step=1] of list){
+ $(box).insertAdjacentHTML('beforeend','<label id="l'+id+'">'+name+'<output id="v'+id+'"></output><input type="range" id="'+id+'" min="'+a+'" max="'+b+'" value="'+v+'" step="'+step+'"></label>')
+ $(id).oninput=()=>{$('v'+id).value=$(id).value;dirty=true;if(W)draw()}
+ $(id).oninput()
+ }
+ return ()=>{for(let [id] of list){$(id).value=$(id).defaultValue;$(id).oninput()}}
+}
+$('reset').onclick=controls('brush',[['radius','半径 px',2,360,58],['force','目标强度 %',0,100,85],['hard','硬度 %',0,100,38],['ink','笔触混合 %',1,100,50],['angle','角度 °',-180,180,0]])
+$('resetFlow').onclick=controls('params',[['rate','播放速度',0,3,1,.05],['period','循环周期 s',.2,10,2,.1],['move','位移 %',0,65,25],['noise','扰动 %',0,100,12]])
+const names=['方向','定向','扩散','收缩','顺时针','逆时针','平滑','擦除','增强','减弱']
+function choose(i){tool=i;Array.from($('brushes').children).forEach((b,j)=>b.classList.toggle('on',i===j));$('langle').hidden=i!==1;$('hint').textContent=['沿鼠标拖动方向绘制流向。','按指定角度绘制，正角度朝上。','从笔刷中心向外推开。','向笔刷中心聚拢。','沿笔刷中心顺时针旋转。','沿笔刷中心逆时针旋转。','柔化相邻区域的方向变化。','恢复为静止状态。','保留方向，增加向量长度。','保留方向，减小向量长度。'][i]}
+names.forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>choose(i);$('brushes').append(b)});choose(0)
+function smoke(){
+ let c=cv(768,768),g=c.getContext('2d'),seed=719,r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ let noise=cv(768,768),n=noise.getContext('2d')
+ n.fillStyle='#000';n.fillRect(0,0,768,768);n.globalCompositeOperation='lighter'
+ for(let k=0;k<8;k++){
+ let size=4<<k,t=cv(size,size),q=t.getContext('2d'),im=q.createImageData(size,size)
+ for(let i=0;i<im.data.length;i+=4){im.data[i]=r()*255;im.data[i+3]=255}
+ q.putImageData(im,0,0);n.globalAlpha=.31*.69**k;n.drawImage(t,0,0,768,768)
+ }
+ let im=n.getImageData(0,0,768,768),d=im.data
+ for(let y=0,i=0;y<768;y++)for(let x=0;x<768;x++,i+=4){
+ let a=x/384-1,b=y/384-1,f=d[i]/255,m=Math.exp(-1.7*a*a-5*(b-.12+.12*Math.sin(5*a+7*f))**2)
+ let v=cl((f-.32)*2.6+.07)*m
+ d[i]=9+215*v;d[i+1]=15+224*v;d[i+2]=26+228*v
+ }
+ g.putImageData(im,0,0);return c
+}
+function size(keep=true){
+ let w=W,h=H,old=F,s=val('res')/Math.max(src.width,src.height)
+ W=Math.max(1,Math.round(src.width*s));H=Math.max(1,Math.round(src.height*s))
+ for(let c of [base,map,paint,view]){c.width=W;c.height=H}
+ let g=base.getContext('2d');g.drawImage(src,0,0,W,H);raw=g.getImageData(0,0,W,H).data
+ F=new Float32Array(2*W*H)
+ if(old&&keep)for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=2){
+ let a=2*(Math.floor(y*h/H)*w+Math.floor(x*w/W));F[i]=old[a];F[i+1]=old[a+1]}
+ undo=[];redo=[];buttons();syncMask();$('size').textContent=W+' × '+H;dirty=true
+}
+function syncMask(){
+ mask=null;$('maskClear').disabled=!maskSrc
+ if(maskSrc){let g=cv(W,H).getContext('2d');g.drawImage(maskSrc,0,0,W,H);let a=g.getImageData(0,0,W,H).data;mask=new Float32Array(W*H)
+ for(let i=0;i<mask.length;i++)mask[i]=(a[i*4]*.21+a[i*4+1]*.72+a[i*4+2]*.07)*a[i*4+3]/65025}
+}
+function buttons(){$('undo').disabled=!undo.length;$('redo').disabled=!redo.length}
+function record(){undo.push(F.slice());if(undo.length>Math.min(32,Math.floor(134217728/F.byteLength)))undo.shift();redo=[];buttons()}
+function restore(a,b){if(!a.length)return;b.push(F);F=a.pop();buttons();refresh()}
+$('undo').onclick=()=>restore(undo,redo);$('redo').onclick=()=>restore(redo,undo)
+$('clear').onclick=()=>{record();F.fill(0);refresh()}
+function preset(k,save=true){
+ if(save)record()
+ for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=2){
+ let a=(x+.5)/W*2-1,b=(y+.5)/H*2-1,r=Math.hypot(a,b)+.001,f=cl(r*4),u,v
+ if(k===0){u=Math.tanh(a*7)*.87*Math.exp(-1.65*b*b);v=-.2*Math.sin(6*a*a)-.09*Math.cos(10*a+4*b)}
+ if(k===1){u=(-b-.48*a)*.84*f/r;v=(a-.48*b)*.84*f/r}
+ if(k===2){u=.2*Math.sin(8*b+6*a);v=-.65-.26*Math.cos(10*a+2*b)}
+ if(k===3){u=a*.9*f/r;v=b*.9*f/r}
+ F[i]=u;F[i+1]=v
+ }
+ document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',+b.dataset.p===k));refresh()
+}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>preset(+b.dataset.p))
+function dab(cx,cy,dx,dy,k,signX,signY){
+ let R=val('radius'),power=val('force')/100,hard=val('hard')/100,opacity=val('ink')/100,A=val('angle')*pi/180
+ let l=Math.max(0,Math.floor(cx-R)),t=Math.max(0,Math.floor(cy-R)),right=Math.min(W,Math.ceil(cx+R)),bottom=Math.min(H,Math.ceil(cy+R))
+ let copy=k===6?F.slice(Math.max(0,t-1)*W*2,(bottom+1)*W*2):null
+ for(let y=t;y<bottom;y++)for(let x=l;x<right;x++){
+ let a=x+.5-cx,b=y+.5-cy,d=Math.hypot(a,b);if(d>=R)continue
+ let i=2*(x+y*W),u=F[i],v=F[i+1],p=cl((1-d/R)/Math.max(.001,1-hard)),m=p*p*(3-2*p)*opacity,X=0,Y=0
+ if(k===0){X=dx*signX;Y=dy*signY}
+ if(k===1){X=Math.cos(A)*signX;Y=-Math.sin(A)*signY}
+ if(k>=2&&k<=5){let z=(k===3||k===5?-1:1)/Math.max(d,R*.06);if(k>=4)z*=signX*signY;X=(k>=4?-b:a)*z;Y=(k>=4?a:b)*z}
+ if(k<6){X*=power;Y*=power}
+ if(k===6){let j=i-Math.max(0,t-1)*W*2;for(let h of [j,x?j-2:j,x+1<W?j+2:j,y?j-2*W:j,y+1<H?j+2*W:j]){X+=copy[h]/5;Y+=copy[h+1]/5}}
+ if(k>=8){let len=Math.hypot(u,v)||1,s=cl(len+(k===8?1:-1)*power*.3)/len;X=u*s;Y=v*s}
+ F[i]=u+(X-u)*m;F[i+1]=v+(Y-v)*m
+ }}
+function stamp(x,y,u,v,k){
+ let j=idx('mirror')
+ for(let a of j&1?[1,-1]:[1])for(let b of j&2?[1,-1]:[1])dab(a===1?x:W-x,b===1?y:H-y,u,v,k,a,b)
+}
+function point(e){let b=paint.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
+paint.oncontextmenu=e=>e.preventDefault()
+paint.onpointerdown=e=>{
+ if(stroke)return;paint.setPointerCapture(e.pointerId);record();let [x,y]=point(e),k=e.button===2?7:tool;stroke={x,y,k};if(k)stamp(x,y,0,0,k);cursor=[x,y];refresh()}
+paint.onpointermove=e=>{
+ cursor=point(e);if(!stroke)return draw()
+ let {x,y,k}=stroke,[a,b]=cursor,dx=a-x,dy=b-y,d=Math.hypot(dx,dy);if(d<.5)return
+ let n=Math.ceil(d/Math.max(1,val('radius')*.16))
+ for(let j=0;j<=n;j++)stamp(x+dx*j/n,y+dy*j/n,dx/d,dy/d,k)
+ stroke={x:a,y:b,k};refresh()
+}
+paint.onpointerup=paint.onpointercancel=paint.onlostpointercapture=()=>{stroke=null}
+paint.onpointerleave=()=>{cursor=null;draw()}
+paint.onwheel=e=>{e.preventDefault();$('radius').value=val('radius')-Math.sign(e.deltaY)*4;$('radius').oninput()}
+function encode(){
+ let g=map.getContext('2d'),im=g.createImageData(W,H),d=im.data
+ for(let i=0,j=0;i<F.length;i+=2,j+=4){let m=mask?mask[i/2]:1;d[j]=Math.round(127.5+127.5*F[i]*m);d[j+1]=Math.round(127.5-127.5*F[i+1]*m);d[j+3]=255}
+ g.putImageData(im,0,0);field=d
+}
+function refresh(){encode();dirty=true;draw()}
+function draw(){
+ let g=paint.getContext('2d'),l=idx('layer');g.clearRect(0,0,W,H)
+ if(l===3){let im=g.createImageData(W,H);for(let i=0;i<W*H;i++){let a=255*Math.hypot(F[i*2],F[i*2+1])*(mask?mask[i]:1);im.data.fill(a,i*4,i*4+3);im.data[i*4+3]=255}g.putImageData(im,0,0)}
+ else{if(l!==1)g.drawImage(base,0,0);if(l!==2){g.globalAlpha=l===1?1:.23;g.drawImage(map,0,0);g.globalAlpha=1}}
+ let step=Math.max(6,Math.round(Math.max(W,H)/17))
+ if($('arrows').checked){
+ g.beginPath()
+ for(let y=step>>1;y<H;y+=step)for(let x=step>>1;x<W;x+=step){
+ let j=x+y*W,m=step*.7*(mask?mask[j]:1),u=F[2*j]*m,v=F[2*j+1]*m
+ if(Math.hypot(u,v)<1)continue
+ g.moveTo(x-u/2,y-v/2);g.lineTo(x+u/2,y+v/2);g.lineTo(x+u*.19+v*.21,y+v*.19-u*.21);g.moveTo(x+u/2,y+v/2);g.lineTo(x+u*.19-v*.21,y+v*.19+u*.21)
+ }
+ g.strokeStyle='#07182099';g.lineWidth=step*.13;g.stroke();g.strokeStyle='#affff1';g.lineWidth=step*.052;g.stroke()
+ }
+ if(cursor){g.beginPath();g.arc(...cursor,val('radius'),0,2*pi);g.lineWidth=step*.09;g.strokeStyle='#0009';g.stroke();g.lineWidth=step*.044;g.strokeStyle='white';g.stroke()}
+}
+let gl=view.getContext('webgl2',{preserveDrawingBuffer:true,premultipliedAlpha:false}),prog
+function gpu(){
+ prog=gl.createProgram()
+ for(let [type,code] of [[gl.VERTEX_SHADER,`#version 300 es
+ out vec2 uv;
+ void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=vec2(p.x,1.-p.y);gl_Position=vec4(p*2.-1.,0.,1.);}`],[gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ in vec2 uv;out vec4 col;
+ uniform sampler2D imageTex,flow;
+ uniform float phase,amp,noiseAmt;uniform int wrapMode;
+ vec4 sampleAt(vec2 p){
+ if(wrapMode==2&&(any(lessThan(p,vec2(0.)))||any(greaterThan(p,vec2(1.)))))return vec4(0.);
+ vec4 c=texture(imageTex,p);return vec4(c.rgb*c.a,c.a);}
+ void main(){
+ vec2 v=(texture(flow,uv).rg*2.-1.)*vec2(1.,-1.);
+ v*=step(vec2(.005),abs(v));
+ v+=noiseAmt*length(v)*vec2(sin(uv.y*22.+uv.x*13.+phase*6.283185),cos(uv.x*26.-uv.y*9.-phase*6.283185));
+ float a=phase,b=fract(a+.5);
+ vec4 f=mix(sampleAt(uv-v*amp*(a-.5)),sampleAt(uv-v*amp*(b-.5)),abs(2.*a-1.));
+ col=vec4(f.rgb/max(.00001,f.a),f.a);}`]]){
+ let sh=gl.createShader(type);gl.shaderSource(sh,code);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(prog,sh)}
+ gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('link')
+ gl.useProgram(prog)
+ for(let i=0;i<2;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.uniform1i(gl.getUniformLocation(prog,i?'flow':'imageTex'),i)}
+}
+if(gl)try{gpu()}catch(e){console.warn(e);let c=cv(1,1);view.replaceWith(c);view=c;c.id='view';gl=null}
+$('engine').textContent=(gl?'WebGL 2':'CPU 兼容模式')+' · 双相位流动'
+function render(){
+ let amp=val('move')*.01,n=val('noise')*.01,k=idx('wrap')
+ if(gl){
+ if(dirty){
+ gl.viewport(0,0,W,H)
+ for(let i=0;i<2;i++){
+ gl.activeTexture(gl.TEXTURE0+i)
+ for(let a of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,a,!i&&k===1?gl.REPEAT:gl.CLAMP_TO_EDGE)
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,i?field:raw)}
+ gl.uniform1i(gl.getUniformLocation(prog,'wrapMode'),k)}
+ for(let [name,v] of Object.entries({amp,noiseAmt:n,phase}))gl.uniform1f(gl.getUniformLocation(prog,name),v)
+ gl.drawArrays(gl.TRIANGLES,0,3)
+ }else{
+ let g=view.getContext('2d'),im=g.createImageData(W,H),d=im.data,b=(phase+.5)%1,m=Math.abs(2*phase-1)
+ function id(x,y){x=Math.round(x);y=Math.round(y);if(k===2&&(x<0||x>=W||y<0||y>=H))return -1
+ return 4*(k===1?((y%H+H)%H)*W+(x%W+W)%W:cl(y,0,H-1)*W+cl(x,0,W-1))}
+ for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=4){
+ let u=F[i/2],v=F[i/2+1],a=amp*(mask?mask[i/4]:1),z=n*Math.hypot(u,v)
+ u=(u+z*Math.sin(y/H*22+x/W*13+phase*6.283))*W*a;v=(v+z*Math.cos(x/W*26-y/H*9-phase*6.283))*H*a
+ let j=id(x-u*(phase-.5),y-v*(phase-.5)),h=id(x-u*(b-.5),y-v*(b-.5))
+ let A=j<0?0:raw[j+3]*(1-m),B=h<0?0:raw[h+3]*m
+ d[i+3]=A+B;for(let l=0;l<3;l++)d[i+l]=((raw[j+l]||0)*A+(raw[h+l]||0)*B)/(A+B||1)
+ }g.putImageData(im,0,0)
+ }
+ dirty=false
+}
+function tick(t){
+ if(!document.hidden&&(dirty||running&&t-last>(gl?15:40))){
+ if(running)phase=(phase+Math.min(100,t-last)*.001*val('rate')/val('period'))%1
+ last=t;render()}
+ anim=requestAnimationFrame(tick)
+}
+function play(on){running=on;$('play').textContent=on?'Ⅱ 暂停':'▶ 播放';last=performance.now()}
+$('play').onclick=()=>play(!running)
+$('big').onclick=()=>{$('big').textContent=$('views').classList.toggle('solo')?'恢复双栏':'放大绘制'}
+$('arrows').onchange=$('layer').onchange=draw
+$('wrap').onchange=()=>dirty=true
+$('res').onchange=()=>{size();refresh();say('已重采样流向，撤销记录已清空')}
+$('sample').onclick=()=>{src=smoke();size();refresh();say('已恢复烟雾，保留流向')}
+async function read(file,kind){
+ if(!file)return
+ try{
+ let img=await createImageBitmap(file,{colorSpaceConversion:'none'})
+ if(kind==='mask'){maskSrc=img;syncMask();say('遮罩已应用，导出时将烘焙到流向图')}
+ else if(kind==='map'){
+ record();let g=cv(W,H).getContext('2d');g.drawImage(img,0,0,W,H);let d=g.getImageData(0,0,W,H).data
+ for(let i=0;i<F.length;i+=2){F[i]=(d[2*i]-128)/127;F[i+1]=(128-d[2*i+1])/127}
+ img.close();say('流向图已按当前画布比例读取，G 正向朝上')
+ }else{src=img;size();say('底图已替换，保留流向。点击「清空流向」可重新绘制。')}
+ refresh()
+ }catch(e){say('读取失败，请选择有效图片')}
+}
+for(let [btn,id] of [['open','file'],['load','map'],['maskOpen','mask']]){
+ $(btn).onclick=()=>$(id).click();$(id).onchange=e=>{read(e.target.files[0],id);e.target.value=''}
+}
+$('maskClear').onclick=()=>{maskSrc=null;syncMask();refresh();say('已移除遮罩')}
+window.ondragover=e=>e.preventDefault();window.ondrop=e=>{e.preventDefault();read(e.dataTransfer.files[0])}
+window.onpaste=e=>read(e.clipboardData.files[0])
+function output(){
+ let c=cv(W,H),g=c.getContext('2d'),im=g.createImageData(W,H)
+ im.data.set(field)
+ for(let i=0;i<field.length;i+=4)for(let j=0;j<2;j++)if($(j?'ig':'ir').checked&&field[i+j]!==128)im.data[i+j]=255-field[i+j]
+ g.putImageData(im,0,0);return c
+}
+function save(c,name){c.toBlob(blob=>{if(!blob)return say('导出失败');let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'_'+W+'x'+H+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)})}
+$('save').onclick=()=>save(output(),'FlowMap')
+$('still').onclick=()=>{render();save(view,'Preview')}
+onkeydown=e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();play(!running)}
+ if(e.ctrlKey&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();$(e.shiftKey||e.key.toLowerCase()==='y'?'redo':'undo').click()}}
+if(parent!==window){
+ let origin=location.protocol==='file:'?'*':location.origin
+ $('back').hidden=false;$('back').onclick=()=>output().toBlob(blob=>parent.postMessage({type:'fx:add',blob},origin))
+ window.addEventListener('message',e=>{if(e.source!==parent||origin!=='*'&&e.origin!==origin)return
+ if(e.data?.type==='fx:source')read(e.data.blob)
+ if(e.data?.type==='fx:pause'&&running){pausedByTab=true;play(false)}
+ if(e.data?.type==='fx:resume'&&pausedByTab){pausedByTab=false;play(true)}})
+ parent.postMessage({type:'fx:ready'},origin)
+}
+src=smoke();size(false);preset(0,false);tick(0)
+</script></html>

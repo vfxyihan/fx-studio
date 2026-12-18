@@ -1,0 +1,186 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>纹光 · 贴图空间优化</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101318;color:#e4eaf0;font:14px/1.5 "Segoe UI","Microsoft Yahei",sans-serif;color-scheme:dark}header,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{padding:14px 20px;background:#191e26;border-bottom:1px solid #323a46}b{font-size:17px;margin-right:12px}b:first-letter{color:#77e3ca}button,input,select{font:inherit;min-width:0;background:#242c37;color:inherit;border:1px solid #364150;border-radius:6px;padding:7px 10px;accent-color:#76ddcb}button,select{cursor:pointer}button:hover{border-color:#76ddcb}button:disabled{opacity:.4}.go{background:#77dfc9;color:#0e2825;font-weight:600}main{display:grid;grid-template-columns:minmax(0,1fr) 326px;gap:14px;padding:15px}section,aside{min-width:0}aside{display:grid;gap:13px;align-content:start;background:#191e26;border-radius:10px;padding:17px}h3{font-size:14px;margin:0;color:#84e1cd}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:grid;gap:5px;color:#acbac9;font-size:13px}input,select{color:#eef4fa;width:100%}input[type=checkbox]{width:auto}input[type=range]{padding:0}label.row{display:flex}.board{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.tile{border:1px solid #303946;background:#0a0c10;padding:12px;border-radius:9px;min-width:0}.well{height:clamp(240px,47vh,650px);display:flex;justify-content:center;align-items:center}canvas{max-height:100%;max-width:100%;object-fit:contain;background:repeating-conic-gradient(#272d36 0 25%,#333b45 0 50%) 0 0/20px 20px}small,#info,#msg{color:#9cacc0;font-size:13px}#msg{color:#ffc283;overflow-wrap:anywhere}#name{overflow-wrap:anywhere}#info{padding:12px;background:#19232a;border-radius:7px;color:#90e5d5}#rail{display:flex;overflow:auto;gap:6px;padding:12px 0}#rail button{flex:none;padding:4px;font-size:12px}#rail canvas{display:block;width:70px;height:56px}#rail .active{border-color:#76ddcb;color:#76ddcb}hr{width:100%;border:0;border-top:1px solid #323b46;margin:1px}output{color:#78e4ca}#drop{margin-left:auto}#dims select{margin-top:3px}body.drag{outline:2px dashed #76ddcb;outline-offset:-4px}@media(max-width:910px){main{grid-template-columns:1fr}.well{height:32vh}#drop{display:none}}[hidden]{display:none!important}
+</style>
+<header><b>◩　贴图空间优化</b><button id="pick" class="go">＋ 导入图片</button><input id="files" type="file" accept="image/png,image/webp,image/jpeg,image/bmp" multiple hidden><button id="demo">试用示例</button><small id="drop">拖入单图或一组序列帧 · 仅本地处理</small></header>
+<main><section>
+<div class="row"><strong id="name"></strong><button id="prev">‹</button><span id="counter"></span><button id="next">›</button><button id="play">▶ 连播</button><label class="row"><input type="checkbox" id="guides" checked>边界与中心</label></div>
+<div class="board"><div class="tile">原图　<small id="srcSize"></small><div class="well"><canvas id="before"></canvas></div></div><div class="tile">优化后　<small id="outSize"></small><div class="well"><canvas id="after"></canvas></div></div></div>
+<div id="info"></div><div id="rail"></div><small>青框为参与缩放的有效区域，十字为画布中心。辅助线不会导出。</small><div id="msg" role="status"></div>
+</section>
+<aside>
+<div class="row"><h3>输出尺寸 · px</h3><button id="swap" style="margin-left:auto">宽高互换</button><button id="original">原尺寸</button></div>
+<div class="pair" id="dims"><label>宽度 X<input id="w" type="number" min="1" max="8192" value="512"><select id="qw" aria-label="宽度快捷选项"></select></label><label>高度 Y<input id="h" type="number" min="1" max="8192" value="256"><select id="qh" aria-label="高度快捷选项"></select></label></div>
+<hr><h3>识别与构图</h3>
+<label>处理方式<select id="mode"><option>统一裁剪 · 全部帧共用边界</option><option>逐帧裁剪 · 独立放大</option><option>手动缩放</option><option>原图适配 · 不裁剪</option></select></label>
+<label>有效区域<select id="channel"><option>自动识别</option><option>Alpha 透明度</option><option>亮度 · 保留黑底</option></select></label>
+<label><span>识别阈值　<output id="tv"></output></span><input type="range" min="0" max="254" id="t" value="2"></label>
+<label>对齐方式<select id="align"><option>保持原始中心</option><option>有效区域居中</option></select></label>
+<label><span>空间填充率　<output id="fv"></output></span><input type="range" id="fill" min="1" max="100" value="95"></label>
+<label><span>手动缩放　<output id="zv"></output></span><input type="range" id="z" min="10" max="500" value="100"></label>
+<div class="pair"><label>水平偏移 %<input type="number" min="-100" max="100" id="x" value="0"></label><label>垂直偏移 %<input type="number" min="-100" max="100" id="y" value="0"></label></div>
+<label class="row"><input id="lock" type="checkbox" checked>锁定内容宽高比</label>
+<div class="row"><button id="reset">重置参数</button><button id="back" hidden>送回图层</button></div>
+<div class="pair"><button id="save" class="go">当前 PNG</button><button id="zip">全部 ZIP</button></div>
+</aside></main>
+<script src="jszip.min.js"></script><script>
+const $=id=>document.getElementById(id),num=id=>+$(id).value,idx=id=>$(id).selectedIndex
+let items=[],at=0,timer,busy=false,boxAll,scanKey='',pending
+const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h})
+function scan(f){
+ const {img}=f,w=img.width,h=img.height,c=canvas(w,Math.min(256,h)),g=c.getContext('2d',{willReadFrequently:true})
+ let a=[w,h,0,0],b=[w,h,0,0],alpha=false,t=num('t')
+ for(let y=0;y<h;y+=256){
+ let rows=Math.min(h-y,256);g.clearRect(0,0,w,rows);g.drawImage(img,0,-y)
+ let d=g.getImageData(0,0,w,rows).data
+ for(let j=0,k=0;j<rows;j++)for(let x=0;x<w;x++,k+=4){
+ let v=d[k+3];if(v<255)alpha=true
+ if(v<=t)continue
+ a[0]=Math.min(a[0],x);a[1]=Math.min(a[1],y+j);a[2]=Math.max(a[2],x+1);a[3]=y+j+1
+ if((54*d[k]+183*d[k+1]+19*d[k+2])*v>t*256*255){
+ b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y+j);b[2]=Math.max(b[2],x+1);b[3]=y+j+1}
+ }}
+ f.alpha=alpha;f.a=a[2]?a:null;f.b=b[2]?b:null;c.width=0
+}
+function analyze(){
+ let k=$('t').value;if(k!==scanKey){items.forEach(scan);scanKey=k}
+ let alpha=idx('channel')===1||(!idx('channel')&&items.some(f=>f.alpha))
+ boxAll=null
+ for(let f of items){
+ f.black=!alpha;f.box=alpha?f.a:f.b
+ if(!f.box)continue
+ let x=f.img.width/2,y=f.img.height/2,b=f.box.map((v,i)=>v-(i%2?y:x))
+ boxAll=boxAll?b.map((v,i)=>i<2?Math.min(v,boxAll[i]):Math.max(v,boxAll[i])):b
+ }
+}
+function layout(f){
+ let W=num('w'),H=num('h'),w=f.img.width,h=f.img.height,m=idx('mode'),crop=m<2
+ let b=m===0&&boxAll?boxAll.map((v,i)=>v+(i%2?h:w)/2):m===1?f.box:null
+ let [l,t,r,d]=b||[0,0,w,h],center=crop&&idx('align')===1,cx=center?(l+r)/2:w/2,cy=center?(t+d)/2:h/2
+ let sx=W/(2*Math.max(cx-l,r-cx)),sy=H/(2*Math.max(cy-t,d-cy))
+ if($('lock').checked)sx=sy=Math.min(sx,sy)
+ let factor=(crop?num('fill')/100:1)*(m===3?1:num('z')/100)
+ sx*=factor;sy*=factor
+ let x=W*(.5+(m===3?0:num('x')/100))-cx*sx,y=H*(.5+(m===3?0:num('y')/100))-cy*sy
+ const project=q=>q.map((v,i)=>i%2?y+v*sy:x+v*sx)
+ let q=project(f.box||[0,0,w,h])
+ return {W,H,w,h,x,y,sx,sy,b,q,cut:f.box&&(q[0]<-.01||q[1]<-.01||q[2]>W+.01||q[3]>H+.01)}
+}
+function paint(f,c,raw=false,preview=false){
+ let {W,H,w,h,x,y,sx,sy,b,q}=layout(f)
+ if(raw){W=w;H=h;x=y=0;sx=sy=1}
+ let scale=preview?Math.min(1,1100/Math.max(W,H)):1
+ c.width=Math.max(1,Math.round(W*scale));c.height=Math.max(1,Math.round(H*scale))
+ let g=c.getContext('2d');g.scale(c.width/W,c.height/H);g.imageSmoothingQuality='high'
+ if(!raw&&f.black){g.fillStyle='#000';g.fillRect(0,0,W,H)}
+ g.drawImage(f.img,x,y,w*sx,h*sy)
+ if(preview&&$('guides').checked){
+ let rect=raw?(b||f.box):f.box&&q
+ g.lineWidth=1.5/scale;g.strokeStyle='#71ebcf';g.setLineDash([5/scale,4/scale])
+ if(rect)g.strokeRect(rect[0],rect[1],rect[2]-rect[0],rect[3]-rect[1])
+ g.setLineDash([]);g.strokeStyle='#ffbd76';g.beginPath();g.moveTo(W/2-9/scale,H/2);g.lineTo(W/2+9/scale,H/2);g.moveTo(W/2,H/2-9/scale);g.lineTo(W/2,H/2+9/scale);g.stroke()
+ }
+ return c
+}
+function update(){
+ clearTimeout(pending)
+ let m=idx('mode')
+ $('tv').value=num('t')+' / 255';$('fv').value=num('fill')+'%';$('zv').value=num('z')+'%'
+ $('fill').disabled=$('align').disabled=m>=2
+ for(let i of ['x','y','z'])$(i).disabled=m===3
+ for(let i of ['w','h'])$('q'+i).value=[...$('q'+i).options].some(o=>o.value===$(i).value)?$(i).value:''
+ let invalid=['w','h','x','y'].some(i=>!$(i).value||!$(i).validity.valid)||num('w')*num('h')>33554432
+ for(let id of ['save','zip','back'])$(id).disabled=invalid
+ if(invalid){$('info').textContent='请输入有效的整数尺寸和偏移量，单张最多 3200 万像素';return}
+ analyze()
+ let f=items[at],o=layout(f)
+ $('name').textContent=f.name;$('counter').textContent=(at+1)+' / '+items.length
+ $('srcSize').textContent=o.w+' × '+o.h;$('outSize').textContent=o.W+' × '+o.H
+ paint(f,$('before'),true,true);paint(f,$('after'),false,true)
+ let cut=items.filter(v=>layout(v).cut).length
+ $('info').textContent=(f.black?'亮度 · 黑底':'Alpha · 透明度')+'　'+(f.box?'有效区域 '+(f.box[2]-f.box[0])+' × '+(f.box[3]-f.box[1]):'未检测到有效像素')+'　缩放 '+o.sx.toFixed(2)+' × '+o.sy.toFixed(2)+(cut?'　⚠ '+cut+' 帧内容超出画布':'')
+ Array.from($('rail').children).forEach((b,i)=>b.classList.toggle('active',i===at))
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ 连播'}
+function go(i){at=(i+items.length)%items.length;update()}
+$('prev').onclick=()=>{stop();go(at-1)};$('next').onclick=()=>{stop();go(at+1)}
+$('play').onclick=()=>{if(timer)return stop();$('play').textContent='暂停';timer=setInterval(()=>go(at+1),125)}
+function load(list){
+ stop();items.forEach(f=>f.img.close?.());items=list;at=0;scanKey='';$('rail').replaceChildren()
+ items.forEach(({img,name},i)=>{
+ let b=document.createElement('button'),c=canvas(140,112),s=Math.min(140/img.width,112/img.height)
+ c.getContext('2d').drawImage(img,(140-img.width*s)/2,(112-img.height*s)/2,img.width*s,img.height*s)
+ b.title=name;b.append(c,String(i+1));b.onclick=()=>{stop();go(i)};$('rail').append(b)
+ })
+ $('msg').textContent='';update()
+}
+function demo(){
+ load(Array.from({length:6},(_,i)=>{
+ let img=canvas(768,512),g=img.getContext('2d'),r=[22,54,86,104,121,141][i]
+ g.translate(422,274);g.scale(1.7,.7);g.rotate(-.18)
+ let glow=g.createRadialGradient(0,0,0,0,0,r);glow.addColorStop(0,'white');glow.addColorStop(.18,'#78faff');glow.addColorStop(1,'#3d53fa00')
+ g.fillStyle=glow;g.fillRect(-r,-r,2*r,2*r)
+ g.strokeStyle='#77f4ff';g.lineWidth=3;g.beginPath();g.arc(0,0,r*.86,0,Math.PI*2);g.stroke()
+ g.fillStyle='#fff';g.beginPath()
+ for(let n=0;n<16;n++){let a=n*Math.PI/8,d=r*(n%2?.12:n%4?.46:1);g.lineTo(d*Math.cos(a),d*Math.sin(a))}g.fill()
+ return {img,name:'星环示例 '+(i+1)}
+ }));go(5)
+}
+async function job(fn){
+ if(busy)return
+ stop();busy=true;document.body.inert=true
+ try{await fn()}catch(e){$('msg').textContent='处理失败 · '+e.message}finally{busy=false;document.body.inert=false}
+}
+function read(files){
+ if(!files.length)return
+ return job(async()=>{
+ let list=[],total=0
+ try{
+ for(let file of [...files].sort((a,b)=>(a.name||'').localeCompare(b.name||'','zh',{numeric:true}))){
+ let img=await createImageBitmap(file);total+=img.width*img.height
+ list.push({img,name:file.name||'纹光画布.png'})
+ if(total>134217728||Math.max(img.width,img.height)>16384)throw Error('请分批导入或减小图片尺寸')
+ }
+ }catch(e){list.forEach(f=>f.img.close());throw e}
+ load(list)
+ })
+}
+$('pick').onclick=()=>$('files').click();$('files').onchange=e=>{read([...e.target.files]);e.target.value=''}
+$('demo').onclick=demo
+window.ondragover=e=>{e.preventDefault();document.body.classList.add('drag')}
+window.ondragleave=()=>document.body.classList.remove('drag')
+window.ondrop=e=>{e.preventDefault();window.ondragleave();read(e.dataTransfer.files)}
+window.onpaste=e=>read(e.clipboardData.files)
+for(let id of ['w','h']){
+ let q=$('q'+id);q.add(new Option('快捷尺寸',''))
+ for(let n of [64,128,256,512,1024,2048,4096,8192])q.add(new Option(n+' px',n))
+ q.onchange=()=>{if(q.value)$(id).value=q.value;update()}
+}
+$('swap').onclick=()=>{let w=num('w');$('w').value=num('h');$('h').value=w;update()}
+$('original').onclick=()=>{$('w').value=items[at].img.width;$('h').value=items[at].img.height;update()}
+$('reset').onclick=()=>{for(let i of document.querySelectorAll('aside input')){i.value=i.defaultValue;i.checked=i.defaultChecked}for(let s of document.querySelectorAll('select'))s.selectedIndex=0;update()}
+for(let e of document.querySelectorAll('input,select'))if(!['qw','qh','files'].includes(e.id))e.oninput=()=>{
+ stop();if(e.id==='t'){$('tv').value=e.value+' / 255';clearTimeout(pending);pending=setTimeout(update,160)}else update()
+}
+const png=f=>new Promise((ok,no)=>paint(f,canvas(1,1)).toBlob(b=>b?ok(b):no(Error('PNG 编码失败'))))
+function download(b,name){let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function filename(f){return f.name.replace(/\.[^.]+$/,'')+'_'+num('w')+'x'+num('h')+'.png'}
+$('save').onclick=()=>job(async()=>{update();download(await png(items[at]),filename(items[at]))})
+$('zip').onclick=()=>job(async()=>{
+ update();let zip=new JSZip()
+ for(let [i,f] of items.entries()){
+ $('msg').textContent='正在生成 '+(i+1)+' / '+items.length
+ zip.file(String(i+1).padStart(3,'0')+'_'+filename(f),await png(f))
+ }
+ download(await zip.generateAsync({type:'blob'}),'Textures_'+num('w')+'x'+num('h')+'.zip');$('msg').textContent='已生成 '+items.length+' 张 PNG'
+})
+if(parent!==window){
+ const target=location.protocol==='file:'?'*':location.origin
+ $('back').hidden=false;$('back').onclick=()=>job(async()=>{update();parent.postMessage({type:'fx:add',blob:await png(items[at])},target)})
+ window.addEventListener('message',e=>{if(e.source!==parent||(target!=='*'&&e.origin!==target))return
+ if(e.data?.type==='fx:source'&&e.data.blob instanceof Blob)read([e.data.blob])
+ if(e.data?.type==='fx:pause')stop()})
+ parent.postMessage({type:'fx:ready'},target)
+}
+demo()
+</script></html>

@@ -11,12 +11,58 @@
         <header class="app-header">
             <div class="logo">
                 <h1>精灵图生成</h1>
-                <p class="subtitle">视频逐帧提取为图片序列与精灵图 · 所有处理在本地浏览器完成</p>
+                <p class="subtitle">多图合并与视频逐帧提取 · 所有处理在本地浏览器完成</p>
             </div>
             <a class="back" href="index.html">返回首页</a>
         </header>
 
-        <main class="main-content">
+        <style>
+#sheetTabs,#sheetBox{width:min(1180px,96%);margin:16px auto}
+#sheetTabs,.lineS{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+#sheetBox{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
+#sheetBox[hidden],main[hidden],#sheetBox [hidden]{display:none!important}
+#sheetBox .card{padding:18px;min-width:0}
+#sheetBox button,#sheetTabs button,#sheetBox input,#sheetBox select{border:1px solid var(--line);background:#242b35;color:var(--ink);border-radius:7px;padding:8px 11px;font:inherit;font-size:13px;cursor:pointer;min-width:0}
+#sheetBox button:hover,#sheetTabs button:hover,#sheetBox.drag .card{border-color:var(--acc)}
+#sheetBox .accent,#sheetTabs [aria-pressed=true]{background:var(--acc);color:#102824;font-weight:650}
+#sheetBox button:disabled{opacity:.45;cursor:default}
+#sheetBox small,#sheetBox label{font-size:13px;color:var(--dim)}
+#sheetBox label{display:grid;gap:6px}
+#sheetBox .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#sheetBox aside{display:grid;gap:14px}
+#sheetBox h3{font-size:16px}
+#sheetStage{height:clamp(238px,43vh,510px);position:relative;margin:14px 0;display:grid;place-items:center;background:#0d1015;border-radius:9px;overflow:hidden}
+#sheetStage canvas,#sheetList canvas{background:repeating-conic-gradient(#252b33 0 25%,#343b45 0 50%) 50% / 20px 20px}
+#sheetStage canvas{position:absolute;width:auto;height:auto;max-width:100%;max-height:100%}
+#sheetList{display:flex;overflow:auto;gap:6px;padding:10px 0}
+#sheetList button{flex:none;padding:4px;position:relative}
+#sheetList canvas{display:block;width:74px;height:54px}
+#sheetList button.sel{border-color:var(--acc);color:var(--acc)}
+#sheetBox #sheetDrop{background:#172229;border:1px dashed #508e87;padding:32px 22px;color:var(--acc);line-height:2;max-width:90%}
+#sheetBox #sheetInfo{padding:12px;line-height:1.8;background:#12181e;border-radius:7px;font-size:13px;color:var(--acc)}
+#sheetBox #sheetMsg{color:#ffbe87;font-size:13px}
+@media(max-width:780px){#sheetBox{grid-template-columns:1fr}}
+</style>
+<nav id="sheetTabs"><button id="imageTab" aria-pressed="true">图片合并</button><button id="videoTab" aria-pressed="false">视频提取</button></nav>
+<div id="sheetBox">
+<div class="card">
+<div class="lineS"><button id="sheetAdd" class="accent">＋ 导入图片</button><input id="sheetFiles" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/avif" multiple hidden>
+<button id="sheetDemo">试用示例</button><button id="sheetSort">文件名排序</button><button id="sheetReverse">倒序</button><button id="sheetClear">清空</button></div>
+<div id="sheetStage"><button id="sheetDrop">拖入多张图片，或点击选择<br>PNG · JPG · WebP · BMP · AVIF</button><canvas id="sheetView" hidden></canvas></div>
+<div class="lineS"><button id="sheetPlay">▶ 动画预览</button><input id="sheetFPS" aria-label="播放帧率" type="number" min="1" max="60" value="12" style="width:66px"><small>FPS</small><small id="sheetPos"></small></div>
+<div id="sheetList"></div>
+<div class="lineS"><button id="sheetPrev">左移</button><button id="sheetNext">右移</button><button id="sheetDup">复制帧</button><button id="sheetDel">删除帧</button><small>拖动缩略图排序</small></div>
+<div id="sheetMsg" role="status"></div>
+</div>
+<aside class="card"><div class="lineS"><h3>序列帧贴图</h3><button id="sheetAuto" style="margin-left:auto">自动排列</button></div>
+<div class="pair"><label>行数 Y<input type="number" min="1" max="512" id="sheetRows" value="2"></label><label>列数 X<input type="number" min="1" max="512" id="sheetCols" value="4"></label></div>
+<label>尺寸模式<select id="sheetMode"><option>单帧尺寸</option><option>整图尺寸</option></select></label>
+<div class="pair"><label>宽度 px<input type="number" min="1" max="16384" id="sheetW" value="256"></label><label>高度 px<input type="number" min="1" max="16384" id="sheetH" value="256"></label></div>
+<label>图片适配<select id="sheetFit"><option>等比居中</option><option>等比裁切</option><option>拉伸填满</option><option>原始大小居中</option></select></label>
+<div class="pair"><label>背景<select id="sheetBG"><option>透明</option><option>黑色</option><option>白色</option><option>自定义</option></select></label><label>自定义颜色<input type="color" value="#172546" style="width:100%;height:38px;padding:3px" id="sheetColor"></label></div>
+<div class="pair"><label>每格内边距 px<input type="number" id="sheetPad" min="0" max="8191" value="0"></label><label>空余格子<select id="sheetTail"><option>留空</option><option>重复末帧</option></select></label></div>
+<div id="sheetInfo"></div><button class="accent" id="sheetSave">导出 PNG</button><small>从左到右，逐行向下。棋盘格表示透明区域，不会导出。</small></aside>
+</div><main class="main-content" hidden>
             <!-- Upload Section -->
             <section id="upload-section" class="card">
                 <div id="drop-zone" class="drop-zone">
@@ -301,5 +347,149 @@
 
     <script src="jszip.min.js"></script>
     <script src="sprites.js"></script>
-<script src='bridge.js'></script></body>
+<script src='bridge.js'></script><script>
+;(()=>{
+const $=k=>document.getElementById('sheet'+k),main=document.querySelector('main')
+let frames=[],at=0,timer,drag=-1,loading=false,auto=true,custom=false
+function tab(img){
+ stop();$('Box').hidden=!img;main.hidden=img
+ document.getElementById('imageTab').setAttribute('aria-pressed',img)
+ document.getElementById('videoTab').setAttribute('aria-pressed',!img)
+}
+document.getElementById('imageTab').onclick=()=>tab(true)
+document.getElementById('videoTab').onclick=()=>tab(false)
+function config(){
+ const [rows,cols,w,h,pad]=['Rows','Cols','W','H','Pad'].map(k=>+$ (k).value)
+ const total=$('Mode').selectedIndex===1,W=total?w:w*cols,H=total?h:h*rows,cw=W/cols,ch=H/rows
+ let err=''
+ if(['Rows','Cols','W','H','Pad'].some(k=>!$(k).value||!$(k).validity.valid))err='请填写有效的整数尺寸和行列数'
+ else if(rows*cols<frames.length)err='格子不足，还差 '+(frames.length-rows*cols)+' 格，请增加行列数'
+ else if(W>16384||H>16384||W*H>67108864)err='整图过大，请降低尺寸（最多 6400 万像素）'
+ else if(!Number.isInteger(cw)||!Number.isInteger(ch))err='整图宽度需能整除列数，高度需能整除行数'
+ else if(2*pad>=Math.min(cw,ch))err='内边距过大'
+ return {rows,cols,W,H,cw,ch,pad,err,bg:[null,'#000000','#ffffff',$('Color').value][$('BG').selectedIndex],fit:$('Fit').selectedIndex}
+}
+function draw(g,img,x,y,w,h,fit){
+ const scale=fit===3?1:(fit===1?Math.max:Math.min)(w/img.width,h/img.height)
+ const a=fit===2?w:img.width*scale,b=fit===2?h:img.height*scale
+ g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(img,x+(w-a)/2,y+(h-b)/2,a,b);g.restore()
+}
+function paint(canvas,c,one,scale){
+ const {W,H,cw,ch,pad,cols,rows,bg,fit}=c
+ canvas.width=Math.max(1,Math.round((one?cw:W)*scale));canvas.height=Math.max(1,Math.round((one?ch:H)*scale))
+ let g=canvas.getContext('2d');if(!g)throw Error('画布不可用')
+ g.scale(canvas.width/(one?cw:W),canvas.height/(one?ch:H))
+ if(bg){g.fillStyle=bg;g.fillRect(0,0,W,H)}
+ let count=one?1:$('Tail').selectedIndex?rows*cols:frames.length
+ for(let i=0;i<count;i++)draw(g,frames[one?at:Math.min(i,frames.length-1)].img,i%cols*cw+pad,Math.floor(i/cols)*ch+pad,cw-pad*2,ch-pad*2,fit)
+}
+function preview(){
+ let c=config(),n=frames.length
+ $('Info').textContent=c.err||[n+' 帧 · '+c.cols+' 列 × '+c.rows+' 行','单帧 '+c.cw+' × '+c.ch,'整图 '+c.W+' × '+c.H+' px'].join('  /  ')
+ $('Info').style.color=c.err?'#ffbe87':''
+ $('Save').disabled=$('Play').disabled=!!c.err||!n||loading
+ $('View').hidden=!n||!!c.err;$('Drop').hidden=!!n
+ $('Pos').textContent=n?(at+1)+' / '+n+' · '+frames[at].name:'尚未导入'
+ if(n&&!c.err)paint($('View'),c,!!timer,Math.min(1,1440/Math.max(...(timer?[c.cw,c.ch]:[c.W,c.H]))))
+}
+function stop(){clearInterval(timer);timer=null;$('Play').textContent='▶ 动画预览';preview()}
+function select(i){
+ at=i;Array.from($('List').children).forEach((b,j)=>b.classList.toggle('sel',j===i));preview()
+}
+function move(from,to){
+ if(from<0||to<0||to>=frames.length)return
+ frames.splice(to,0,...frames.splice(from,1));at=to;refresh()
+}
+function refresh(){
+ at=Math.max(0,Math.min(at,frames.length-1))
+ if(auto&&frames.length){
+ let cols=Math.ceil(Math.sqrt(frames.length));if(frames.length>4&&frames.length%cols)for(let j=cols+1;j<=cols*1.5;j++){if(frames.length%j===0){cols=j;break}}$('Cols').value=cols;$('Rows').value=Math.ceil(frames.length/cols)
+ }
+ stop();$('List').replaceChildren()
+ frames.forEach(({img,name},i)=>{
+ let b=document.createElement('button'),v=document.createElement('canvas');v.width=148;v.height=108
+ draw(v.getContext('2d'),img,0,0,148,108,0);b.append(v,String(i+1));b.title=name;b.draggable=true
+ b.onclick=()=>{stop();select(i)}
+ b.ondragstart=e=>{drag=i;e.dataTransfer.setData('text/plain',i)}
+ b.ondragend=()=>drag=-1
+ b.ondrop=e=>{if(drag<0)return;e.stopPropagation();e.preventDefault();move(drag,i);drag=-1}
+ $('List').append(b)
+ })
+ for(let k of ['Prev','Next','Dup','Del','Clear','Reverse','Sort'])$(k).disabled=!frames.length
+ select(at)
+ if(frames.length)$('List').children[at].scrollIntoView({block:'nearest',inline:'nearest'})
+}
+function append(list){
+ if(!list.length)return
+ if(!frames.length&&!custom&&!$('Mode').selectedIndex){$('W').value=list[0].img.width;$('H').value=list[0].img.height}
+ at=frames.length;frames.push(...list);refresh()
+}
+const sort=(a,b)=>a.name.localeCompare(b.name,'zh',{numeric:true})
+async function read(files){
+ if(loading||!files.length)return
+ loading=true;stop();$('Box').inert=true
+ const added=[],bad=[];let pixels=[...new Set(frames.map(f=>f.img))].reduce((sum,b)=>sum+b.width*b.height,0)
+ try{
+ for(let f of Array.from(files).sort(sort)){
+ $('Msg').textContent='正在读取 '+f.name
+ try{
+ let img=await createImageBitmap(f)
+ if(pixels+img.width*img.height>134217728){img.close();throw Error()}
+ pixels+=img.width*img.height;added.push({img,name:f.name})
+ }catch{bad.push(f.name)}
+ }
+ append(added);$('Msg').textContent=bad.length?'以下文件无法解码或超出内存限制，未导入 '+bad.join('、'):''
+ }finally{loading=false;$('Box').inert=false;preview()}
+}
+$('Add').onclick=$('Drop').onclick=()=>$('Files').click()
+$('Files').onchange=e=>{read([...e.target.files]);e.target.value=''}
+$('Box').ondragover=e=>e.preventDefault()
+$('Box').ondrop=e=>{e.preventDefault();read(e.dataTransfer.files)}
+$('Clear').onclick=()=>{stop();frames=[];$('Msg').textContent='';refresh()}
+$('Sort').onclick=()=>{frames.sort(sort);at=0;refresh()}
+$('Reverse').onclick=()=>{frames.reverse();at=0;refresh()}
+$('Prev').onclick=()=>move(at,at-1);$('Next').onclick=()=>move(at,at+1)
+$('Dup').onclick=()=>{frames.splice(at,0,frames[at]);at++;refresh()}
+$('Del').onclick=()=>{frames.splice(at,1);refresh()}
+$('Auto').onclick=()=>{auto=true;refresh()}
+$('Play').onclick=()=>{
+ if(timer)return stop()
+ $('Play').textContent='■ 返回整图';timer=setInterval(()=>select((at+1)%frames.length),1000/Math.max(1,Math.min(60,+$('FPS').value)));select(at)
+}
+$('FPS').onchange=()=>{if(timer){stop();$('Play').click()}}
+for(let k of ['Rows','Cols','W','H','Fit','BG','Color','Pad','Tail','Mode'])$(k).oninput=()=>{
+ if(k==='Rows'||k==='Cols')auto=false
+ if(k==='W'||k==='H'||k==='Mode')custom=true
+ if(k==='Color')$('BG').selectedIndex=3
+ if(k==='Mode'){
+ let factor=$('Mode').selectedIndex?1:-1
+ for(let [v,n] of [['W','Cols'],['H','Rows']])$(v).value=Math.max(1,Math.round(+$(v).value*Math.max(1,+$(n).value)**factor))
+ }
+ stop()
+}
+$('Save').onclick=async()=>{
+ const c=config();if(c.err||!frames.length)return
+ let canvas=document.createElement('canvas');$('Save').disabled=true
+ try{
+ paint(canvas,c,false,1)
+ let blob=await new Promise(ok=>canvas.toBlob(ok,'image/png'));if(!blob)throw Error()
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Sprite_'+c.cols+'x'+c.rows+'_'+c.W+'x'+c.H+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }catch{$('Msg').textContent='生成失败，请减小尺寸后再试'}finally{canvas.width=0;preview()}
+}
+$('Demo').onclick=()=>{
+ let list=[]
+ for(let i=0;i<8;i++){
+ let img=document.createElement('canvas');img.width=img.height=256
+ let g=img.getContext('2d');g.translate(128,128);g.rotate(i*.12)
+ let r=15+14*i;g.strokeStyle='#64ebff';g.lineWidth=9-i;g.shadowColor='#00dfff';g.shadowBlur=14;g.globalAlpha=Math.min(1,(8-i)*.22)
+ g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.stroke()
+ g.fillStyle='#ecffff';g.beginPath()
+ for(let j=0;j<16;j++){let a=j*Math.PI/8,d=j%2?r*.18:r*(j%4?.65:1.1);g.lineTo(Math.cos(a)*d,Math.sin(a)*d)}
+ g.fill();list.push({img,name:'星芒 '+(i+1)})
+ }
+ append(list)
+}
+tab(true);refresh()
+})()
+</script></body>
 </html>

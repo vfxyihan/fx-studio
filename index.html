@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>纹光 / FX Studio 11</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>纹光 / FX Studio 14</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#111419;color:#dfE6ee;font:13px "Segoe UI","Microsoft YaHei",sans-serif;--hi:#76ddcb;--dim:#95a3b6;--border:#303640;height:100dvh;min-height:636px;display:flex;flex-direction:column}header,footer,.row,.bar,.line,.group,.tabs,.layer{display:flex;align-items:center;gap:7px}header,footer{padding:11px 17px;background:#1a1f26;border-bottom:1px solid var(--border)}footer{border-top:1px solid var(--border);border-bottom:none}header b{font-size:18px;letter-spacing:2px}em{color:var(--hi);font-style:normal}small,.note{font-size:12px;color:var(--dim)}i{flex:1}button,select,input{font:inherit;color:inherit;border:1px solid #333c48;background:#242b35;border-radius:6px;padding:6px 9px;min-width:0}button,select{cursor:pointer;white-space:nowrap}button:hover,select:hover{border-color:var(--hi);color:white;background:#303b45}button.on,.on{background:#183b3c;color:#90f1dc;border-color:#317b76}button:disabled{opacity:.36;cursor:default}button.primary{background:var(--hi);color:#12211f;font-weight:bold;border:none;padding:9px 24px}select{max-width:140px}input[type=color]{width:43px;height:29px;padding:2px;cursor:pointer}input[type=number]{width:66px;text-align:right;padding:4px;background:#151a20;font:12px Consolas,monospace;color:#c0ddd9;appearance:textfield}input::-webkit-inner-spin-button{appearance:none}input[type=range]{padding:0;width:100%;height:4px;margin:0;accent-color:var(--hi);cursor:pointer}input[type=checkbox]{accent-color:var(--hi)}
 main{display:grid;grid-template-columns:minmax(400px,1fr) clamp(375px,39vw,460px);flex:1;min-height:0}article,aside{display:flex;flex-direction:column;min-height:0;padding:13px;gap:10px}aside{background:#1a1f26;border-left:1px solid var(--border);padding:13px 0 0}aside>.row,aside>.tabs{padding:0 14px}#stage{position:relative;flex:1;display:grid;place-items:center;min-height:100px;container-type:size;overflow:hidden;border:1px solid #292f37;background:#0c0e12;border-radius:9px}canvas{width:min(96cqw,96cqh);aspect-ratio:1;touch-action:none;cursor:grab;background:repeating-conic-gradient(#333840 0 25%,#292e34 0 50%) 0/16px 16px}canvas:active{cursor:grabbing}#types{display:grid;gap:5px;grid-template-columns:repeat(5,1fr)}#types button{display:flex;align-items:center;gap:7px;padding:4px 6px}#types img{height:34px;width:34px;background:#11141a;border-radius:4px}#layers{max-height:113px;overflow:auto;display:flex;flex-direction:column-reverse;gap:4px;padding:0 14px;flex-shrink:0}.layer{border-radius:7px;border:1px solid #313842;padding:3px 6px}.layer button{flex:1;text-align:left;background:transparent;border:0}.layer select{font-size:12px;padding:4px;color:#e3ecf3}.tabs button{flex:1}.tabs{border-bottom:1px solid var(--border);padding-bottom:10px!important}.group{font-weight:bold;padding:12px 0 8px;color:#b2bfcc;letter-spacing:.5px}.group:not(:first-child){margin-top:12px;border-top:1px solid var(--border)}#params{overflow:auto;flex:1;padding:0 16px 20px;scrollbar-gutter:stable}.line{min-height:34px;gap:10px}.line span{width:94px;flex-shrink:0;color:#c0cbd8}.line span[title]{cursor:pointer}.line button{flex:1;font-size:12px;padding:5px 7px}.line .switch{max-width:59px}.line select{flex:1}.group button{font-weight:400}#msg{font-size:12px;max-width:36vw;color:var(--hi)}#note{padding:10px 0;line-height:1.7}*{scrollbar-width:thin;scrollbar-color:#42505f transparent}#branding{font:600 11px Consolas;letter-spacing:1.8px;color:#a5b6c9}#warn{position:absolute;max-width:80%;color:#ffbba1;background:#20242c;padding:12px;white-space:pre-wrap}#warn:empty{display:none}svg{flex-shrink:0}#stage small{position:absolute;left:9px;bottom:8px;pointer-events:none;background:#17191db8;padding:3px 6px;border-radius:4px;font:11px Consolas}
@@ -34,17 +34,17 @@ body:has(#kitDialog[open]){overflow:hidden}
 
 .moduleHeader{position:sticky;top:0;background:#1a1f26;z-index:4;border-bottom:1px solid var(--border);padding:9px 0}
 .moduleHeader button{font-size:12px;color:var(--hi);white-space:nowrap}
-</style>
-<header><svg width="30" height="30" viewBox="0 0 32 32"><path fill="#79e7d1" d="M16 0Q16 16 32 16Q16 16 16 32Q16 16 0 16Q16 16 16 0"/><circle cx="25" cy="6" r="3" fill="#79e7d1"/></svg><b>纹光</b><span id="branding">FX STUDIO / 11</span><button id="kitOpen" popovertarget="kitMenu"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><path d="M15 11v8m-4-4h8"/></svg>工具箱 ▾</button><div id="kitMenu" popover aria-label="贴图工具箱"></div><i></i><button id="undo" title="Ctrl+Z">撤销</button><button id="redo" title="Ctrl+Y">重做</button><select id="pres"></select><button id="save">存预设</button><button id="open">打开工程</button><button id="project">存工程</button></header>
+#types{grid-template-columns:repeat(6,1fr)}#types button{justify-content:center;flex-direction:column;gap:1px;padding:3px;font-size:12px}#types img{width:28px;height:28px}#nBar[hidden]{display:none}#nBar input{width:0;min-width:35px;flex:1}#nBar{gap:6px}#nBar button,#nBar select{padding:5px 7px}.group button{padding:3px 6px}#types button:last-child{grid-column:span 2;flex-direction:row;gap:10px}.stripN{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}.stripN button{min-width:0;padding:2px;position:relative}.stripN img{display:block;width:100%;border-radius:4px}.stripN span{position:absolute;left:2px;bottom:2px;color:#fff;background:#111b;font:11px monospace;padding:2px;border-radius:3px}.stripN .on{outline:1px solid #70dcca}</style>
+<header><svg width="30" height="30" viewBox="0 0 32 32"><path fill="#79e7d1" d="M16 0Q16 16 32 16Q16 16 16 32Q16 16 0 16Q16 16 16 0"/><circle cx="25" cy="6" r="3" fill="#79e7d1"/></svg><b>纹光</b><span id="branding">FX STUDIO / 14</span><button id="kitOpen" popovertarget="kitMenu"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><path d="M15 11v8m-4-4h8"/></svg>工具箱 ▾</button><div id="kitMenu" popover aria-label="贴图工具箱"></div><i></i><button id="undo" title="Ctrl+Z">撤销</button><button id="redo" title="Ctrl+Y">重做</button><select id="pres"></select><button id="save">存预设</button><button id="open">打开工程</button><button id="project">存工程</button></header>
 <dialog id="kitDialog" aria-label="贴图工具箱"><div id="kitNav"><button id="kitBack" title="保留工作进度，返回编辑器">← 返回纹光</button><nav aria-label="选择工具"></nav><i></i><span id="kitStatus" role="status"></span><button id="kitCanvas" class="primary" title="按导出分辨率导入当前画布的透明 PNG，替换工具中的原图">使用当前画布</button></div></dialog>
-<main><article><div class="row"><button id="tile">平铺 1×1</button><button id="guide">参考线</button><select id="bg" aria-label="预览背景" title="只影响预览，导出背景在下方选择"><option value="check">透明底</option><option value="black">黑底</option><option value="gray">灰底</option></select><i></i><button id="fit">重置视图</button><select id="quality" title="预览分辨率"><option>256</option><option selected>512</option><option>1024</option></select></div>
+<main><article><div class="row"><button id="tile">平铺 1×1</button><button id="guide">参考线</button><select id="bg" aria-label="预览背景" title="只影响预览，导出背景在下方选择"><option value="check">透明底</option><option value="black">黑底</option><option value="gray">灰底</option></select><i></i><button id="fit">重置视图</button><select id="quality" title="预览分辨率"><option>256</option><option selected>512</option><option>1024</option></select></div><div class="row" id="nBar"><button id="nPlay">播放</button><input id="nSeek" title="循环进度" type="range" min="0" max="1" step=".001" value="0"><button id="nDiss" title="仅预览，不影响导出">溶解测试</button><input type="range" id="nAmount" title="溶解进度" min="0" max="1" step=".01" value=".5"><select id="nCount"><option value="2">2×2</option><option selected value="4">4×4</option><option value="8">8×8</option></select><button id="nAtlas">导出图集</button></div>
 <div id="stage" title="滚轮缩放 · 拖动平移 · Shift 拖动图层 · 双击复位"><canvas id="cv" width="512" height="512"></canvas><small id="zoom">100%</small><div id="warn"></div></div>
 <div class="row"><b>生成器</b><small class="wide">替换选中层 · ＋ 可叠加新层</small><i></i><button id="imp">导入图片</button><button id="reset">重置本层</button></div><div id="types"></div></article>
 <aside><div class="row"><b>图层</b><i></i><button id="add">＋ 新层</button><button id="dup">复制</button><button id="up">↑</button><button id="down">↓</button><button id="del">删除</button></div><div id="layers"></div><div class="tabs"><button id="t0">生成参数</button><button id="t1">图层与变换</button><button id="t2">全局后期</button></div><div id="params"></div></aside></main>
 <footer><select id="res"><option value=128 >128 × 128</option><option value=256 >256 × 256</option><option value=512 >512 × 512</option><option value=1024 selected>1024 × 1024</option><option value=2048 >2048 × 2048</option><option value=4096 >4096 × 4096</option></select><select id="alpha"><option>透明 PNG</option><option>黑底 RGB</option><option>Alpha 灰度</option></select><span id="msg">本地渲染</span><i></i><button id="copy">复制图像</button><button class="primary" id="png">导出 PNG ↓</button></footer>
 <input hidden id="file" type="file" accept="image/*" multiple><input hidden id="json" type="file" accept=".json"><script>
 'use strict'
-const $=id=>document.getElementById(id),names='半调 水晶 闪电 烟雾 光束 渐变 星芒 条带 三日月 地裂 图片'.split(' '),cv=$('cv')
+const $=id=>document.getElementById(id),names='半调 水晶 闪电 烟雾 光束 渐变 星芒 条带 三日月 地裂 图片 噪波'.split(' '),cv=$('cv')
 function surface(n){let c=document.createElement('canvas');c.width=c.height=n;return c.getContext('2d',{willReadFrequently:false})}
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rad=x=>x*Math.PI/180
 // Numeric fields use value, min, max, step. Choice indices map directly to shader uniforms.
@@ -59,7 +59,8 @@ const schemas=[
 '频率:1.52:.1:8|宽度:.10:.01:3|扭曲:.23:0:1.6|波纹频率:1.9:.1:12|相位:2.9:0:20|缺口大小:.07:0:.45|缺口相位:.51:0:1|硬边缘:0:?|浮雕锐利:0:-1:1|两端收尖:1:?|收尖急缓:.18:.01:.5|二方连续:0:?|条带数量:1:1:8:1',
 '主体强度:.8:0:2|半径:.4:.01:.79|内圆半径:.35:0:.8|缺口拉伸:.5:0:3|边缘软化:.01:0:.2:.001|内缘羽化:.07:.001:.3:.001|泛光强度:0:0:2|泛光半径:.1:.001:.5|圆心偏移:0:?|圆环亮边:.01:0:.1:.001|收尖急缓:.6:0:2|缺口角度°:135:-180:180:1',
 '裂网形态:0:放射裂纹,龟裂网|凹槽剖面:.85:0:1|裂口张角:1:.01:2|边缘消散:.65:0:1|噪波溶解:.12:0:1|主干数:7:2:24:1|主干粗细:.32:0:1|半径:.6:.05:1.3|粗细随机:.65:0:1|末端收尖:3.4:0:6|抖动:.48:0:1|自然弯折:.9:0:2.5|弯折频率:1.3:.1:4|横连与侧裂:.36:0:1|像素描边:.73:0:1|球状化:0:-1:1|球面半径:.5:.1:1.2|龟裂地面:1:?|蔓延范围:.14:0:1|地面不透明:.48:0:1|输出:0:完整材质,裂缝遮罩,边缘高光|中心厚度:.85:0:2',
-'重复 X:1:1:12:1|重复 Y:1:1:12:1|亮度转透明:0:?|反转 Alpha:0:?|保持宽高比:1:?'
+'重复 X:1:1:12:1|重复 Y:1:1:12:1|亮度转透明:0:?|反转 Alpha:0:?|保持宽高比:1:?',
+'噪波类型:3:Perlin 梯度,Simplex 单纯形,Voronoi 细胞,Clouds 云雾,Gaussian 颗粒,Crystal 晶体,Grunge 斑驳,Directional 拉丝,Curl 卷流,Glitter 闪点,Fractal 分形,Veins 脉络,水面焦散,细胞亮边,柔边水纹,层云,流痕|连续方式:3:不连续,X 二方,Y 二方,四方连续|尺度 X:4:.25:48|尺度 Y:4:.25:48|XY 联动:1:?|旋转 °:0:-180:180:1|偏移 X:0:-2:2|偏移 Y:0:-2:2|镜像:0:关闭,水平,垂直,双向|叠加层数:5:1:8:1|细节强度:.52:0:1|频率倍率:2:1.1:4|粗糙度:.25:0:1|扰动强度:.2:0:2|扰动频率:3:.1:20|定向拉伸:0:0:1|拉伸角度 °:90:-180:180:1|旋涡:0:-4:4|极坐标:0:?|侵蚀:0:0:1|亮度:0:-1:1|对比度:1.3:0:6|黑场:0:0:.99|白场:1:.01:1|中间调:1:.1:4|阈值混合:0:0:1|阈值:.5:0:1|边缘柔度:.08:0:1|反相:0:?|流动 X:0:-5:5:1|流动 Y:0:-5:5:1|演化次数:1:0:6:1|循环秒数:4:.5:20:.1|输出方式:0:灰度 RGB,亮度转透明,灰度 + 透明|纹理宽度:.35:.01:1|细节尺度:1:.25:5|聚光强度:.88:0:2|柔化程度:.17:0:1|光晕强度:.69:0:2|亮部集中:1.58:.3:5|色散距离:0:0:.25:.001|表面细节:0:0:.4:.005'
 ].map(s=>s.split('|').map(x=>x.split(':')))
 function fresh(t){return {t,a:schemas[t].map(f=>+f[1]),seed:7518,color:'#ffffff',x:0,y:0,sx:100,sy:100,lock:1,angle:0,opacity:100,glow:0,blur:0,gain:100,blend:'source-over',show:true}}
 const effects=['湍流','辉光','漩涡','像素化','色散','描边']
@@ -642,8 +643,173 @@ vec4 effect(vec2 uv){
  float m=0.;for(int i=0;i<16;i++){vec2 r=dir(TAU*float(i)/16.)*(.001+.031*s);m=max(m,max(readAt(uv+r).a,readAt(uv+.5*r).a));}
  float g=max(0.,m-c.a)*amp;return vec4((c.rgb*c.a+tint*g)/max(.0001,c.a+g),c.a+g);
 }
+uniform float noiseTime,cutPreview;
+vec2 nGrad(vec2 p,float phase){return dir(TAU*hash(p)+phase*(hash(p+73.)>.5?1.:-1.));}
+float nPer(vec2 p,float phase){
+ vec2 i=floor(p),f=fract(p),b=vec2(1,0),u=f*f*f*(f*(f*6.-15.)+10.);
+ return mix(mix(dot(nGrad(i,phase),f),dot(nGrad(i+b,phase),f-b),u.x),
+ mix(dot(nGrad(i+b.yx,phase),f-b.yx),dot(nGrad(i+1.,phase),f-1.),u.x),u.y)*1.55;
+}
+float nSimple(vec2 p,float ph){
+ vec2 i=floor(p+dot(p,vec2(.3660254))),x=p-i+dot(i,vec2(.211324865));
+ vec2 j=x.x>x.y?vec2(1,0):vec2(0,1),y=x-j+.211324865,z=x-.57735027;
+ vec3 w=max(vec3(0),.5-vec3(dot(x,x),dot(y,y),dot(z,z)));
+ return 70.*dot(w*w*w*w,vec3(dot(nGrad(i,ph),x),dot(nGrad(i+j,ph),y),dot(nGrad(i+1.,ph),z)));
+}
+vec3 cellsN(vec2 p,float ph){
+ vec2 i=floor(p),u=fract(p);float m=9.,s=9.,k=0.;
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+ vec2 j=vec2(x,y),f=j+.5+.44*sin(TAU*vec2(hash(i+j),hash(i+j+49.))+ph)-u;
+ float v=dot(f,f);
+ if(v<m){s=m;m=v;k=hash(i+j+23.);}else s=min(s,v);}
+ return vec3(sqrt(m),sqrt(s)-sqrt(m),k);
+}
+float nField(vec2 uv,float ph){
+ int mode=int(a[0]);vec2 p=uv-.5;
+ if(a[18]>.5)p=vec2(atan(p.y,p.x)/TAU,length(p));
+ p=rot(p,radians(a[5])+a[17]*6.*exp(-4.*dot(p,p)));
+ vec2 v=dir(radians(a[16]));p-=v*dot(p,v)*a[15]*.98;
+ vec2 h=p*a[14]+26.;
+ if(a[13]>0.||mode==8){
+ vec2 q=vec2(nPer(h,ph),nPer(h+54.,ph));
+ if(mode==8){vec2 b=vec2(.02,0.);q+=6.*vec2(nPer(h+b.yx,ph)-nPer(h-b.yx,ph),nPer(h-b,ph)-nPer(h+b,ph));}
+ p+=q*(a[13]+(mode==8?.26:0.))*.32;
+ }
+ p*=vec2(a[2],a[3]);
+ float wide=a[34],val=0.,amp=1.,norm=0.;
+ if(mode==7)p*=vec2(.18,4.);
+ for(int j=0;j<8;j++){
+ if(j>=int(a[9])||amp<.001)break;
+ float f;
+ if(mode==2||mode==5||mode==9||mode==11){
+ vec3 c=cellsN(p,ph);
+ if(mode==2)f=1.-c.x;
+ else if(mode==5)f=c.z*.62+c.y*.65;
+ else if(mode==9)f=(1.-smoothstep(.0,wide*.6,c.x))*step(.58,c.z);
+ else f=1.-smoothstep(.0,wide*.5,c.y);
+ }else if(mode==4){
+ vec2 r=floor(p*9.);
+ f=.5+.19*sqrt(-2.*log(max(.0001,hash(r))))*cos(hash(r+17.)*TAU+ph);
+ }else{
+ float z=mode==1?nSimple(p,ph):nPer(p,ph);
+ f=.5+.62*z;
+ if(mode==3)f=.39+.56*z+.23*abs(z);
+ if(mode==6)f=.85-abs(z)*1.28;
+ if(mode==10)f=1.-abs(z)*1.65;
+ if(mode==8)f=.5+.5*sin(6.*z+p.y*2.);
+ }
+ val+=f*amp;norm+=amp;
+ amp*=a[10];p=rot(p,.47*a[12])*a[11]*(j==0?a[35]:1.)+vec2(17.2,45.7);ph*=2.;
+ }
+ return val/norm-a[19]*abs(nPer(uv*35.+11.,ph))*.78;
+}
+
+// Soft nearest-cell distance and gap to the second and third closest feature points.
+vec3 softGap(vec2 p,vec2 count,float ph){
+ vec3 d=vec3(10.);vec2 cell=floor(p),u=fract(p);
+ float sm=10.;
+ for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){
+ vec2 b=vec2(i,j),k=mod(cell+b,count);
+ vec2 pos=.5+.448*sin(TAU*vec2(hash(k+31.),hash(k+163.))+ph);
+ float x=length(b+pos-u);
+ float t=max(a[37],.001),h=max(t-abs(sm-x),0.)/t;
+ sm=min(sm,x)-h*h*t*.25;
+ d=vec3(min(d.x,x),min(d.y,max(x,d.x)),min(d.z,max(x,d.y)));
+ }
+ return vec3(max(0.,sm),d.y-d.x,d.z-d.x);
+}
+vec2 drift(vec2 p,float ph){
+ vec2 z=p*TAU;
+ return vec2(sin(z.x+2.*z.y+ph)+.55*sin(3.*z.x-z.y-ph),cos(2.*z.x-z.y-ph)+.55*cos(z.x+3.*z.y+ph));
+}
+vec3 focusRead(vec2 p){
+ float scale=float(textureSize(tex,0).x);
+ float lod=max(0.,log2(scale*(a[37]*.035+.0007)));
+ vec3 rim=vec3(0.);
+ for(int i=0;i<8;i++)rim+=textureLod(tex,p+dir(float(i)*2.39996)*sqrt(float(i)*.15)*exp2(lod)/scale,lod).rgb*.125;
+ vec3 mid=textureLod(tex,p,lod+1.8).rgb;
+ vec3 fog=textureLod(tex,p,lod+3.1).rgb;
+ vec3 light=mix(rim,mid,.27)+a[38]*(.52*mid+.48*fog);
+ vec3 v=pow(max(light*2.3,vec3(.001)),vec3(a[39]));return 1.29*v/(.96+v);
+}
+vec3 refField(vec2 uv,float ph){
+ vec2 p=uv-.5;
+ if(a[18]>.5)p=vec2(atan(p.y,p.x)/TAU,length(p));
+ p=rot(p,radians(a[5])+a[17]*6.*exp(-4.*dot(p,p)))+.5;
+ vec2 v=dir(radians(a[16]));p-=v*dot(p-.5,v)*a[15]*.94;
+ vec2 cnt=vec2(a[2],a[3]);
+ vec2 domain=drift(p,ph);
+ p+=a[13]*.14*mix(domain,drift(2.*p,ph),sat(a[14]*.1));
+ if(a[0]==12.)return focusRead(p);
+ if(a[0]==15.||a[0]==16.){
+ float val=0.,amp=1.,sum=0.;
+ vec2 k=p*cnt;
+ for(int j=0;j<8;j++){
+ if(j>=int(a[9]))break;
+ val+=amp*nPer(k+23.,ph);sum+=amp;
+ k=rot(k,.63)*a[11]*(j==0?a[35]:1.)+29.;amp*=a[10];ph*=2.;
+ }
+ float x=.5+.84*val/sqrt(sum);
+ if(a[0]==16.)x=.055+.93*exp(-abs(x-.58)*4.5)+.22*val-.54*smoothstep(.65,.76,x);
+ return vec3(x);
+ }
+ vec3 g=softGap(p*round(cnt),max(round(cnt),vec2(1)),ph);
+ float core=pow(max(g.x,.001),a[39]);
+ float border=exp(-g.y*g.y/max(.0001,a[34]*a[34]));
+ float spot=exp(-g.z*g.z/.095);
+ float x=core+.65*a[38]*border+a[36]*spot;
+ if(a[0]==14.)x=1.-exp(-pow(g.x/max(.01,a[34]),a[39]))+a[38]*.35*border+a[36]*spot;
+ return vec3(x+a[41]*nPer(p*a[35]*12.,ph));
+}
+vec3 refNoise(vec2 uv){
+ float cycle=fract(noiseTime/a[32]),ph=cycle*TAU*a[31];
+ uv+=vec2(a[6],a[7])-cycle*vec2(a[29],a[30]);
+ bool tx=a[1]==1.||a[1]==3.,ty=a[1]>=2.;
+ if(tx)uv.x=fract(uv.x);if(ty)uv.y=fract(uv.y);
+ if(a[8]==1.||a[8]==3.)uv.x=abs(uv.x*2.-1.);
+ if(a[8]>=2.)uv.y=abs(uv.y*2.-1.);
+ vec2 shift=step(vec2(.5),uv)*2.-1.,w=smoothstep(vec2(.25),vec2(.5),abs(uv-.5))*.5;
+ vec3 x=refField(uv,ph);
+ if(a[0]>=15.||a[5]!=0.||a[15]!=0.||a[17]!=0.||a[18]!=0.||a[41]>0.){
+ if(tx&&w.x>0.)x=mix(x,refField(uv-vec2(shift.x,0),ph),w.x);
+ if(ty&&w.y>0.){
+ vec3 y=refField(uv-vec2(0,shift.y),ph);
+ if(tx&&w.x>0.)y=mix(y,refField(uv-shift,ph),w.x);
+ x=mix(x,y,w.y);}
+ }
+ x=pow(clamp((x-a[22])/max(.001,a[23]-a[22]),0.,1.),vec3(1./a[24]));
+ x=clamp((x-.5)*a[21]+.5+a[20],0.,1.);
+ float b=max(.00001,a[27]*.5);
+ x=mix(x,smoothstep(vec3(a[26]-b),vec3(a[26]+b),x),a[25]);
+ if(a[28]>.5)x=1.-x;
+ return cutPreview<0.?x:step(vec3(cutPreview),x);
+}
+
+float noiseGen(vec2 uv){
+ float cycle=fract(noiseTime/a[32]),ph=cycle*TAU*a[31];
+ uv+=vec2(a[6],a[7])-cycle*vec2(a[29],a[30]);
+ bool tx=a[1]==1.||a[1]==3.,ty=a[1]>=2.;
+ if(tx)uv.x=fract(uv.x);if(ty)uv.y=fract(uv.y);
+ if(a[8]==1.||a[8]==3.)uv.x=abs(uv.x*2.-1.);
+ if(a[8]>=2.)uv.y=abs(uv.y*2.-1.);
+ vec2 shift=step(vec2(.5),uv)*2.-1.,w=smoothstep(vec2(.31),vec2(.5),abs(uv-.5))*.5;
+ float x=nField(uv,ph);
+ if(tx&&w.x>0.)x=mix(x,nField(uv-vec2(shift.x,0),ph),w.x);
+ if(ty&&w.y>0.){
+ float y=nField(uv-vec2(0,shift.y),ph);
+ if(tx&&w.x>0.)y=mix(y,nField(uv-shift,ph),w.x);
+ x=mix(x,y,w.y);}
+ x=pow(sat((x-a[22])/max(.001,a[23]-a[22])),1./a[24]);
+ x=sat((x-.5)*a[21]+.5+a[20]);
+ float b=max(.00001,a[27]*.5);
+ x=mix(x,smoothstep(a[26]-b,a[26]+b,x),a[25]);
+ if(a[28]>.5)x=1.-x;
+ return cutPreview<0.?x:step(cutPreview,x);
+}
+
 void main(){
  vec2 uv=vec2(gl_FragCoord.x,size-gl_FragCoord.y)/size;
+ if(kind==20){vec3 c=a[0]>=12.?refNoise(uv):vec3(noiseGen(uv));float y=dot(c,vec3(.2126,.7152,.0722));frag=a[33]==1.?vec4(tint,y):vec4(tint*c,a[33]==2.?pow(y,1.45):1.);return;}
  if(kind>=10){frag=effect(uv);return;}
  if(kind==9){cracks();return;}
  if(kind==1){frag=vec4(tint*crystal(uv),1.);return;}
@@ -665,11 +831,93 @@ void main(){
  for(let v of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,v,gl.CLAMP_TO_EDGE)
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
  const loc=s=>gl.getUniformLocation(prog,s),rgb=color=>color.slice(1).match(/../g).map(x=>parseInt(x,16)/255)
+ // Project a periodic wave surface into the light buffer. Each band has its own refraction.
+ let lightPass
+ function focusMap(a,N,seed){
+ if(!lightPass){
+  const p=gl.createProgram()
+  for(let [type,src] of [[gl.VERTEX_SHADER,`#version 300 es
+ precision highp float;
+ uniform float grid,ext,phase,lens,dispersion;
+ uniform vec4 waves[18];
+ out vec2 original;
+ flat out vec3 band;
+ void main(){
+ float x=mod(float(gl_VertexID),grid+2.*ext+1.),y=floor(float(gl_VertexID)/(grid+2.*ext+1.));
+ vec2 uv=(vec2(x,y)-ext)/grid;
+ vec2 delta=vec2(0.);
+ for(int i=0;i<18;i++){
+ vec4 q=waves[i];float z=dot(q.xy,uv)+q.z+phase*q.w;
+ delta+=q.xy*sin(z)/dot(q.xy,q.xy);
+ }
+ int channel=gl_InstanceID%3;
+ band=channel==0?vec3(1,0,0):channel==1?vec3(0,1,0):vec3(0,0,1);
+ vec2 pos=uv+delta*lens*(1.+float(channel-1)*dispersion);
+ original=uv;
+ gl_Position=vec4(2.*(pos-.5),0.,1.);
+ }`],[gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ in vec2 original;
+ flat in vec3 band;
+ uniform float dim;
+ out vec4 color;
+ void main(){
+ vec2 dx=dFdx(original)*dim,dy=dFdy(original)*dim;
+ float density=abs(dx.x*dy.y-dx.y*dy.x);
+ color=vec4(band*min(density*.066,1.),1.);
+ }`]]){
+  let sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh)
+  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh))
+  gl.attachShader(p,sh)
+  }
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p))
+  let fb=gl.createFramebuffer(),tex=gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+  lightPass={p,fb,tex,index:gl.createBuffer()}
+ }
+ let token=[seed,N,a[2],a[3],a[36],a[40],(nTime/a[32]%1)*a[31]].join(',')
+ if(lightPass.token===token){gl.bindTexture(gl.TEXTURE_2D,lightPass.tex);return}
+ lightPass.token=token
+ let r=lightPass,{p,fb,tex}=r,dim=Math.min(2048,Math.max(512,2*N)),grid=Math.min(496,Math.max(120,Math.ceil(dim*.29)))
+ gl.bindTexture(gl.TEXTURE_2D,tex);gl.bindFramebuffer(gl.FRAMEBUFFER,fb)
+ if(r.dim!==dim){
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,dim,dim,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0)
+ r.dim=dim
+ }
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,r.index)
+ if(grid!==r.grid){
+ // Cover one extra border for rays crossing a tile boundary.
+ const idx=[],ext=Math.ceil(grid*.28)
+ for(let y=-ext;y<grid+ext;y++)for(let x=-ext;x<grid+ext;x++){
+ let k=(y+ext)*(grid+2*ext+1)+x+ext,j=k+grid+2*ext+1
+ idx.push(k,k+1,j,j,k+1,j+1)
+ }
+ r.grid=grid;r.ext=ext;r.count=idx.length;gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(idx),gl.STATIC_DRAW)
+ }
+ gl.viewport(0,0,dim,dim);gl.useProgram(p);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)
+ let rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ let waves=[]
+ for(let i=0;i<18;i++){
+ let th=(i+rand())*Math.PI/18,f=(.65+rand()*.77)
+ let x=Math.round(Math.cos(th)*Math.max(1.5,a[2])*f),y=Math.round(Math.sin(th)*Math.max(1.5,a[3])*f)
+ if(!x&&!y)y=1
+ waves.push(x*2*Math.PI,y*2*Math.PI,rand()*6.283185,rand()>.5?1:-1)
+ }
+ let at=k=>gl.getUniformLocation(p,k)
+ gl.uniform4fv(at('waves[0]'),waves)
+ for(let [k,v] of Object.entries({grid,ext:r.ext,dim,lens:a[36]*.34,dispersion:a[40],phase:2*Math.PI*(nTime/a[32]%1)*a[31]}))gl.uniform1f(at(k),v)
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE)
+ gl.drawElementsInstanced(gl.TRIANGLES,r.count,gl.UNSIGNED_INT,0,3)
+ gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);gl.generateMipmap(gl.TEXTURE_2D)
+ }
+
  return function paint(t,a,N,color='#ffffff',seed=7518,input=null,high='#ffffff'){
  if(gl.isContextLost())throw Error('WebGL 上下文丢失，请重新打开页面')
  if(canvas.width!==N||canvas.height!==N){canvas.width=N;canvas.height=N}
+ if(t===11&&!input&&a[0]===12)focusMap(a,N,seed);else gl.bindTexture(gl.TEXTURE_2D,texture)
  gl.viewport(0,0,N,N);gl.useProgram(prog)
- gl.uniform1i(loc('kind'),t)
+ gl.uniform1i(loc('kind'),t===11&&!input?20:t);gl.uniform1f(loc('noiseTime'),nTime);gl.uniform1f(loc('cutPreview'),nTesting?nCut:-1.)
  let data={size:N,seed}
  if(t==9)Object.assign(data,{web:a[0],opening:a[2],edge:a[3],noiseAmount:a[4],n:a[5],w:a[6],radius:a[7],scatter:a[8],taper:a[9],jitter:a[10],v:a[11],freq:a[12],crosslink:a[13],bevel:a[14]*.6,bulge:a[15],ground:a[19],spread:a[18],outputMode:a[20]})
  for(let key in data)gl.uniform1f(loc(key),data[key])
@@ -769,7 +1017,7 @@ async function decode(src){
  if(typeof src!='string'||!/^data:image\/(png|jpeg|webp|gif|bmp|avif);base64,/i.test(src))throw Error('仅支持内嵌位图，请使用 PNG、JPG 或 WebP')
  let im=new Image;im.src=src;await im.decode();imgs.set(src,im)
 }
-function adapt03(t,arr){
+function adapt03(t,arr){if(+t===11&&arr.length===36)return arr.concat(fresh(11).a.slice(36))
  if(+t===4&&Array.isArray(arr)&&arr.length===41)return arr.concat(fresh(4).a.slice(41))
  if(+t===4&&Array.isArray(arr)&&arr.length===39){
   const edge=arr[22]===2&&arr[36]===1
@@ -828,10 +1076,10 @@ async function output(copy){
 }
 $('copy').onclick=()=>output(true);$('png').onclick=()=>output(false)
 let cache
-function preview(rerender=true){
+function preview(rerender=true){nShow();
  dirty=dirty||rerender;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
  try{let n=+$('quality').value
- if(dirty){cache=render(n);dirty=false}
+ if(dirty){nTesting=true;try{cache=render(n)}finally{nTesting=false};dirty=false}
  let width=Math.max(768,n);if(cv.width!=width)cv.width=cv.height=width
  let g=cv.getContext('2d');g.clearRect(0,0,width,width);g.imageSmoothingQuality='high'
  let side=width*scale/tiles,dx=width*((1-scale)*.5+ox),dy=width*((1-scale)*.5+oy)
@@ -886,7 +1134,7 @@ function toggle(label,obj,key,cb,def){
 }
 function choose(label,obj,key,items,def){
  let d=line(label)
- const change=i=>{mark();obj[key]=i;panel();preview()}
+ const change=i=>{mark();obj[key]=i;if(L().t===11&&key===0&&obj===L().a)delete L().noiseLook;panel();preview()}
  if(items.length>3){let sel=el('select',d);sel.setAttribute('aria-label',label);items.forEach((s,i)=>sel.add(new Option(s,i)));sel.value=obj[key];sel.onchange=()=>change(+sel.value)}
  else items.forEach((s,i)=>btn(d,s,()=>change(i),obj[key]===i))
  if(def!==undefined)resetOne(d,label,items[def],()=>{if(obj[key]!==def)change(def)})
@@ -907,7 +1155,7 @@ function resetModule(){
      else defaults.a.splice(22,31,...p.a.slice(22))
    }
    // Keep the layer, source image, transforms, blend mode and other generators intact.
-   Object.assign(p,{a:defaults.a,color:defaults.color,seed:defaults.seed})
+   Object.assign(p,{a:defaults.a,color:defaults.color,seed:defaults.seed});if(p.t===11)delete p.noiseLook
    if(p.t===4){
      if(shape===3&&preset==='dual')dualPreset(p)
      else if(shape===2&&preset==='edge')edgePreset(p)
@@ -935,6 +1183,7 @@ function panel(reset=false){
  let d=el('div',box,'row');d.style.margin='8px 0';el('i',d)
  btn(d,'随机种子',()=>{mark();p.seed=Math.floor(Math.random()*999999);panel();preview()})
  let seed=el('input',d);seed.type='number';seed.value=p.seed;seed.style.width='80px';seed.onchange=()=>{mark();p.seed=clamp(Math.round(+seed.value),0,9999999);seed.value=p.seed;preview()};seed.onkeydown=e=>{if(e.key=='Enter')seed.blur()};resetOne(d,"种子",7518,()=>{if(p.seed!==7518){mark();p.seed=7518;panel();preview()}});color(d,p,'color')
+ if(p.t===11)nPanel(p);else{
  let groups=[{1:'网格',4:'渐变',10:'尺寸与外观'},{5:'棱线与受光'},{6:'宽度与收尖',10:'溶解',14:'分叉与层次'},{6:'明暗与轮廓',9:'形态'},{5:'边缘与光芯'},{},{7:'次级光线与光晕'},{5:'缺口与收尖'},{6:'泛光与亮边'},{10:'细节与描边',15:'球面与地面'},{}]
  if(p.t===4&&a[1])groups[4]={11:'激光光芯',14:'外发光',19:'能量脉动'}
  if(p.t===5&&a[6])groups[5]={9:'实边与光晕',14:'边缘变化'}
@@ -973,6 +1222,7 @@ function panel(reset=false){
  else slider(title,a,i,+min,+max,step?+step:.01,+val,x=>{if(p.t===0&&a[14]&&(i==1||i==2)){a[3-i]=x;links[i==1?'行数':'列数'](x)}})
  })
  el('div',box,'note',p.t===4&&a[22]===3?'镜像渐变控制光束横截面的明暗。长度渐变控制沿光束方向的明暗。头部淡入设为 0 可保留清晰的起点。':p.t===4&&a[22]?'硬度 1 时两侧均为硬边。衰减起点按光线长度的比例计算，径向衰减越大，光线向外变暗越快。':p.t===4&&a[1]&&!a[19]?'调高能量脉动可显出光芯内的暗纹。试试「光束 · 流纹激光」预设，或换随机种子改变纹理分布。':p.t==10?'粘贴或拖入 PNG、JPG、WebP 可新增图片层。':'点击 ↶ 或双击滑条恢复默认值。连续纹理请用平铺模式检查，旋转和全局后期可能改变接缝。').id='note'
+ }
  }else if(tab==1){
  let d=moduleHeader('图层外观','只重置本层外观与变换');btn(d,'恢复变换',()=>{mark();Object.assign(p,{x:0,y:0,sx:100,sy:100,angle:0});panel();preview()})
  slider('不透明度 %',p,'opacity',0,100,1,100);slider('亮度 %',p,'gain',0,300,1,100);slider('外发光',p,'glow',0,120,1,0);slider('模糊',p,'blur',0,60,.1,0)
@@ -1006,7 +1256,7 @@ function ui(reset=false){
  sel.value=p.blend;sel.onchange=()=>{mark();p.blend=sel.value;preview()}
  })
  $('up').disabled=doc.k===doc.list.length-1;$('down').disabled=!doc.k;$('del').disabled=doc.list.length===1
- Array.from($('types').children).forEach((b,i)=>b.classList.toggle('on',i==L().t))
+ Array.from($('types').children).forEach((b,i)=>b.classList.toggle('on',(i===10?11:i)==L().t))
  panel(reset);buttons();preview()
 }
 function add(p){mark();doc.list.splice(++doc.k,0,p);tab=0;ui(true)}
@@ -1078,7 +1328,128 @@ function dualPreset(p){
  Object.assign(p.a,{24:1.04,25:180,26:.045,27:11.6,28:1.3,31:.01,32:1.1,33:0,35:0,
   38:1.44,39:.08,40:2,41:.095,47:1,48:.49,49:.43,50:.008,51:.26})
 }
-dualPreset(doc.list[0]=fresh(4))
+let nTesting=false;
+let nTime=0,nPlaying=false,nCut=-1,nLast=0,nBake=false
+const nLooks=[
+ ['01 · 水面聚光',12,{2:4,3:4,13:.16,21:1,36:.74,37:.165,38:1.04,39:1.45}],
+ ['02 · 透明流痕',16,{2:2.7,3:3,4:0,9:4,10:.26,13:.32,15:.32,16:0,21:1,20:-.085,24:.85,33:1}],
+ ['03 · 雾面泡孔',13,{2:4,3:4,13:.14,21:1.04,36:.26,37:.45,38:.15,39:1.15,34:.15,41:.07,35:1.9,33:2,24:.94}],
+ ['04 · 柔边水纹',14,{2:3,3:3,13:.32,14:3,21:1,36:.04,37:.33,38:.29,39:2.1,34:.495,20:.055,41:.028}],
+ ['05 · 细胞亮边',13,{2:4,3:4,13:.06,21:1.08,36:.13,37:.2,38:.15,39:1.2,34:.09,41:.008,20:.015}],
+ ['06 · 斜向云层',15,{2:2.1,3:2.9,4:0,5:0,9:6,10:.5,13:.06,15:.52,16:-45,21:.96,20:.045}],
+ ['07 · 色散焦散',12,{2:3,3:3,13:.28,21:1,36:1.01,37:.13,38:.34,39:1.15,40:.093,20:.062}],
+ ['翻滚烟雾',3,{13:.42,14:2.4,21:1.55}],
+ ['火焰拉丝',7,{5:90,13:.43,14:3.2,15:.35,30:-1,21:2}],
+ ['水流扰动',8,{13:.08,14:1.8,9:3,21:1.1}],
+ ['能量丝带',7,{15:.32,16:0,13:.31,14:1.4,29:1,25:.36}],
+ ['星云旋涡',3,{17:1.35,13:.48,21:2.1,24:.82}],
+ ['冰晶裂纹',5,{2:8,3:8,13:.05,9:3,21:1.9}],
+ ['岩浆裂隙',11,{13:.32,9:4,34:.6,21:2,20:.15}],
+ ['卡通溶解',0,{25:1,27:.025,9:3,13:.13}],
+ ['水墨侵蚀',6,{19:.63,9:7,25:.63,21:2}],
+ ['星光颗粒',9,{2:19,3:19,9:3,34:.55,13:0,21:3,20:.92}],
+ ['电流脉络',11,{13:.65,34:.15,9:2,21:1.8,20:.38}],
+ ['刀光流纹',7,{13:.08,5:12,14:3,29:1,21:2.6}],
+ ['地裂破碎',11,{28:1,34:.25,9:4,21:2,20:.48,13:.11}],
+ ['沙尘扩散',3,{18:1,13:.13,30:1,9:6,19:.32,24:1.3}]
+]
+const lookSeeds=[7518,426,459,429,434,316,238]
+function nLook(p,i){let [name,k,opts]=nLooks[i];p.a=Object.assign(fresh(11).a,{0:k},opts);p.noiseLook=i;if(i<7)p.seed=lookSeeds[i];nTime=0;$('nSeek').value=0}
+const nGroups=[[1,'基础形状'],[9,'分形细节'],[13,'造型变形'],[20,'明暗调整'],[29,'动态控制'],[33,'输出']]
+let folded=new Set()
+const miniNoise=[]
+function referenceStrip(p){
+ let strip=el('div',box,'stripN')
+ for(let i=0;i<7;i++){
+ let title=nLooks[i][0],b=btn(strip,'',()=>{mark();nLook(p,i);panel();preview()},p.noiseLook===i)
+ b.title=title;b.setAttribute('aria-label',title)
+ if(!miniNoise[i]){
+ let tmp=fresh(11);Object.assign(tmp.a,{0:nLooks[i][1]},nLooks[i][2])
+ let thumb=surface(80),g=thumb
+ g.fillStyle='#000';g.fillRect(0,0,80,80)
+ g.drawImage(gpu(11,tmp.a,80,'#ffffff',lookSeeds[i]),0,0)
+ miniNoise[i]=g.canvas.toDataURL()
+ }
+ let im=el('img',b);im.src=miniNoise[i];im.alt=''
+ el('span',b,'',title.slice(0,2))
+ }
+}
+function nPanel(p){
+ referenceStrip(p)
+ let a=p.a,d=line('效果预设'),s=el('select',d)
+ nLooks.forEach(([n],i)=>s.add(new Option(n,i)));s.add(new Option("自定义",""));s.value=p.noiseLook??""
+ const set=()=>{if(s.value==='')return;mark();nLook(p,+s.value);panel();preview()}
+ s.onchange=set;btn(d,'套用',()=>{if(s.value==='')s.value=0;set()})
+ function field(i){
+ let [label,v,lo,hi,st]=schemas[11][i];if(a[0]>=12&&a[0]<=14&&(i===2||i===3)){lo=2;st=1} if(i===37&&a[0]===12)label='焦线宽度';if(i===36&&a[0]!==12)label='交点亮度';if(i===39&&a[0]!==12)label='暗心范围';if(i===38&&a[0]!==12)label='边缘提亮';if(i===34&&a[0]===14)label='泡孔半径';if(i===34&&a[0]===13)label='亮边宽度';if(i===35&&a[0]>=13&&a[0]<=14)label='细节频率';if(nLooks[p.noiseLook]?.[2][i]!=null)v=nLooks[p.noiseLook][2][i]
+ if(lo==='?')toggle(label,a,i,()=>{if(i===4&&a[4])a[3]=a[2]},+v)
+ else if(hi===undefined)choose(label,a,i,lo.split(','),+v)
+ else slider(label,a,i,+lo,+hi,st?+st:.01,+v,x=>{
+ if((i===2||i===3)&&a[4]){a[5-i]=x;links[i===2?'尺度 Y':'尺度 X'](x)}
+ if(i===22&&x>=a[23])links['白场'](a[23]=+(x+.01).toFixed(2))
+ if(i===23&&x<=a[22])links['黑场'](a[22]=+(x-.01).toFixed(2))
+ })
+ }
+ field(0)
+ if(a[0]>=12&&a[0]<15){
+ let ids=a[0]===12?[36,37,38,39,40]:[34,36,37,38,39,41,35]
+ let r=group(a[0]===12?'折射与聚光':'轮廓与明暗');el('i',r);btn(r,'重置',()=>{mark();let v=fresh(11).a;ids.forEach(i=>a[i]=nLooks[p.noiseLook]?.[2][i]??v[i]);panel();preview()})
+ ids.forEach(field)
+ }
+ for(let [j,[k,title]] of nGroups.entries()){
+ let ids=Array.from({length:(nGroups[j+1]?.[0]||34)-k},(_,i)=>k+i)
+ if(k===9)ids.push(35)
+ if(k===1&&[2,5,9,11].includes(a[0]))ids.push(34)
+ if(a[0]>=12){
+ if(k===13)ids=ids.filter(i=>i!==19)
+ if(k===9&&a[0]<15)continue
+ if(k===9)ids=ids.filter(i=>i!==12&&i!==35)
+ }
+ let r=group('');btn(r,(folded.has(k)?'▸ ':'▾ ')+title,()=>{if(folded.has(k))folded.delete(k);else folded.add(k);panel()});el('i',r)
+ btn(r,'重置',()=>{mark();let def=fresh(11).a;ids.forEach(i=>a[i]=nLooks[p.noiseLook]?.[2][i]??def[i]);panel();preview()})
+ if(!folded.has(k))ids.forEach(field)
+ }
+ el('div',box,'note','流动数值为每周期平移的贴图次数。连续模式下按整数平移可无缝循环。用作遮罩时选择亮度转透明。')
+}
+function nShow(){
+ $('nBar').hidden=!doc.list.some(l=>l.t===11&&l.show)
+ if($('nBar').hidden){nPlaying=false;$('nPlay').textContent='播放'}
+}
+function duration(){return (L().t===11?L():doc.list.find(l=>l.t===11))?.a[32]||4}
+function nClock(ms){
+ if(nPlaying&&!nBake&&ms-nLast>40){
+ nTime+=(ms-nLast)/1000;nLast=ms;$('nSeek').value=(nTime/duration())%1;preview()
+ }
+ if(nPlaying)requestAnimationFrame(nClock)
+}
+$('nPlay').onclick=()=>{nPlaying=!nPlaying;$('nPlay').textContent=nPlaying?'暂停':'播放';if(nPlaying){nLast=performance.now();requestAnimationFrame(nClock)}}
+$('nSeek').oninput=e=>{if(nPlaying)$('nPlay').click();nTime=duration()*+e.target.value;preview()}
+$('nDiss').onclick=()=>{nCut=nCut<0?+$('nAmount').value:-1;$('nDiss').classList.toggle('on',nCut>=0);preview()}
+$('nAmount').oninput=e=>{nCut=+e.target.value;$('nDiss').classList.add('on');preview()}
+$('nAtlas').onclick=async()=>{
+ if(nBake)return
+ let m=+$('nCount').value,N=+$('res').value
+ if(m*N>4096)return alert('图集最大 4096 × 4096，请降低下方单帧分辨率')
+ if(nPlaying)$('nPlay').click()
+ let old=nTime,g=surface(m*N),dur=0
+ const gcd=(a,b)=>b?gcd(b,a%b):a
+ for(let l of doc.list)if(l.show&&l.t===11){
+ let period=Math.round(l.a[32]*10)
+ dur=dur?dur/gcd(dur,period)*period:period
+ if(dur>600)return alert('各层共同周期超过 60 秒，请把循环秒数调整为相同或整倍数。')
+ }
+ dur/=10
+ nBake=true;document.querySelector('main').inert=true;document.querySelector('header').inert=true;document.querySelector('footer').inert=true
+ try{
+ for(let i=0;i<m*m;i++){
+ nTime=dur*i/(m*m);g.drawImage(render(N),i%m*N,Math.floor(i/m)*N);$('nAtlas').textContent=(i+1)+' / '+m*m
+ await new Promise(r=>requestAnimationFrame(r))
+ }
+ let b=await new Promise(r=>g.canvas.toBlob(r));let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Noise_'+m+'x'+m+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }finally{document.querySelector('main').inert=false;document.querySelector('header').inert=false;document.querySelector('footer').inert=false;nTime=old;nBake=false;$('nAtlas').textContent='导出图集';preview()}
+}
+
+nLook(doc.list[0]=fresh(11),0)
 $('bg').value='black';cv.dataset.bg='black'
 
 function init(){
@@ -1086,7 +1457,7 @@ function init(){
  try{
  gpu=setupGPU()
 
- for(let i=0;i<10;i++){let b=btn($('types'),'',()=>select(i)),im=el('img',b);im.alt=''
+ for(let i of [0,1,2,3,4,5,6,7,8,9,11]){let b=btn($('types'),'',()=>select(i)),im=el('img',b);im.alt=''
  let f=fresh(i);im.src=gpu(i,f.a,96,'#d2efee',f.seed).toDataURL();el('span',b,'',names[i])}
  ui(true)
  }catch(e){$('warn').textContent=e.message}
@@ -1186,5 +1557,8 @@ init()
 })()
 
 
+
 </script></html>
+
+
 

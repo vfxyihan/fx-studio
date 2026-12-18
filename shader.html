@@ -1,0 +1,335 @@
+<!doctype html><html lang="zh"><meta charset=utf-8><title>纹光 · Shader 实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1016;color:#dfe6ef;font:13px/1.55 "Microsoft YaHei",sans-serif;color-scheme:dark;--mint:#76deca}header,footer,.row,label{display:flex;align-items:center;gap:7px}header{height:60px;padding:0 18px;background:#191e27;border-bottom:1px solid #303743}strong{font-size:18px;margin-right:12px}b,output{color:var(--mint)}small,summary,#msg{color:#98a8bc}i{flex:1}button,select,input{font:inherit;color:inherit;background:#242c37;border:1px solid #35404e;border-radius:6px;padding:6px 9px;min-width:0;accent-color:var(--mint)}button,summary,select,input[type=color]{cursor:pointer}button:hover,.on{color:var(--mint);border-color:#56ab9c;background:#163936}.go{background:var(--mint);color:#102926;font-weight:bold}button:disabled{opacity:.4}main{display:grid;grid-template-columns:216px minmax(340px,1fr) 325px;height:calc(100vh - 60px)}aside,section{padding:14px;overflow:auto;background:#181d26;scrollbar-width:thin}article{display:flex;flex-direction:column;gap:12px;min-height:0;padding:14px}#stage{flex:1;min-height:0;display:grid;place-items:center;background:#080a0f;border:1px solid #272e39;border-radius:10px;overflow:hidden}canvas{touch-action:none;cursor:move;display:block}h3{font-size:14px;margin:0 0 10px}hr{border:0;border-top:1px solid #2c3440;margin:14px 0}label{margin:7px 0}label span{width:78px;flex:none}label input[type=range],label select,footer input{flex:1;width:0;padding:0}label select{padding:5px}input[type=number]{width:65px;padding:4px}input[type=color]{height:29px;padding:1px;width:46px}label button{padding:2px 5px;border:0;background:transparent;color:#88a0ae}.slot{padding-inline:6px!important;gap:5px!important;width:100%;margin-bottom:7px;padding:9px;text-align:left;display:flex;align-items:center;gap:8px}.slot img{width:38px;height:38px;object-fit:contain;background:#0a0d13;border-radius:4px}.slot small{display:block;max-width:73px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}details{border-top:1px solid #303743;margin-top:12px;padding-top:11px}summary{font-weight:bold;margin-bottom:10px}#msg{min-height:20px}.row{flex-wrap:wrap}#clock{font-variant-numeric:tabular-nums}#info{overflow-wrap:anywhere}dialog{background:#191e27;border:1px solid #394455;border-radius:12px}textarea{width:480px;height:330px}dialog::backdrop{background:#0009}@media(max-width:1000px){main{grid-template-columns:180px minmax(280px,1fr) 291px}aside,article,section{padding:8px}header{overflow:auto;white-space:nowrap}}
+</style>
+<header><strong><b>✦ 纹光</b>　Shader 实验室</strong><select id="demo"><option>极光 · 流动刀光</option><option>熔金 · 亮度映射</option><option>星云 · 双层叠色</option><option>白模 · 从头开始</option></select><button id="reset">恢复示例</button><i></i><button id="undo">撤销</button><button id="redo">重做</button><button id="save">保存预设</button><button id="load">导入预设</button><button id="png" class="go">导出 PNG</button></header>
+<main><aside><h3>贴图与效果</h3><div id="slots"></div><button id="add">＋ 颜色层</button> <button id="warp">＋ 扭曲</button><hr><h3>输出设置</h3><div id="out"></div><hr><details open><summary>序列帧烘焙</summary><div id="seq"></div><button id="bake">导出序列图集</button></details></aside>
+<article><div class="row"><b id="title"></b><i></i><select id="bg"><option>黑底</option><option>透明棋盘</option><option>灰底</option><option>白底</option></select><button id="copy">Unity 参数</button></div>
+<div id="stage"><canvas id="view"></canvas></div><footer><button id="play">暂停</button><button id="zero">归零</button><input id="time" type="range" min="0" max="4" step=".001"><output id="clock"></output></footer>
+<small>拖动画布调整偏移 · 滚轮缩放 UV · Shift + 拖动旋转 · 拖入图片替换当前槽</small><div id="msg" role="status"></div></article>
+<section id="panel"></section></main>
+<dialog id="dlg"><h3>当前层 · Unity 材质参数</h3><textarea readonly id="params"></textarea><div class="row"><button id="clip">复制参数</button><button id="close">关闭</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id), C=$('view'), gl=C.getContext('webgl2',{preserveDrawingBuffer:true,alpha:true,premultipliedAlpha:false}),msg=t=>$('msg').textContent=t
+onerror=(m)=>msg(m);onunhandledrejection=e=>msg(e.reason.message)
+if(!gl)throw Error('无法启动 WebGL2，请开启浏览器硬件加速')
+const shader=(type,src)=>{let s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\n'+src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+const prog=gl.createProgram()
+gl.attachShader(prog,shader(gl.VERTEX_SHADER,`out vec2 uv;void main(){uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(uv*2.-1.,0,1);}`))
+gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,`precision highp float;
+in vec2 uv;out vec4 frag;
+uniform sampler2D tex[10];uniform vec4 u[100];uniform float time;uniform int bg,alphaMode;
+vec3 hsv(vec3 c){
+ vec4 K=vec4(0.,-1./3.,2./3.,-1.),p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)),q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));
+ float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-8)),d/(q.x+1e-8),q.x);}
+vec3 rgb(vec3 c){return c.z*mix(vec3(1),clamp(abs(fract(c.xxx+vec3(0,2,1)/3.)*6.-3.)-1.,0.,1.),clamp(c.y,0.,1.));}
+float lum(vec3 x){return dot(x,vec3(.2126,.7152,.0722));}
+float ch(vec4 c,float k){return k==1.?c.r:k==2.?c.g:k==3.?c.b:k==4.?c.a:lum(c.rgb);}
+vec2 coord(int i,vec2 p){
+ vec4 t=u[i],r=u[i+1],s=u[i+2];float a=r.z+r.w*time;
+ p-=r.xy;p=mat2(cos(a),sin(a),-sin(a),cos(a))*p;
+ if(s.z==1.)p=vec2(atan(p.y,p.x)/6.283185+.5,length(p)*2.);
+ else if(s.z==2.)p=vec2(length(p)*2.,.5);else p+=r.xy;
+ p=p*t.xy+t.zw+s.xy*time;
+ return s.w==1.?clamp(p,0.,1.):s.w==2.?1.-abs(mod(p,2.)-1.):fract(p);
+}
+vec4 grade(vec4 c,int i){
+ vec4 v=u[i+3],h=u[i+4],t=u[i+5];
+ if(v.y>0.)c.rgb=vec3(ch(c,v.y));
+ if(v.z>0.)c.rgb=1.-c.rgb;
+ vec3 k=hsv(max(vec3(0),(c.rgb-.5)*h.w+.5));k.x+=h.x;k.y*=h.y;k.z*=h.z;
+ c.rgb=rgb(k)*t.rgb*t.a;return c;
+}
+vec2 warped(vec2 p,float layer){
+ vec2 q=uv;
+ {
+ vec4 d=u[66];
+ if(u[63].x>0.&&(d.z==2.||d.z==layer||(d.z==1.&&layer>0.))){
+ vec2 f=texture(tex[6],coord(60,q)).rg;
+ q+=(f*2.-1.)*d.xy;
+ }
+ }
+{
+ vec4 d=u[76];
+ if(u[73].x>0.&&(d.z==2.||d.z==layer||(d.z==1.&&layer>0.))){
+ vec2 f=texture(tex[7],coord(70,q)).rg;
+ q+=(f*2.-1.)*d.xy;
+ }
+ }
+{
+ vec4 d=u[86];
+ if(u[83].x>0.&&(d.z==2.||d.z==layer||(d.z==1.&&layer>0.))){
+ vec2 f=texture(tex[8],coord(80,q)).rg;
+ q+=(f*2.-1.)*d.xy;
+ }
+ }
+{
+ vec4 d=u[96];
+ if(u[93].x>0.&&(d.z==2.||d.z==layer||(d.z==1.&&layer>0.))){
+ vec2 f=texture(tex[9],coord(90,q)).rg;
+ q+=(f*2.-1.)*d.xy;
+ }
+ }
+ return p+(q-uv);
+}
+void main(){
+ vec4 raw=texture(tex[0],coord(0,warped(uv,0.)));
+ vec4 base=grade(raw,0);vec3 col=base.rgb;
+ float a=alphaMode==0?raw.a:alphaMode==1?lum(raw.rgb)*raw.a:alphaMode==2?raw.r*raw.a:1.;
+ float mask=1.;
+ if(u[53].x>0.){float m=ch(texture(tex[5],coord(50,uv)),u[53].y);mask=mix(1.,u[53].z>0.?1.-m:m,u[53].w);}
+ ${[1,2,3,4].map(j=>`{int i=${10*j};vec4 v=u[i+3],options=u[i+6];if(v.x>0.){
+ vec2 p=options.y>0.?vec2(lum(base.rgb),options.z):uv;
+ vec4 b=grade(texture(tex[${j}],coord(i,warped(p,u[i+7].x))),i);
+ vec3 z=b.rgb;float mode=options.x;
+ vec3 blend=mode==0.?col*z:mode==1.?col+z:mode==2.?1.-(1.-col)*(1.-z):mode==3.?mix(2.*col*z,1.-2.*(1.-col)*(1.-z),step(vec3(.5),col)):z;
+ col=mix(col,blend,b.a*v.w*mask);
+ }}`).join('')}
+ if(u[6].w>0.)a*=mask;
+ if(bg>=0){float g=bg==0?0.:bg==1?.16+.13*mod(dot(floor(gl_FragCoord.xy/16.),vec2(1)),2.):bg==2?.4:1.;col=mix(vec3(g),col,a);a=1.;}
+ frag=vec4(col,a);
+}`))
+gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog)
+const loc=n=>gl.getUniformLocation(prog,n)
+gl.uniform1iv(loc('tex[0]'),[0,1,2,3,4,5,6,7,8,9])
+const cv=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}),assets=new Map(),textures=Array.from({length:10},()=>gl.createTexture()),cache=[]
+function procedural(noise){
+ let c=cv(512,512),g=c.getContext('2d'),im=g.createImageData(512,512)
+ for(let i=0;i<512*512;i++){
+ let x=(i%512)/512,y=1-Math.floor(i/512)/512,X=x*6.283,Y=y*6.283,
+ f=(a,b)=>.5+.22*Math.sin(3*a+2*Math.cos(b*2))+.16*Math.cos(4*b+a)+.08*Math.cos(8*a+4*b)+.04*Math.sin(15*b+7*a),
+ t=y-.32-.33*Math.sin(x*3.14),w=Math.pow(Math.sin(x*Math.PI),.8),q=t/(w+.0001),
+ k=Math.exp(-Math.abs(q)*13)*(.65+.6*f(X,Y*4))+.7*Math.exp(-Math.abs(q-.025)*130)+.35*Math.exp(-Math.abs(q+.11)*120)+.23*Math.exp(-Math.abs(q+.155)*190)
+ im.data.set(noise?[255*f(X,Y),255*f(Y,X),128,255]:[255*k,255*k,255*k,255*Math.min(1,w*5)*Math.exp(-Math.pow(q/.24,4))],i*4)
+ }g.putImageData(im,0,0);return c
+}
+assets.set('刀光',procedural(false));assets.set('噪波',procedural(true))
+function grad(l){
+ let c=cv(512,4),g=c.getContext('2d'),a=g.createLinearGradient(0,0,512,0)
+ for(let [p,h,o] of l.stops)a.addColorStop(p,h+Math.round(o*255).toString(16).padStart(2,'0'))
+ g.fillStyle=a;g.fillRect(0,0,512,4);return c
+}
+const def=i=>({on:i<2,src:i===0?'刀光':i>=6?'噪波':'渐变',stops:[[0,'#3525bf',1],[.33,'#00dfff',1],[.53,'#f0ffff',1],[.75,'#bf57ff',1],[1,'#3525bf',1]],x:1,y:1,link:false,ox:0,oy:0,cx:.5,cy:.5,ang:0,spin:0,vx:0,vy:0,uv:0,wrap:0,ch:0,inv:false,amount:1,h:0,s:1,v:1,contrast:1,tint:'#ffffff',power:1,blend:0,ramp:0,row:.5,cut:false,dx:.03,dy:.03,target:2})
+let S,id=1,t=0,playing=true,past=[],future=[],busy=false,dirty=true,hidden=false
+const cur=()=>S.layers[id],snap=()=>JSON.stringify([S,id]),update=()=>dirty=true
+function record(){let a=snap();if(past.at(-1)!==a){past.push(a);if(past.length>60)past.shift();future=[]}}
+function historyMove(from,to){if(busy)return;if(!from.length)return;to.push(snap());[S,id]=JSON.parse(from.pop());ui()}
+$('undo').onclick=()=>historyMove(past,future);$('redo').onclick=()=>historyMove(future,past)
+onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();$(e.shiftKey||e.key==='y'?'redo':'undo').click()}}
+function example(n){
+ if(S)record()
+ S={colors:[1,2,3,4],warps:[6],layers:Array.from({length:10},(_,i)=>def(i)),w:512,h:512,alpha:0,black:false,duration:4,cols:4,rows:4}
+ let [a,b,c,,,,d]=S.layers
+ if(n!==3){b.vx=-.25;b.power=1.35;Object.assign(d,{on:true,vx:.25,dy:.012,target:0})}
+ if(n===1)Object.assign(b,{ramp:1,blend:4,wrap:1,vx:0,power:1,stops:[[0,'#130317',1],[.28,'#da3510',1],[.65,'#ffae22',1],[1,'#ffffe3',1]]})
+ if(n===2)Object.assign(c,{on:true,src:'噪波',blend:2,amount:.35,tint:'#ee75ff',vx:-.5,vy:.25,x:2,y:2})
+ if(n===3)b.on=false
+ t=0;id=n===3?0:1;ui()
+}
+const tint=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255)
+function render(w,h,time,bg){
+ if(C.width!==w||C.height!==h){C.width=w;C.height=h}
+ let u=[]
+ let order=[0,...S.colors,5,...S.warps,...[6,7,8,9].filter(i=>!S.warps.includes(i))]
+ order.forEach((slot,i)=>{let l=S.layers[slot]
+ let src=l.src==='渐变'?JSON.stringify(l.stops):l.src
+ if(cache[i]!==src){
+ gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,textures[i]);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true)
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,l.src==='渐变'?grad(l):assets.get(l.src))
+ for(let k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);cache[i]=src
+ }
+ u.push(l.x,l.y,l.ox,l.oy,l.cx,l.cy,l.ang*Math.PI/180,l.spin*Math.PI/180,l.vx,l.vy,l.uv,l.wrap,+l.on,l.ch,+l.inv,l.amount,l.h/360,l.s,l.v,l.contrast,...tint(l.tint),l.power,...(i>=6?[l.dx,l.dy,l.target,0]:[l.blend,l.ramp,l.row,+l.cut]),slot+2,...Array(11).fill(0))
+ })
+ gl.uniform4fv(loc('u[0]'),u);gl.uniform1i(loc('bg'),bg);gl.uniform1i(loc('alphaMode'),S.alpha);gl.uniform1f(loc('time'),time)
+ gl.viewport(0,0,w,h);gl.drawArrays(gl.TRIANGLES,0,3)
+}
+let last=performance.now()
+function tick(now){
+ let dt=(now-last)/1000;last=now
+ if(!busy&&!hidden&&(playing||dirty)){
+ if(playing)t=(t+dt)%S.duration
+ let r=Math.min(1,1024/Math.max(S.w,S.h)),z=Math.min(($('stage').clientWidth-8)/S.w,($('stage').clientHeight-8)/S.h)
+ C.style.width=S.w*z+'px';C.style.height=S.h*z+'px'
+ render(Math.max(1,Math.round(S.w*r)),Math.max(1,Math.round(S.h*r)),t,$('bg').selectedIndex)
+ $('time').value=t;$('clock').value=t.toFixed(2)+' / '+S.duration+' s';dirty=false
+ }requestAnimationFrame(tick)
+}
+onresize=update;onmessage=e=>{if(e.source===parent&&e.data?.type?.startsWith('fx:')){hidden=e.data.type==='fx:pause';update()}}
+$('bg').onchange=update
+function play(p){playing=p;$('play').textContent=p?'暂停':'播放';update()}
+$('play').onclick=()=>play(!playing);$('time').oninput=e=>{play(false);t=+e.target.value};$('zero').onclick=()=>{t=0;update()}
+function el(p,k,text){let a=document.createElement(k);if(text!=null)a.textContent=text;p.append(a);return a}
+function btn(p,text,fn){let b=el(p,'button',text);b.onclick=fn;return b}
+function row(p){let r=el(p,'div');r.className='row';return r}
+const names=['主贴图','颜色层 01','颜色层 02','颜色层 03','颜色层 04','遮罩','扭曲 01','扭曲 02','扭曲 03','扭曲 04']
+let dragSlot=null
+function slots(){
+ let p=$('slots');p.replaceChildren()
+ ;[0,...S.colors,5,...S.warps].forEach(i=>{
+ let l=S.layers[i],order=i>=6?S.warps:i>0&&i<5?S.colors:null
+ if(i===S.colors[0]||i===S.warps[0])el(p,'small',i<5?'颜色 · 从上到下混合':'扭曲 · 从上到下依次扰动')
+ let b=btn(p,'',()=>{id=i;ui()});b.className='slot'+(id===i?' on':'')
+ if(order){
+ let grip=el(b,'span','⠿');grip.style='cursor:grab;font-size:17px;color:#87b8b8';b.draggable=true
+ b.ondragstart=e=>{e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move';dragSlot=i}
+ b.ondragover=e=>{if(!order.includes(dragSlot)||dragSlot===i)return;e.preventDefault();b.style.boxShadow='inset 0 '+(order.indexOf(dragSlot)<order.indexOf(i)?'-3':'3')+'px #76deca'}
+ b.ondragleave=()=>b.style.boxShadow=''
+ b.ondragend=()=>{dragSlot=null;for(let z of p.children)z.style.boxShadow=''}
+ b.ondrop=e=>{e.preventDefault();if(!order.includes(dragSlot)||dragSlot===i)return
+ record();let pos=order.indexOf(i);order.splice(order.indexOf(dragSlot),1);order.splice(pos,0,dragSlot);id=dragSlot;dragSlot=null;ui();msg('已调整顺序，扭曲目标仍跟随原图层')}
+ }
+ b.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()})
+ b.addEventListener('drop',e=>{let file=e.dataTransfer.files[0];if(file){e.preventDefault();picture(file,i)}})
+ let img=el(b,'img');img.draggable=false;let a=l.src==='渐变'?grad(l):assets.get(l.src),c=cv(56,56);c.getContext('2d').drawImage(a,0,0,56,56);img.src=c.toDataURL()
+ let d=el(b,'div',names[i]);el(d,'small',l.src.split('|')[0]);el(b,'i')
+ if(i){let x=el(b,'input');x.type='checkbox';x.checked=l.on;x.onclick=e=>{e.stopPropagation();record();l.on=x.checked;update()}}
+ })
+ $('title').textContent=names[id]+'  /  '+S.w+' × '+S.h
+}
+function ui(){
+ slots();update();let p=$('panel'),l=cur(),base=def(id),color=id>0&&id<5
+ p.replaceChildren();p.scrollTop=0
+ function ctrl(k,name,min,max,step=.01,obj=l,target=p){
+ let r=el(target,'label');el(r,'span',name)
+ let sel=Array.isArray(min),x=el(r,sel?'select':'input'),n
+ if(sel)min.forEach((v,i)=>x.add(new Option(v,i)))
+ else if(min==='bool')x.type='checkbox'
+ else if(min==='color')x.type='color'
+ else{
+ if(obj===l||obj===l.stops?.find(a=>a===obj)){x.type='range';n=el(r,'input')}else n=x
+ n.type='number';for(let a of [x,n])Object.assign(a,{min,max,step,value:obj[k]})
+ }
+ if(x.type==='checkbox')x.checked=obj[k];else x.value=obj[k]
+ for(let a of new Set([x,n].filter(Boolean))){
+ a.onpointerdown=a.onfocus=()=>{a.fresh=true}
+ a.oninput=()=>{
+ if(n&&a.value==='')return
+ if(a.fresh!==false||sel||x.type==='checkbox'){record();a.fresh=false}
+ obj[k]=n?Math.min(max,Math.max(min,+a.value)):sel?+x.value:x.type==='checkbox'?x.checked:x.value
+ if(n){x.value=obj[k];if(a!==n)n.value=obj[k]}
+ if(l.link&&['x','y'].includes(k)){l[k==='x'?'y':'x']=obj[k];let other=$(k==='x'?'ty':'tx');if(other)for(let z of other.querySelectorAll('input'))z.value=obj[k]}
+ if(k==='ramp'&&obj.ramp){l.wrap=1;l.blend=4;l.vx=l.vy=0;queueMicrotask(refresh)}
+ if(k==='duration'){$('time').max=S.duration;t=Math.min(t,S.duration)}
+ update();if(obj===S||Array.isArray(obj))slots()
+ }
+ a.onchange=()=>{a.fresh=true;if(n){n.value=obj[k];x.value=obj[k]}if(k==='link'&&l.link){l.y=l.x;ui()}}
+ }
+ if(obj===l)btn(r,'↶',()=>{record();l[k]=base[k];if(l.link&&['x','y'].includes(k))l.x=l.y=1;ui()})
+ return r
+ }
+ let bar=row(p);el(bar,'b',names[id]);el(bar,'i');btn(bar,'重置本层',()=>{record();S.layers[id]={...base,src:l.src,on:l.on};ui()})
+ let box=row(p);box.style.margin='12px 0';btn(box,'导入图片',()=>pick('image/*',picture));for(let src of ['刀光','渐变','噪波'])btn(box,src,()=>{record();l.src=src;l.on=true;ui()})
+ el(p,'small',l.src.split('|')[0]).id='info'
+ if(l.src==='渐变'){
+ let gr=el(p,'details');gr.open=true;el(gr,'summary','渐变色带 · 位置 / 颜色 / 透明度')
+ let strip=el(gr,'img');strip.style='width:100%;height:16px';strip.src=grad(l).toDataURL()
+ gr.oninput=()=>strip.src=grad(l).toDataURL()
+ for(let a of l.stops){let r=row(gr)
+ for(let j of [0,1,2]){let x=el(r,'input');x.type=j===1?'color':'number';if(j!==1)Object.assign(x,{min:0,max:1,step:.01});x.value=a[j];x.onfocus=record;x.oninput=()=>{if(x.value==='')return;a[j]=j===1?x.value:Math.min(1,Math.max(0,+x.value));slots();update()};x.onchange=()=>x.value=a[j]}
+ if(l.stops.length>2)btn(r,'×',()=>{record();l.stops.splice(l.stops.indexOf(a),1);ui()})
+ }
+ btn(gr,'＋ 节点',()=>{record();l.stops.push([.5,'#ffffff',1]);l.stops.sort((a,b)=>a[0]-b[0]);ui()})
+ }
+ if(color){ctrl('ramp','赋色依据',['UV 空间','主图亮度 Ramp']);ctrl('row','Ramp 行',0,1);ctrl('blend','混合',['正片叠底','相加','滤色','叠加','替换 Lerp']);ctrl('amount','混合强度',0,1)}
+ if(id<6){ctrl('ch','采样通道',[id===5?'亮度':'RGB','R','G','B','Alpha','亮度']);ctrl('inv','反相','bool')}
+ if(id===5){ctrl('amount','遮罩强度',0,1);ctrl('cut','影响透明度','bool')}
+ if(id>=6){
+ btn(p,'替换扭曲图',()=>pick('image/*',picture))
+ if(S.warps.length>1)btn(p,'移除此层',()=>{record();S.warps.splice(S.warps.indexOf(id),1);S.layers[id]=def(id);id=S.warps[0];ui()})
+ ctrl('target','扭曲对象',['仅主贴图','所有颜色层','主图 + 颜色层',...names.slice(1,5)]);
+ el(p,'small','R 控制横向，G 控制纵向，50% 灰为无偏移。');ctrl('dx','横向 RG',-1,1,.001);ctrl('dy','纵向 RG',-1,1,.001)}
+ el(p,'hr');el(p,'b','UV 变换与动画')
+ ctrl('uv','坐标',['普通','极坐标','径向']);ctrl('wrap','寻址',['重复','钳制','镜像']);ctrl('link','XY 联动','bool')
+ for(let k of ['x','y'])ctrl(k,'平铺 '+k.toUpperCase(),-16,16).id='t'+k
+ for(let k of ['x','y'])ctrl('o'+k,'偏移 '+k.toUpperCase(),-8,8,.001)
+ ctrl('ang','旋转 °',-360,360,1);ctrl('cx','中心 X',0,1);ctrl('cy','中心 Y',0,1)
+ ctrl('vx','流速 X',-4,4);ctrl('vy','流速 Y',-4,4);ctrl('spin','转速 °/s',-360,360,1)
+ if(id<5){el(p,'hr');el(p,'b','颜色与强度');ctrl('tint','叠色','color');ctrl('power','HDR 倍率',0,12);ctrl('h','色相 °',-180,180,1);ctrl('s','饱和度',0,3);ctrl('v','明度',0,4);ctrl('contrast','对比度',0,4)}
+ let o=$('out'),q=$('seq');o.replaceChildren();q.replaceChildren()
+ let size=(k,title,min,max,box)=>ctrl(k,title,min,max,1,S,box)
+ size('w','宽度',1,4096,o);size('h','高度',1,4096,o)
+ ctrl('alpha','Alpha',['主图 A','亮度 × A','红通道 × A','不透明'],0,0,S,o);ctrl('black','烘焙黑底','bool',0,0,S,o)
+ $('time').max=S.duration;ctrl('duration','时长 s',.1,60,.1,S,q);size('cols','列数',1,16,q);size('rows','行数',1,16,q)
+ el(q,'small','宽高为单帧尺寸，按行排列，首尾不重复。')
+}
+$('warp').onclick=()=>{
+ let i=[6,7,8,9].find(k=>!S.warps.includes(k));if(!i)return msg('最多四张扭曲图')
+ record();S.warps.push(i);id=i;Object.assign(cur(),{on:true,target:1,vx:-.25});ui();msg('新增扭曲默认只影响颜色层。点击替换扭曲图或拖入图片。')
+}
+$('add').onclick=()=>{let i=S.colors.find(i=>!S.layers[i].on)??-1;if(i<0)return msg('最多同时使用四层颜色');record();id=i;cur().on=true;ui()}
+$('demo').onchange=$('reset').onclick=()=>example($('demo').selectedIndex)
+function pick(accept,fn){let input=document.createElement('input');input.type='file';input.accept=accept;input.onchange=()=>{if(input.files[0])fn(input.files[0])};input.click()}
+async function decode(url){let img=new Image();img.src=url;await img.decode();return img}
+async function picture(file,i=id){
+ let url=URL.createObjectURL(file)
+ try{let img=await decode(url);if(Math.max(img.width,img.height)>gl.getParameter(gl.MAX_TEXTURE_SIZE))throw Error('图片超出显卡纹理上限')
+ let k=file.name+'|'+crypto.randomUUID();assets.set(k,img);record();id=i;cur().src=k;cur().on=true;ui();msg(file.name+' · '+img.width+' × '+img.height)
+ }finally{URL.revokeObjectURL(url)}
+}
+C.ondragover=e=>e.preventDefault();C.ondrop=e=>{e.preventDefault();if(e.dataTransfer.files[0])picture(e.dataTransfer.files[0])}
+let drag
+const clamp=(x,n)=>+Math.min(n,Math.max(-n,x)).toFixed(3)
+C.onpointerdown=e=>{record();C.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,{...cur()}]}
+C.onpointermove=e=>{if(!drag)return;let [x,y,l]=drag,a=(e.clientX-x)/C.clientWidth,b=(e.clientY-y)/C.clientHeight,r=l.ang*Math.PI/180
+ if(e.shiftKey)cur().ang=clamp(l.ang+a*360,360)
+ else{cur().ox=clamp(l.ox-l.x*(a*Math.cos(r)+b*Math.sin(r)),8);cur().oy=clamp(l.oy+l.y*(b*Math.cos(r)-a*Math.sin(r)),8)}update()}
+function refresh(){let s=$('panel').scrollTop;ui();$('panel').scrollTop=s}
+C.onlostpointercapture=()=>{drag=null;refresh()}
+C.onwheel=e=>{e.preventDefault();record();for(let k of ['x','y'])cur()[k]=clamp(cur()[k]*Math.exp(e.deltaY*.001),16);refresh()}
+function download(blob,name){let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('save').onclick=()=>{
+ let files={}
+ for(let l of S.layers)if(l.src.includes('|')){let a=assets.get(l.src),c=cv(a.width,a.height);c.getContext('2d').drawImage(a,0,0);files[l.src]=c.toDataURL()}
+ download(new Blob([JSON.stringify({version:2,S,id,files})]),'ShaderLab.json')
+}
+$('load').onclick=()=>pick('.json',async file=>{
+ let v=JSON.parse(await file.text()),s=v.S
+ function check(ok){if(!ok)throw Error('无效的纹光预设')}
+ if(v.version===1&&s.layers.length===7){s.colors=[1,2,3,4];s.warps=[6];s.layers.push(def(7),def(8),def(9))}
+ check([1,2].includes(v.version)&&s.layers.length===10&&[0,...s.colors,5,...s.warps].includes(v.id))
+ check(s.colors.length===4&&new Set(s.colors).size===4&&s.colors.every(i=>[1,2,3,4].includes(i)))
+ check(s.warps.length>0&&new Set(s.warps).size===s.warps.length&&s.warps.every(i=>[6,7,8,9].includes(i)))
+ for(let i=6;i<10;i++)if(!s.warps.includes(i))s.layers[i].on=false
+ for(let k of ['w','h','rows','cols'])check(Number.isInteger(s[k])&&s[k]>=1&&s[k]<=(['w','h'].includes(k)?4096:16))
+ check(s.duration>=.1&&s.duration<=60&&typeof s.duration==='number')
+ let remap=new Map()
+ for(let [i,l] of s.layers.entries()){
+ for(let [k,val] of Object.entries(def(i)))check(typeof l[k]===typeof val)
+ check(Array.isArray(l.stops)&&l.stops.length>=2&&l.stops.every(([p,c,a])=>p>=0&&p<=1&&a>=0&&a<=1&&/^#[0-9a-f]{6}$/i.test(c)))
+ if(['渐变','刀光','噪波'].includes(l.src))continue
+ if(!remap.has(l.src)){let url=v.files[l.src];check(/^data:image\/png;base64,/.test(url));let key=l.src.split('|')[0]+'|'+crypto.randomUUID();assets.set(key,await decode(url));remap.set(l.src,key)}
+ l.src=remap.get(l.src)
+ }
+ record();S=s;id=v.id;t=0;ui();msg('已载入贴图和参数')
+})
+$('copy').onclick=()=>{let l=cur();$('params').value=JSON.stringify({Tiling:[l.x,l.y],Offset:[l.ox,l.oy],Rotation:l.ang,Pivot:[l.cx,l.cy],Speed:[l.vx,l.vy],RotationSpeed:l.spin,Tint:l.tint,Intensity:l.power},null,2);$('dlg').showModal()}
+$('clip').onclick=async()=>{$('params').select();try{await navigator.clipboard.writeText($('params').value)}catch{if(!document.execCommand('copy'))return msg('请按 Ctrl+C 复制')}$('dlg').close();msg('已复制当前层参数文本')}
+$('close').onclick=()=>$('dlg').close()
+async function bake(seq){
+ if(busy)return
+ let {w,h,rows,cols,black,duration}=S
+ if(!seq)rows=cols=1
+ let W=w*cols,H=h*rows
+ if(W>8192||H>8192||W*H>33554432)return msg('图集过大，请减少单帧尺寸或行列数（最长边 8192，总计 3200 万像素以内）')
+ let out=cv(W,H),g=out.getContext('2d')
+ busy=true;document.querySelector('main').inert=true;document.querySelector('header').inert=true
+ try{
+ for(let i=0;i<rows*cols;i++){
+ render(w,h,seq?duration*i/(rows*cols):t,black?0:-1)
+ g.drawImage(C,i%cols*w,Math.floor(i/cols)*h)
+ if(seq){msg('烘焙中 '+(i+1)+' / '+rows*cols);await new Promise(r=>requestAnimationFrame(r))}
+ }
+ let blob=await new Promise(r=>out.toBlob(r));if(!blob)throw Error('编码失败')
+ download(blob,seq?'Atlas_'+cols+'x'+rows+'.png':'ShaderLab.png');msg('已生成 '+W+' × '+H+' PNG')
+ }finally{busy=false;document.querySelector('main').inert=false;document.querySelector('header').inert=false;update();last=performance.now()}
+}
+$('png').onclick=()=>bake(false);$('bake').onclick=()=>bake(true)
+if(parent!==window){
+ let target=location.origin==='null'?'*':location.origin
+ addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='fx:source'&&e.data.blob instanceof Blob){id=0;picture(new File([e.data.blob],'纹光画布.png',{type:'image/png'}))}})
+ parent.postMessage({type:'fx:ready'},target)
+}
+example(0);requestAnimationFrame(tick);msg('拖动 ⠿ 在组内排序 · 图片可以直接拖到左侧槽位')
+</script></html>
+

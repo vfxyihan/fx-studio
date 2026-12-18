@@ -1103,7 +1103,8 @@ init()
  ['一键遮罩','黑白遮罩、Sobel 边缘与 Alpha 输出','mask-tool.html','M25 14a11 11 0 1 1-22 0a11 11 0 1 1 22 0 M14 3V25M18 5V23M22 7V21'],
  ['黑白闪','逐帧编辑、14 套风格预设与序列帧导出','impact.html?v=08','M17 1L4 16H12L10 27L25 10H16Z'],
  ['贴图空间优化','统一裁剪、黑底识别与批量缩放','optimize.html','M4 10V4H10M18 4H24V10M24 18V24H18M10 24H4V18M9 9H19V19H9Z'],
- ['FlowMap 绘制','绘制流向、实时预览和 RG 导出','flow.html','M2 8Q8 2 14 8T26 8M2 15Q8 9 14 15T26 15M2 22Q8 16 14 22T26 22']
+ ['FlowMap 绘制','绘制流向、实时预览和 RG 导出','flow.html','M2 8Q8 2 14 8T26 8M2 15Q8 9 14 15T26 15M2 22Q8 16 14 22T26 22'],
+ ['贴图换色','渐变映射、局部替换与多方案对比','color.html','M14 3A11 11 0 1 0 14 25Q21 25 17 19Q15 15 22 15Q28 15 24 8Q20 3 14 3ZM8 12H10M12 8H14M17 9H19M9 17H11']
  ]
  const frames=[],tabs=[]
  const origin=location.protocol==='file:'?'*':location.origin
@@ -1176,6 +1177,7 @@ init()
    }catch{status.textContent='添加失败，请降低输出尺寸后重试'}
  })
  if(location.hash==='#impact')openTool(4)
+ if(location.hash==='#color')openTool(7)
  if(location.hash==='#flow')openTool(6)
  if(location.hash==='#optimize')openTool(5)
  if(location.hash==='#sprites')openTool(2)

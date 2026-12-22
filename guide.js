@@ -1,0 +1,309 @@
+// Shared, offline quick reference. The parent toolbar owns the button for embedded tools.
+;(()=>{
+  const page=document.currentScript.dataset.page
+  if(page!=='index'&&window!==parent)return
+  const tools={
+    "slash": [
+      "刀光拉直",
+      "把弯曲的刀光展开成水平条带，方便沿模型 UV 贴图。",
+      "拖入原图，从刀光一端沿亮芯点到另一端，转弯处多放几个锚点。",
+      "拖动锚点和两侧手柄，让中心线顺着刀光走。边缘被切掉时，增大「宽度倍率」。",
+      "想保留整条画面就下载拉直 PNG。要透明刀光，调「提取阈值」后点「提取刀光」，再下载提取 PNG。",
+      "条带局部翻折时，先检查描点顺序，右键删掉挤在一起的锚点。"
+    ],
+    "magic-circle": [
+      "圆形法阵提取",
+      "把斜视的圆形法阵展平，分离线条和背景。",
+      "拖入截图，沿同一条外环分散点 5～10 个锚点，尽量覆盖一整圈。",
+      "开「自动贴合外环边缘」，拖点校准椭圆。看展平预览，再调「检出阈值」和「边缘收紧」。",
+      "需要透明线稿就下载法阵 PNG。想自己清理背景，下载展平平面 PNG。",
+      "细线丢失时降低检出阈值。深色图案可开「暗线检测」。被角色完全挡住的纹样需要手动补画。"
+    ],
+    "sprites": [
+      "精灵图生成",
+      "把多张图拼成一张序列帧贴图，也能从视频抽帧。",
+      "在「图片合并」里导入多张图，拖动缩略图排序。用视频时切到「视频提取」，设帧率后开始提取，再点「生成精灵图」。",
+      "图片合并时设好行列、单帧或整图尺寸。比如 16 帧排 4 行 4 列，每帧 256 × 256，整图就是 1024 × 1024。",
+      "选背景和图片适配，播放检查顺序，再导出 PNG。图片按从左到右、从上到下排列。",
+      "在粒子系统里，X 对应列数，Y 对应行数。若结尾闪空帧，检查空余格子或选择「重复末帧」。"
+    ],
+    "mask-tool": [
+      "一键遮罩",
+      "从图片提取黑白区域或轮廓，用来控制溶解、透明度和发光范围。",
+      "上传图片。透明素材先试「Alpha通道」，黑底亮纹先试「亮度」。",
+      "选「黑白遮罩」调二值化阈值和羽化。只要轮廓就选「查找边缘」，再调检测阈值和边缘强度。",
+      "点「生成结果」检查预览，再下载结果图片。材质读取 A 通道时，勾选「输出到Alpha通道」。",
+      "白色区域和目标相反时用反转。轮廓杂点多时，先稍微增加预平滑。"
+    ],
+    "impact": [
+      "黑白闪 / 双色闪",
+      "给打击瞬间做逐帧变化的高对比闪白、排线和速度线。",
+      "点「导入本帧 / 序列」或「示例」，选中底部的目标帧，再选风格预设。",
+      "按从上到下的顺序调整效果栈。先定亮暗部颜色，再加速度线。用「拖动中心」对准命中点。",
+      "复制当前帧并单独改效果。空格播放，调「停留」和 FPS 后，导出当前帧 PNG、序列帧 ZIP 或拼图 PNG。",
+      "只想改一帧就直接编辑该帧。想让部分帧共用效果，用 Shift 连选，再选「当前栈应用到选中帧」。"
+    ],
+    "optimize": [
+      "贴图空间优化",
+      "裁掉透明或黑色空白，在目标尺寸里尽量放大有效图案。",
+      "导入单图或序列。透明图选「Alpha 透明度」，黑底发光图选「亮度 · 保留黑底」。",
+      "设置宽高，例如 256 × 512。调识别阈值和空间填充率，观察青框有没有切掉外发光。",
+      "连播检查中心和大小。单张点「当前 PNG」，整组点「全部 ZIP」。",
+      "动画优先用「统一裁剪」并保持原始中心。逐帧独立放大可能让主体忽大忽小。"
+    ],
+    "flow": [
+      "FlowMap 绘制",
+      "画出贴图各处的流动方向和强弱。左边改流向，右边看底图怎么动。",
+      "先试「螺旋曲线」。拖白色锚点改变路径，选中后拖两侧手柄调弧度。自己画时先清空流向，再单击加点。",
+      "手绘可选「自由画笔 → 方向」，沿流向拖动。转弯发抖就调高防抖和方向平滑，用起点、终点渐隐让两端淡出。",
+      "点「导出 FlowMap」保存 RG 数据图。R 向右，G 向上，静止值约为 128、128。Unity 导入时关闭 sRGB。",
+      "修旧图用「读取流向图」和「一键整体平滑」。画笔作用在曲线下方，想用橡皮擦曲线，先合并到画笔层。",
+      "滚轮调半径，右键擦除笔迹或删除锚点。空格暂停，Ctrl + Z 撤销。导出预览帧只保存当前画面。"
+    ],
+    "color": [
+      "贴图换色",
+      "保留贴图细节和透明度，给整张图或局部换色。",
+      "导入贴图，点击预览画面选中一套方案。要按亮暗分色，添加「渐变映射」并选渐变预设。",
+      "局部换色可以选「调整画笔」，涂出范围，再调色相、饱和度和明度。用「查看遮罩」检查边缘。",
+      "切到黑底或 Additive 看效果，再导出 PNG。多张图共用方案时，用「批量 ZIP」选择输出组合。",
+      "想做冰蓝过渡到金色，可以从「冰蓝转金」开始。背景、材质和增益只影响预览。",
+      "默认 B 画笔、E 橡皮，右键擦除，滚轮调半径。可在「快捷键」里改键，设置只保存在当前浏览器。"
+    ],
+    "shader": [
+      "Shader 实验室",
+      "让主贴图、颜色层和扭曲图一起运动，预览再烘焙成贴图。",
+      "把灰度素材拖到左侧主贴图，再给颜色层导入彩色图片或设置渐变。拖动同组图层改变顺序。",
+      "改平铺和流速，点「＋ 扭曲」导入 RG 图。在「扭曲对象」里选仅主贴图、颜色层或两者。",
+      "暂停选定画面后导出 PNG。要做动画，设单帧尺寸、时长和行列数，再点「导出序列图集」。",
+      "建议先从很小的横向、纵向扰动量开始。只想让颜色流动时，保持主图不动，单独调整颜色层的流速。",
+      "拖动画布改偏移，滚轮缩放 UV，Shift + 拖动旋转。可用「Unity 参数」查看当前层设置。"
+    ]
+  }
+  const generators=[
+    [
+      "半调",
+      "用网点大小的变化做漫画阴影和渐隐。",
+      "选择点的形状，设置行数、列数和交错排列。",
+      "调渐变方向及起止位置，再调最小、最大直径。",
+      "网点粘成一片时，先减小最大直径，再微调边缘羽化。"
+    ],
+    [
+      "水晶",
+      "生成有明暗切面的晶体纹理。",
+      "调尺度、边数和抖动，先确定晶体的大小与规整度。",
+      "改变光照角度，再用棱线宽度和深度突出切面。",
+      "要铺满模型，打开四方连续，再用平铺预览检查四边。"
+    ],
+    [
+      "闪电",
+      "制作有粗细变化和分叉的电弧。",
+      "先调弯曲频率、锯齿和路径偏移，确定主干走向。",
+      "设置宽度与两端收尖，再打开分叉，调数量和长度。",
+      "主干看不清时，先减小分叉宽度或数量，再调溶解。"
+    ],
+    [
+      "烟雾",
+      "制作写实烟团或卡通烟团。",
+      "先选形态，再用元球数量和烟团尺寸搭轮廓。",
+      "调竖直拉伸、上升倾斜和卷曲，最后用羽化柔化轮廓。",
+      "做卡通烟时可以先降低羽化，再用色阶和轮廓描边分出层次。"
+    ],
+    [
+      "光束",
+      "制作激光、星芒、柔光散射或扇形光束。",
+      "在「光束造型」中选「扇形光束」，先用起点形状、展开半角和延伸长度定轮廓。",
+      "调边缘硬度控制两侧虚实。用衰减起点决定从哪里变暗，再调径向衰减控制变暗速度。",
+      "想做直线激光，切回常规并打开激光模式，分别调光芯和外发光。"
+    ],
+    [
+      "渐变",
+      "制作线性或径向的明暗过渡，适合作为遮罩。",
+      "用尺寸和对比度确定过渡范围，再选择镜像或径向。",
+      "要做扫描边缘，打开「实边显现」，调边缘宽度、柔化和光晕。",
+      "想从相反方向显现，试试反向。重复次数越多，明暗带越密。"
+    ],
+    [
+      "星芒",
+      "制作闪光点、碰撞高光和星形光晕。",
+      "先调光线数、光线长度和核心大小，确定轮廓。",
+      "调光线柔边、内角圆化和光晕，再给长度加少量随机。",
+      "要做对称四角星，先用 4 条光线、1 层，把随机和旋转抖动调低。"
+    ],
+    [
+      "条带",
+      "制作流动能量带或弯曲拖尾。",
+      "先用条带数量和宽度分出主体，再调频率和扭曲。",
+      "调相位改变波形位置，用缺口大小、缺口相位控制断续。",
+      "整段拖尾可用两端收尖。循环 UV 素材建议开启二方连续并检查接缝。"
+    ],
+    [
+      "三日月",
+      "制作弧形刀光、月牙和缺口圆环。",
+      "调半径和内圆半径确定弧宽，再调圆心偏移和缺口角度。",
+      "用收尖急缓和内缘羽化控制尖端，再调泛光半径和强度。",
+      "轮廓发虚时先把泛光调低，对照黑底看清弧线再加回去。"
+    ],
+    [
+      "地裂",
+      "制作从撞击点向外蔓延的裂纹。",
+      "先选裂网形态，再调主干数、主干粗细和半径。",
+      "调自然弯折、末端收尖和横连与侧裂，最后用边缘消散收尾。",
+      "画面太碎时，减少横连与侧裂，留几条清晰的粗主干。"
+    ],
+    [
+      "图片图层",
+      "把外部图片和生成的纹理叠到同一张画布上。",
+      "点「导入图片」，在右侧选中对应图层，按需要保持宽高比。",
+      "用重复 X / Y 设置平铺次数。黑底亮纹想变成透明素材，可以试「亮度转透明」。",
+      "用上移、下移和混合方式改变叠加关系。上方预览背景不会替你去掉图片里的黑色。"
+    ]
+  ]
+  const guides={...tools, ...{
+    "studio": [
+      "纹光工作台",
+      "选生成器做一张贴图，也能导入已有素材，在多个图层上组合效果。",
+      "在画布下方选生成器，右侧调「生成参数」。切换生成器会替换选中层的内容，要叠加时先点「＋ 新层」。",
+      "在「图层与变换」里调位置、大小和不透明度。要统一改亮度或对比度，切到「全局后期」。",
+      "下方选择输出尺寸和背景再导出 PNG。想继续编辑，用「存工程」保存可重新打开的文件。",
+      "上方的分辨率和背景只控制预览。需要透明底时，在底部选择「透明 PNG」。",
+      "滚轮缩放，拖动画布平移，双击复位。Ctrl + Z 撤销，Ctrl + Y 重做。"
+    ],
+    "noise": [
+      "普通噪波",
+      "生成可平铺的灰度纹理，用于溶解、透明遮罩或细节扰动。",
+      "从上方缩略图或「效果预设」开始。调「尺度 X / Y」改变纹理大小，关闭 XY 联动可单独拉长一个方向。",
+      "做循环贴图，选「四方连续」，再点画布上方的「平铺」检查接缝。用黑场和白场控制黑白区域的比例。",
+      "静态图从底部导出。动画先调流动和循环秒数，点「播放」确认，再选择网格导出图集。",
+      "做溶解图可开「溶解测试」拖动进度。测试画面不会写入 PNG。需要水平和垂直各用一套纹理时，切到 RG 双通道。"
+    ],
+    "rg": [
+      "RG 双通道噪波",
+      "在一张图里分别保存水平和垂直扰动。R 控制横向，G 控制纵向。",
+      "分别点「编辑 R」和「编辑 G」，设置各自的噪波与种子。想做同样尺度的两套纹理，点「同步参数」再随机两组。",
+      "切换「RG 网格」和「灰度网格」比较变形。前者分开用两个通道，后者横纵都取 R。调预览扰动量后试「RG 刀光预览」。",
+      "点「导出 RG PNG」。只输出当前噪波层，B 为 0、A 为 1。网格和预览扰动量都不会写入贴图。",
+      "Unity 中关闭 sRGB，按 RG × 2 − 1 解码。若材质只取 R，调整 G 不会改变结果。"
+    ]
+  }}
+  generators.forEach(([name,intro,first,second,tip],i)=>{
+    guides['g'+i]=[name,intro,first,second,'在底部选择尺寸和输出格式，点「导出 PNG」。要保留参数供下次调整，点顶部的「存工程」。',tip,
+      '切换生成器会替换选中层。想保留原来的效果，先点「＋ 新层」。']
+  })
+  const byId = id => document.getElementById(id)
+  const studio = page === 'index'
+  const sheet = document.createElement('style')
+  sheet.textContent = `
+    button.fx-guide-open, #kitNav button.fx-guide-open {
+      flex:none; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+      color:#bcebe2; border:1px solid #395954; border-radius:7px; background:#1a3033;
+      font:500 13px/18px "Segoe UI","Microsoft YaHei",sans-serif; padding:6px 10px;
+      white-space:nowrap; height:auto; min-width:0; width:auto; cursor:pointer;
+    }
+    .fx-guide-open svg{width:16px;height:16px;display:block}
+    button.fx-guide-open:hover,#kitNav button.fx-guide-open:hover{background:#204443;border-color:#6fcbb8}
+    .fx-guide-open:focus-visible,#fxGuide :focus-visible{outline:2px solid #83e4cf;outline-offset:3px}
+    #fxGuide{box-sizing:border-box;position:fixed;inset:0;margin:auto;max-width:calc(100vw - 24px);
+      width:530px;height:fit-content;max-height:88dvh;padding:0;border:1px solid #374856;
+      color:#e9f0fa;background:#181f29;border-radius:15px;box-shadow:0 20px 85px #0008;
+      text-align:left;overflow:hidden;font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;color-scheme:dark}
+    #fxGuide:not([open]){display:none}
+    #fxGuide[open]{display:flex;flex-direction:column}
+    #fxGuide::backdrop{background:#05090ec7}
+    #fxGuide *{box-sizing:border-box;letter-spacing:normal}
+    #fxGuide .fg-bar{display:flex;align-items:center;gap:9px;padding:14px 19px;border-bottom:1px solid #313e4e;background:#1d2632}
+    #fxGuide .fg-bar span{font-weight:600;white-space:nowrap;color:#89e7d3}
+    #fxGuide select,#fxGuide button{font:inherit;line-height:20px;margin:0;cursor:pointer;border:1px solid #384859;min-width:0;
+        border-radius:7px;background:#131a23;color:#e5edf5;padding:6px 9px;height:34px}
+    #fxGuide select{flex:1;max-width:225px;width:100%}
+    #fxGuide button{margin-left:auto;width:34px;flex:none;background:transparent;color:#afbdce;font-size:21px;display:grid;place-content:center}
+    #fxGuide button:hover{color:#fff;background:#303c48}
+    #fxGuide .fg-body{padding:20px 23px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+    #fxGuide h2{color:#f6fbff;margin:0 0 4px;font-size:21px;font-weight:650;line-height:1.4}
+    #fxGuide p{font:inherit;color:#a7bbcf;margin:0}
+    #fxGuide ol{list-style:none;display:grid;gap:13px;margin:19px 0;padding:0;counter-reset:fg-step}
+    #fxGuide li{display:grid;grid-template-columns:25px 1fr;align-items:start;gap:11px;counter-increment:fg-step;color:#e1e9f4;font:inherit}
+    #fxGuide li::before{content:counter(fg-step);display:grid;place-items:center;border:1px solid #305753;
+        background:#1b3738;color:#86e6ce;font-weight:600;height:23px;border-radius:7px;font-size:13px}
+    #fxGuide .fg-tip{background:#121a23;color:#c0d2e4;padding:12px 14px;border-radius:8px;font-size:13px}
+    #fxGuide .fg-tip b{color:#85ddcc;margin-right:9px}
+    #fxGuide .fg-extra{font-size:12px;margin-top:12px}
+    @media(max-width:1100px){button.fx-guide-open,#kitNav button.fx-guide-open{padding:6px 7px;gap:4px}
+      button.fx-guide-open span{display:none}#kitNav button.fx-guide-open span{display:inline}}
+    @media(max-width:600px){#fxGuide .fg-bar{padding:11px 13px}#fxGuide .fg-body{padding:16px}#fxGuide{font-size:13px}}
+  `
+  document.head.append(sheet)
+  const dialog = document.createElement('dialog')
+  dialog.id = 'fxGuide'
+  dialog.setAttribute('aria-labelledby','fgTitle')
+  dialog.innerHTML = `
+    <div class="fg-bar"><span>使用说明</span>
+      <select aria-label="查看其他说明"></select>
+      <button type="button" autofocus aria-label="关闭说明" title="关闭说明 (Esc)">×</button>
+    </div>
+    <div class="fg-body">
+      <h2 id="fgTitle"></h2><p></p>
+      <ol><li></li><li></li><li></li></ol>
+      <div class="fg-tip"><b>小提示</b><span></span></div>
+      <p class="fg-extra"></p>
+    </div>`
+  document.body.append(dialog)
+  const picker = dialog.querySelector('select')
+  const body = dialog.querySelector('.fg-body')
+  function group(title,keys){
+    const section = document.createElement('optgroup')
+    section.label = title
+    for(const k of keys) section.append(new Option(guides[k][0], k))
+    picker.append(section)
+  }
+  group('工作台与生成器', ['studio', ...generators.map((_,i)=>'g'+i), 'noise','rg'])
+  group('工具箱', Object.keys(tools))
+  function showTopic(key){
+    if(!Object.hasOwn(guides,key)) key='studio'
+    const [title,intro,step1,step2,step3,tip,extra] = guides[key]
+    picker.value = key
+    byId('fgTitle').textContent = title
+    body.querySelector('p').textContent = intro
+    body.querySelectorAll('li').forEach((li,i)=>li.textContent=[step1,step2,step3][i])
+    body.querySelector('.fg-tip span').textContent = tip
+    const foot = body.querySelector('.fg-extra')
+    foot.textContent = extra || ''
+    foot.hidden = !extra
+    body.scrollTop = 0
+  }
+  picker.onchange = ()=>showTopic(picker.value)
+  dialog.querySelector('button').onclick = ()=>dialog.close()
+  dialog.addEventListener('click', e=>{
+    if(e.target!==dialog)return
+    const r=dialog.getBoundingClientRect()
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
+  })
+  // Let the browser handle Escape and Tab while keeping tool shortcuts inactive.
+  for(const event of ['keydown','keyup','paste'])window.addEventListener(event,e=>{
+    if(dialog.open)e.stopImmediatePropagation()
+  },true)
+  function button(topic){
+    const btn=document.createElement('button')
+    btn.className='fx-guide-open'
+    btn.type='button'
+    btn.title='使用说明'
+    btn.setAttribute('aria-label','使用说明')
+    btn.setAttribute('aria-haspopup','dialog')
+    btn.setAttribute('aria-controls','fxGuide')
+    btn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></svg><span>使用说明</span>`
+    btn.onclick=()=>{showTopic(topic());dialog.showModal()}
+    return btn
+  }
+  if(studio){
+    byId('kitOpen').after(button(()=>{
+      const type = typeof L==='function' ? L()?.t : null
+      return type===11 ? (isRG()?'rg':'noise') : 'g'+type
+    }))
+    byId('kitCanvas').before(button(()=>{
+      const src=byId('kitDialog').querySelector('iframe:not([hidden])')?.getAttribute('src')
+      return src?.split('.html')[0]
+    }))
+  }else{
+    document.querySelector('header')?.append(button(()=>page))
+  }
+})()
+

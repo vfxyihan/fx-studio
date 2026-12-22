@@ -328,8 +328,17 @@ $('png').onclick=()=>bake(false);$('bake').onclick=()=>bake(true)
 if(parent!==window){
  let target=location.origin==='null'?'*':location.origin
  addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='fx:source'&&e.data.blob instanceof Blob){id=0;picture(new File([e.data.blob],'纹光画布.png',{type:'image/png'}))}})
+ addEventListener('message',async e=>{
+   if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='fx:rg'||!(e.data.blob instanceof Blob)||!Number.isFinite(e.data.amount))return
+   try{
+     const slot=S.warps[0]
+     await picture(new File([e.data.blob],'NoiseRG.png',{type:'image/png'}),slot)
+     Object.assign(S.layers[slot],{on:true,target:0,dx:e.data.amount,dy:e.data.amount})
+     ui();msg('已载入 RG 噪波 · 可调扭曲强度与流速，或替换主贴图')
+     parent.postMessage({type:'fx:applied'},target)
+   }catch(err){parent.postMessage({type:'fx:error'},target);msg(err.message)}
+ })
  parent.postMessage({type:'fx:ready'},target)
 }
 example(0);requestAnimationFrame(tick);msg('拖动 ⠿ 在组内排序 · 图片可以直接拖到左侧槽位')
 </script></html>
-

@@ -105,6 +105,25 @@ dialog h2{font-size:16px;margin-bottom:12px}
 #soloExit{color:var(--mint);background:#193739;border-color:#37615e;max-width:100%;white-space:normal}
 #soloExit[hidden]{display:none}
 @media(max-width:1200px){#stack .layer small,#stack .layer span{display:none}}
+.shapeOpen{display:flex;width:100%;align-items:center;gap:10px;padding:6px;text-align:left;background:#151e26;margin:4px 0 8px}
+.shapeOpen canvas{width:74px;height:44px;border-radius:4px}
+.shapeOpen strong,.shapeOpen small{display:block;font-size:12px}
+.shapeOpen strong{font-size:14px;margin-top:3px}
+.shapeOpen span{font-size:12px;margin-left:auto;color:var(--mint)}
+.variants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-bottom:12px}
+.variants button,#shapeTabs button{padding:6px 3px;font-size:12px}
+#shapeDialog{width:min(690px,94vw);padding:18px;max-height:90dvh;overflow:auto;background:#171e27}
+#shapeDialog h2{margin:0}
+#shapeDialog h3{font-size:13px;font-weight:500;color:#abbbc9;margin:16px 0 8px}
+#shapeTabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:16px}
+#shapeDialog button[aria-pressed=true],.variants button[aria-pressed=true]{border-color:var(--mint);background:#193b3a;color:var(--mint)}
+.shapeGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.shapeTile{padding:4px;overflow:hidden}
+.shapeTile canvas{display:block;width:100%;height:auto;border-radius:4px}
+.shapeTile span{display:block;margin:7px 0;font-size:13px}
+#shapeDialog p{font-size:12px;line-height:1.6;color:#acb9c7;margin:16px 0 0}
+#shapeDialog button:focus-visible,.shapeOpen:focus-visible{outline:2px solid var(--mint)}
+@media(max-width:580px){#shapeTabs{grid-template-columns:repeat(3,1fr)}.shapeGrid{grid-template-columns:repeat(2,1fr)}}
 </style>
 <body><div id="app"><header>
 <svg width="24" height="24" viewBox="0 0 24 24"><path fill="#82ebd5" d="M14 0 9 9 0 12 9 13 7 24 14 15 24 11 14 10Z"/></svg>
@@ -133,6 +152,7 @@ dialog h2{font-size:16px;margin-bottom:12px}
 <div class="foot"><small id="hint">滚轮缩放 · 空格播放 · Ctrl+V 贴图</small></div></aside>
 </main></div>
 <input multiple id="file" type="file" accept="image/*" hidden><input id="data" type="file" accept=".json" hidden>
+<dialog id="shapeDialog" aria-labelledby="shapeHeading"><div class="row"><h2 id="shapeHeading">选择形状</h2><i></i><button id="closeShape" aria-label="关闭形状选择">关闭</button></div><div id="shapeTabs"></div><div id="shapeBody"></div><p>缩略图展示标准造型。切换后会载入该造型的参数，保留颜色、中心、混合方式和本层后处理。可撤销。</p></dialog>
 <dialog id="modal"><h2 id="mt"></h2><div id="fields"></div><p id="summary" class="sub"></p><div class="row"><button id="cancel">取消</button><i></i><button class="main" id="go">确定</button></div></dialog><div id="toast" hidden></div>
 <script src="jszip.min.js"></script>
 <script>
@@ -163,7 +183,7 @@ blur:{strength:3,quality:'高'},
 rgb:{strength:4,angle:0,radial:false},
 detail:{sharp:30,noise:3,seed:57}
 }
-function layer(k,v={}){return clone({k,on:true,x:50,y:50,link:true,opacity:100,blend:'正常',mask:'全部',protect:0,...defs[k],...v})}
+function layer(k,v={}){return clone({...(k==='burst'?{gap:v.shape==='断裂震环'?43:0,fringe:0}:{}),k,on:true,x:50,y:50,link:true,opacity:100,blend:'正常',mask:'全部',protect:0,...defs[k],...v})}
 const looks=['银白残影','高调爆白','偏心突袭','赤青裂闪','冰蓝冲击','白核震环','鎏金虹爆','墨刃横切','棱镜碎星','蓝电掠影','苍蓝回响','琥珀星闪','极昼升爆','银灰残锋','交叉极闪']
 
 function prism(g,l){
@@ -226,7 +246,7 @@ function whiteImpact(g,l,x,y,u){
  }
  if(l.shape==='断裂震环'){
   for(let i=0;i<n*10;i++){
-   const a=Math.PI*.93+i*Math.PI*1.14/(n*10),d=102+p*(r()-.5)*12,h=w*(5+p*r()*15)
+   const a=(l.gap===43?Math.PI*.93+i*Math.PI*1.14/(n*10):Math.PI*(.5+l.gap/100)+i*tau*(1-l.gap/100)/(n*10)),d=102+p*(r()-.5)*12,h=w*(5+p*r()*15)
    beam(a,d-h,d+h,0.25/w,.32/w,.55+r()*.45,false)
   }
  }else if(l.shape==='白核尖刺'){
@@ -371,9 +391,9 @@ function slash(g,l,x,y,u){
  }
  g.restore()
 }
-function trailInk(g,l,W,H,U){
+function trailInk(g,l,W,H,U,input=source){
  const temp=cv(W,H),t=ctx(temp),rand=rng(l.seed)
- t.drawImage(source,0,0,W,H)
+ t.drawImage(input,0,0,W,H)
  const im=t.getImageData(0,0,W,H),d=im.data,col=rgb(l.color)
  for(let i=0;i<d.length;i+=4){
   d[i+3]*=1-(d[i]+d[i+1]*2+d[i+2])/1020
@@ -388,9 +408,9 @@ function trailInk(g,l,W,H,U){
  }
  g.globalAlpha=1
 }
-function sideRim(g,l,W,H,U){
+function sideRim(g,l,W,H,U,input=source){
  const tmp=cv(W,H),t=ctx(tmp)
- t.drawImage(source,0,0,W,H)
+ t.drawImage(input,0,0,W,H)
  const pixels=t.getImageData(0,0,W,H).data,light=t.createImageData(W,H),dst=light.data
  const col=rgb(l.color),rand=rng(l.seed),extent=Math.max(1,Math.round(l.width*U))
  const dx=Math.cos(rad(l.angle)),dy=Math.sin(rad(l.angle))
@@ -417,7 +437,95 @@ function sideRim(g,l,W,H,U){
  if(l.glow){g.filter='blur('+Math.max(.4,U*l.glow*.42)+'px)';g.drawImage(tmp,0,0,W,H);g.drawImage(tmp,0,0,W,H)}
  g.restore()
 }
+const gemShapes=['蓝紫折光','晶面碎爆','棱镜刃束','暗星切口','晶面裂隙']
+function gemBurst(g,l,x,y,u){
+ const s=u*720/460*l.radius/100,w=l.width/10,r=rng(l.seed),p=l.rough/100
+ g.save();g.translate(x,y);g.rotate(rad(l.angle));g.scale(s*l.ratio/100,s)
+ function poly(points,c,a=1){
+  g.fillStyle=c;g.globalAlpha=a;g.beginPath()
+  for(const pt of points)g.lineTo(...pt)
+  g.closePath();g.fill()
+ }
+ if(l.shape==='蓝紫折光'){
+  const haze=g.createRadialGradient(0,0,0,0,0,367)
+  ;['#b8faff','#465bdba0','#252b6333','#100f3000'].forEach((c,i)=>haze.addColorStop([0,.28,.69,1][i],c))
+  g.fillStyle=haze;g.fillRect(-370,-370,740,740)
+  const axis=[-179,-168,-160,-151,-124,-82,-59,-32,-17,-2,5,24,36,55,79,101,137,161]
+  for(let i=0;i<l.n;i++){
+   const a=rad(axis[i%axis.length]+(r()-.5)*p*11),d=280+r()*480,h=(.4+r()**3*21)*w
+   g.save();g.rotate(a)
+   const grad=g.createLinearGradient(0,0,d,0)
+   grad.addColorStop(0,'#03063100');grad.addColorStop(.61,[l.color,'#5afaff','#8365e7','#4055fe'][i%4]);grad.addColorStop(1,'#17084f00')
+   poly([[48,0],[d,-h],[d,h*.7]],grad,.018+r()**5*.36)
+   g.restore()
+  }
+ }else if(l.shape==='晶面碎爆'){
+  const faces=[
+   [[-4,-9],[-125,-135],[-80,-115],[-141,-217],[-83,-198],[-57,-122],[-6,-191],[14,-176]],
+   [[4,-11],[26,-161],[51,-124],[85,-147],[43,-63]],
+   [[20,-9],[114,-135],[194,-94],[171,-65],[237,-24],[120,49],[76,25]],
+   [[-17,-2],[-144,1],[-222,-5],[-143,-67],[-90,-60]],
+   [[-11,8],[-135,53],[-62,113],[-44,128]],
+   [[-3,13],[95,82],[43,124],[28,116],[1,181],[-15,119]]
+  ]
+  for(let j=0;j<l.n;j++){
+   const pts=faces[j%6],a=(j<6?0:r()*tau)+(r()-.5)*p*.14
+   g.save();g.rotate(a)
+   if(j>=6){let k=.24+r()*.5;g.scale(k,k)}
+   const shape=pts.map(([X,Y])=>[X*w+p*(r()-.5)*16,Y+p*(r()-.5)*17])
+   for(const [dx,dy,col,alpha] of [[6,-5,'#ff205e',.55],[-5,5,'#1265ff',.85],[0,0,l.color,1]]){
+    g.save();g.translate(dx,dy);poly(shape,col,alpha);g.restore()
+   }
+   for(let i=0;i<110;i++){
+    let k=Math.floor(r()*(shape.length-2))+1,t=r()
+    let [a,b]=shape[k],[A,B]=shape[k+1],X=a+(A-a)*t,Y=b+(B-b)*t,z=p*r()*.24
+    poly([[X*.96,Y*.96],[X*(1+z),Y*(1+z)],[X+1.7,Y+.4]],i%3?l.color:'#ff73d0',.2+r()*.6)
+   }
+   g.restore()
+  }
+ }else if(l.shape==='棱镜刃束'){
+  const beams=[[162,860,36],[-124,341,18],[-84,284,7],[-24,356,8],[-12,515,10],[21,447,15],[39,291,9],[80,400,22],[104,279,11],[174,302,6],[-147,251,5],[56,185,5],[-9,328,5]]
+  for(let i=0;i<l.n;i++){
+   let [a,d,h]=beams[i%beams.length];g.save()
+   g.rotate(rad(a+(r()-.5)*p*2+(i>=beams.length?r()*360:0)))
+   if(i>=beams.length)d*=.52
+   h*=w
+   const pts=[[0,-4],[.68*d,-.68*h],[d,-h],[d*(i===0?1:.73),h],[d*.73,h*.57],[d*.72,h*.26],[.51*d,.72*h],[.5*d,.45*h],[0,7]]
+   let grad=g.createLinearGradient(0,0,d,0)
+   grad.addColorStop(0,'#c3f4ff');grad.addColorStop(.23,l.color);grad.addColorStop(i===0?.31:.52,l.color);grad.addColorStop(i===0?.53:.78,'#93ebffa0');grad.addColorStop(1,'#31bcff00')
+   for(const [off,c,alpha] of [[-6,'#3547ff',.56],[4,'#ff277e',.32],[0,grad,1]]){
+    g.save();g.translate(0,off);poly(pts,c,alpha);g.restore()
+   }
+   for(let j=0;j<22;j++){let v=(r()-.5)*h*(1+p*2);poly([[18,0],[d*(.45+r()*.64),v],[d*.42,v*.42+.6]],grad,r()*.63)}
+   g.restore()
+  }
+ }else if(l.shape==='晶面裂隙'){
+  const cuts=[[[-180,-136],[-53,-25],[-121,-85]],[[-121,-55],[-17,-21],[-65,-42]],[[31,-207],[5,-47],[23,-90]],[[99,-150],[38,-35],[83,-134]],[[-161,-2],[-64,-10],[-147,12]],[[168,-21],[63,1],[111,-5]],[[202,113],[61,32],[149,92]],[[-41,165],[-3,47],[-9,115]],[[30,178],[25,119],[34,156]]]
+  for(let i=0;i<l.n;i++){
+   const [A,B,C]=cuts[i%cuts.length]
+   g.save();if(i>=cuts.length)g.rotate(r()*tau)
+   const grad=g.createLinearGradient(...A,...B)
+   grad.addColorStop(0,l.color+'10');grad.addColorStop(.26,l.color);grad.addColorStop(.48,'#11285aae');grad.addColorStop(.92,'#01bfff19');grad.addColorStop(1,'#00edff00')
+   poly([A,B,[A[0]+w*(C[0]-A[0]),A[1]+w*(C[1]-A[1])]],grad)
+   for(let j=0;j<10;j++){
+    const u=(r()-.5)*p*14,v=(r()-.5)*p*10
+    poly([[A[0]+u,A[1]+v],[B[0]+u*.5,B[1]+v*.5],[A[0]+u+1,A[1]+v+1]],grad,.66)
+   }
+   g.restore()
+  }
+ }else{
+  const R=56*w
+  for(const [scale,col,dx,dy] of [[1.26,'#86f8ff',1,-1],[1.12,'#376bff',-2,0],[1,l.color,0,0]]){
+   g.save();g.translate(dx,dy);g.scale(scale,scale);g.fillStyle=col
+   g.beginPath();g.moveTo(R,0)
+   for(let i=1;i<=4;i++){const a=i*Math.PI/2;g.quadraticCurveTo(0,0,R*Math.cos(a),R*Math.sin(a))}
+   g.fill();g.restore()
+  }
+ }
+ g.restore()
+}
 function paintBurst(g,l,x,y,u){
+ if(gemShapes.includes(l.shape))return gemBurst(g,l,x,y,u)
  if(slashShapes.includes(l.shape))return slash(g,l,x,y,u)
  if(crossShapes.includes(l.shape))return drawCross(g,l,x,y,u)
  if(['断裂震环','白核尖刺','余光线簇','冲击主光'].includes(l.shape))return whiteImpact(g,l,x,y,u)
@@ -464,7 +572,7 @@ function paintBurst(g,l,x,y,u){
  g.restore()
 }
 function referenceLook(j){
- let i=j-5,x=[52,68,32,64,54,76,69,50,52,68.5][i],y=[50,37,50,41,49,45,36,78,39,37][i]
+ let i=j-5,x=[52,68,32,63.4,54,76,69,50,52,68.5][i],y=[50,37,50,41,49,45,36,78,39,37][i]
  const white='#ffffff',black='#000000',blue='#61dfff',gold='#ffe377',brown='#743813'
  let layers=[],add=(k,o)=>layers.push(layer(k,o))
  const tone=(dark,light,lo,hi,orig=0,invert=false)=>add('tone',{dark,light,lo,hi,orig,invert})
@@ -504,9 +612,12 @@ function referenceLook(j){
  shape('侧影拖墨',100,black,{angle:-11,width:17,rough:82,opacity:36});
  shape('单侧轮廓光',100,white,{angle:8,width:6,rough:61,glow:15,opacity:91,blend:'加法'});break
  case 3:
- tone('#090622','#eaffff',15,48,5,true);rays(95,31,'#3447ff',24,85);zoom(39)
- shape('破碎星爆',107,white,{rough:52,width:39,n:16,glow:43});rays(12,112,white,8,22)
- shape('十字星',23,black,{angle:-9});rgb(12,false);break
+ shape('蓝紫折光',100,'#526cff',{width:10,n:149,rough:80,blend:'加法'})
+ shape('晶面碎爆',100,white,{width:10,n:6,rough:69,glow:50,spread:21})
+ shape('棱镜刃束',100,white,{width:10,n:13,rough:53,glow:42,spread:12,blend:'加法'})
+ shape('晶面裂隙',100,'#0a0b32',{width:10,n:9,rough:60,opacity:76})
+ shape('暗星切口',100,'#010019',{width:8,n:4,angle:10,fx:[layer('blur',{strength:3.1})]})
+ add('rgb',{strength:3.6,angle:147,radial:false,opacity:78});break
  case 4:
  tone('#010214','#9aeaff',29,87,10,true);add('motion',{angle:-9,strength:105,opacity:42})
  ink(3900,174,-9,'#010318',91);shape('斜切',173,'#459aff',{n:30,angle:-10,width:2,rough:55,opacity:51});rgb(5,false);break
@@ -738,7 +849,23 @@ function filterLayer(c,parent,x,y,U){
 function process(c,l,m,time,isolate=false){
  let W=c.width,H=c.height,U=H/720,[cx,cy]=pos(l),x=cx*.01*W,y=cy*.01*H,k=l.k,gen=k==='burst'||k==='speed'||k==='hatch'
  let d=gen?cv(W,H):copy(c),g=ctx(d)
- if(k==='burst'){if(l.shape==='单侧轮廓光')sideRim(g,l,W,H,U);else if(l.shape==='侧影拖墨')trailInk(g,l,W,H,U);else paintBurst(g,l,x,y,U)};if(k==='tone')tone(d,l)
+ if(k==='burst'){if(l.shape==='单侧轮廓光')sideRim(g,l,W,H,U);else if(l.shape==='侧影拖墨')trailInk(g,l,W,H,U);else{
+   const ring=isRing(l)
+   if(ring&&l.gap&&l.shape!=='断裂震环'){
+    const start=rad(l.angle+90+l.gap*1.8)
+    g.save();g.beginPath();g.moveTo(x,y);g.arc(x,y,Math.hypot(W,H)+2,start,start+tau*(1-l.gap/100));g.closePath();g.clip()
+    paintBurst(g,l,x,y,U);g.restore()
+   }else paintBurst(g,l,x,y,U)
+   if(ring&&l.fringe>0){
+    const out=cv(W,H),b=ctx(out)
+    for(const [color,sign] of [['#ff2778',-1],['#20caff',1]]){
+     const fringe=copy(d),f=ctx(fringe)
+     f.globalCompositeOperation='source-in';f.fillStyle=color;f.fillRect(0,0,W,H)
+     b.globalAlpha=.78;b.drawImage(fringe,sign*l.fringe*U,0)
+    }
+    b.globalAlpha=1;b.drawImage(d,0,0);d=out;g=b
+   }
+  }};if(k==='tone')tone(d,l)
  if(k==='stretch')stretch(d,l,W,H,x,y,U)
  if(k==='hatch')hatch(c,g,l,W,H,x,y,U)
  if(k==='speed'){speed(g,l,W,H,x,y,U,time);if(!l.hard){let b=copy(d);g.clearRect(0,0,W,H);g.filter='blur('+Math.max(.55,Math.min(l.width*.19,4)*U)+'px)';g.drawImage(b,0,0);g.filter='none'}}
@@ -746,7 +873,7 @@ function process(c,l,m,time,isolate=false){
  if(k==='blur'&&l.strength){let s=l.quality==='高'?1:l.quality==='中'?2:4,b=cv(Math.ceil(W/s),Math.ceil(H/s));ctx(b).drawImage(c,0,0,b.width,b.height);g.clearRect(0,0,W,H);g.filter='blur('+l.strength*U+'px)';g.drawImage(b,0,0,W,H);g.filter='none'}
  if(k==='rgb'||k==='detail')pixels(d,l,W,H,x,y,U)
  if(gen&&l.fx?.length){d=filterLayer(d,l,x,y,U);g=ctx(d)}
- if(k==='burst'&&(l.shape==='断裂震环'||crossShapes.includes(l.shape))&&l.glow>0){
+ if(k==='burst'&&(l.shape==='断裂震环'||crossShapes.includes(l.shape)||gemShapes.includes(l.shape))&&l.glow>0){
   // Bloom the finished silhouette once. Keep halo energy independent of spread.
   const out=cv(W,H),b=ctx(out),radius=(l.spread??14)*U
   b.drawImage(d,0,0);b.globalCompositeOperation='lighter'
@@ -819,7 +946,7 @@ function render(W,H,t=0,useCache=false){
 }
 const opts=['全部','仅涂抹区','保护涂抹区'],qualities=['低','中','高']
 const scheme={
-burst:['几何轮廓',['shape','形状',['震荡环','破碎星爆','十字星','星屑','斜切','虹彩震环','棱镜光束','断裂震环','白核尖刺','余光线簇','冲击主光',...crossShapes,...slashShapes]],['radius','半径 %',1,250],['ratio','横向比例 %',10,300],['angle','旋转 °',-180,180],['rough','错落 %',0,100],['n','分段数量',1,180],['width','厚度',1,100],['color','颜色'],['glow','辉光',0,90],['spread','辉光范围',1,60],['seed','随机种子',0,99999]],
+burst:['造型参数',['shape','形状',['震荡环','破碎星爆','十字星','星屑','斜切','虹彩震环','棱镜光束','断裂震环','白核尖刺','余光线簇','冲击主光',...crossShapes,...slashShapes,...gemShapes]],['radius','半径 %',1,250],['ratio','横向比例 %',10,300],['gap','开口 %',0,99],['fringe','边缘色散',0,30,.1],['angle','旋转 °',-180,180],['rough','错落 %',0,100],['n','分段数量',1,180],['width','厚度',1,100],['color','颜色'],['glow','辉光',0,90],['spread','辉光范围',1,60],['seed','随机种子',0,99999]],
 tone:['亮暗映射',['light','亮部颜色'],['dark','暗部颜色'],['invert','颜色反相'],['lo','亮度下限',0,100],['hi','亮度上限',0,100],['contrast','对比度',.1,6,.05],['soft','过渡柔和度',0,100],['pure','纯双色'],['orig','保留原色 %',0,100],['alpha','保留透明度']],
 speed:['速度线形状',['n','线数',1,2400],['width','线宽',.1,180,.1],['wRand','宽度随机 %',0,100],['extend','延伸到边缘'],['len','长度 %',1,240],['min','最短占比 %',1,100],['density','长度密度',0,100],['power','尖锐程度',.2,4,.05],['contrast','对比度',.1,5,.05],['hole','中心留空'],['start','尖端起始半径',0,150],['scatter','尖端错落范围',0,160],['seed','随机种子',0,99999],
 '分布与动画',['phase','相位 °',-180,180],['span','覆盖角度 °',1,360],['flow','流速',0,8,.05],['way','流向',['向外','向内']],['angular','环向强度分布'],
@@ -832,6 +959,108 @@ blur:['全屏模糊',['strength','模糊半径',0,60,.1],['quality','采样质�
 rgb:['色差',['strength','分离距离',0,40,.1],['angle','角度 °',-180,180],['radial','径向分离']],
 detail:['纹理增强',['sharp','锐化',0,200],['noise','噪点',0,80],['seed','随机种子',0,99999]]
 }
+// Shape names remain the serialized identifiers used by older projects.
+const categories=[
+ ['基础几何',[['星形',['十字星','暗星切口','星屑']],['切线',['斜切']]]],
+ ['爆发造型',[['星爆',['破碎星爆','白核尖刺','晶面碎爆']],['亮部与暗部',['爆点柔光','晶面裂隙']]]],
+ ['环形效果',[['震环',['震荡环','断裂震环','椭圆光环','虹彩震环']]]],
+ ['光束效果',[['主光',['冲击主光','交叉主光','棱镜光束','棱镜刃束']],['辅助光',['余光线簇','蓝紫折光']]]],
+ ['笔触效果',[['刀光',['墨幕切面','弧刃飞白']],['排线',['掠影排锋','逆光排线','扇束排线']]]],
+ ['图像处理',[['依赖底图轮廓',['单侧轮廓光','侧影拖墨']]]]
+]
+const families=new Map()
+categories.forEach(([title,groups],index)=>groups.forEach(([family,names])=>names.forEach(shape=>families.set(shape,{title,index,family,names}))))
+const ringNames=categories[2][1][0][1]
+const isRing=l=>ringNames.includes(l.shape)
+const defaultsByShape=new Map()
+for(let i=5;i<looks.length;i++)for(const l of make(i).layers){
+ if(l.k==='burst'&&!defaultsByShape.has(l.shape))defaultsByShape.set(l.shape,l)
+}
+function shapeDefaults(name){
+ const l=defaultsByShape.get(name)||layer('burst')
+ const {radius,ratio,angle,rough,n,width,glow,spread,seed}=l
+ const tune={'震荡环':{radius:62,ratio:100,width:13,n:24,rough:9,angle:0},'断裂震环':{radius:100,ratio:100},'椭圆光环':{radius:100,ratio:56},'虹彩震环':{radius:67,width:10,ratio:100,rough:5,n:110,glow:18},'十字星':{radius:70,ratio:100,angle:0},'星屑':{radius:55,n:32,width:22,rough:78},'斜切':{radius:110,width:10,n:12,angle:-18},'破碎星爆':{radius:76,n:21,width:14,ratio:100},'暗星切口':{radius:140,width:12}}
+ return {shape:name,radius,ratio,angle,rough,n,width,glow,spread,seed,gap:name==='断裂震环'?43:0,fringe:0,...tune[name]}
+}
+const shapeCache=new Map()
+function shapeImage(name){
+ if(shapeCache.has(name))return shapeCache.get(name)
+ const c=cv(216,126),g=ctx(c),l=layer('burst',{...shapeDefaults(name),color:'#e4faff',glow:0})
+ g.fillStyle='#0a101b';g.fillRect(0,0,216,126)
+ if(['单侧轮廓光','侧影拖墨'].includes(name)){
+  const sample=cv(216,126),b=ctx(sample)
+  b.fillStyle='white';b.fillRect(0,0,216,126);b.fillStyle='black'
+  b.beginPath();for(const [x,y] of [[56,101],[84,50],[60,44],[114,19],[147,37],[129,45],[162,90],[114,73],[99,106]])b.lineTo(x,y)
+  b.closePath();b.fill()
+  g.globalAlpha=.17;g.drawImage(sample,0,0);g.globalAlpha=1
+  if(name==='单侧轮廓光')sideRim(g,{...l,width:9,angle:-22},216,126,1,sample)
+  else trailInk(g,{...l,width:17},216,126,1,sample)
+ }else{
+  if(['暗星切口','晶面裂隙','墨幕切面','掠影排锋'].includes(name)){
+   g.fillStyle='#ceddec';g.fillRect(0,0,216,126);l.color='#131d32'
+  }
+  if(name==='虹彩震环'||name==='棱镜光束')l.color='#ffcf68'
+  if(name==='蓝紫折光')l.color='#81aaff'
+  if(name==='暗星切口')l.radius=220
+  if(name==='爆点柔光')l.radius=125
+  if(name==='白核尖刺')l.radius=136
+  if(name==='椭圆光环')l.radius=176
+  if(name==='交叉主光')l.radius=156
+  if(['逆光排线','扇束排线','余光线簇'].includes(name)){l.width=20;l.n=150}
+  if(name==='掠影排锋')l.width=20
+  if(name==='星屑')l.width=34
+  paintBurst(g,l,slashShapes.includes(name)?69:108,63,126/720)
+ }
+ shapeCache.set(name,c);return c
+}
+function iconFor(name){return copy(shapeImage(name))}
+function chooseShape(l,name){
+ if(l!==current()||!families.has(name)||l.shape===name)return
+ record()
+ const common=isRing(l)&&ringNames.includes(name)?{angle:l.angle,fringe:l.fringe}:null
+ Object.assign(l,shapeDefaults(name),common)
+ mode='view';sync();say('已切换到「'+name+'」，保留颜色、中心与本层后处理')
+}
+function shapeMenu(l){
+ pause()
+ const dlg=$('shapeDialog'),tabs=$('shapeTabs'),body=$('shapeBody')
+ tabs.replaceChildren()
+ function browse(index){
+  Array.from(tabs.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
+  body.replaceChildren()
+  for(const [group,names] of categories[index][1]){
+   el('h3',body,group)
+   const grid=el('div',body,null,'shapeGrid')
+   for(const name of names){
+    const b=btn(grid,'',()=>{dlg.close();chooseShape(l,name)},'shapeTile')
+    b.setAttribute('aria-pressed',String(name===l.shape))
+    b.append(iconFor(name));el('span',b,name)
+   }
+  }
+  body.scrollTop=0
+ }
+ categories.forEach(([name],i)=>btn(tabs,name,()=>browse(i)))
+ browse(families.get(l.shape).index)
+ dlg.showModal()
+}
+function shapeHeader(p,l){
+ const group=families.get(l.shape)
+ const b=btn(p,'',()=>shapeMenu(l),'shapeOpen')
+ b.setAttribute('aria-haspopup','dialog')
+ b.append(iconFor(l.shape))
+ const caption=el('div',b)
+ el('small',caption,group.title);el('strong',caption,l.shape);el('span',b,'换形状 ›')
+ if(group.names.length>1){
+  const strip=el('div',p,null,'variants');if(group.names.length===3)strip.style.gridTemplateColumns='repeat(3,minmax(0,1fr))'
+  for(const name of group.names){
+   const v=btn(strip,name,()=>chooseShape(l,name))
+   v.setAttribute('aria-pressed',String(name===l.shape))
+  }
+ }
+}
+$('closeShape').onclick=()=>$('shapeDialog').close()
+$('shapeDialog').onkeydown=e=>e.stopPropagation()
+
 let historyList=[],future=[],lastEdit='',lastTime=0
 
 let cells=[],marked=new Set(),clipboardStack,dragIndex=-1
@@ -999,7 +1228,7 @@ $('copyOne').onclick=copyOne
 $('pasteOne').onclick=()=>pasteOne(copiedLayer)
 const fromLook=$('fromLook'),fromLayer=$('fromLayer')
 for(let i of [14,...Array.from({length:14},(_,j)=>j)])fromLook.add(new Option(looks[i],String(i)))
-fromLook.value='7'
+fromLook.value='8'
 function listLayers(){
  const s=make(+fromLook.value)
  fromLayer.replaceChildren()
@@ -1220,9 +1449,10 @@ function panel(top=true){
  el('h2',h,titles[l.k]);el('i',h)
  btn(h,l.on?'已启用':'已关闭',()=>{record();l.on=!l.on;sync(false)},l.on?'on':'')
  btn(h,'重置本模块',()=>{record();state.layers[sel]=layer(l.k,{...(l.fx?{fx:l.fx}:{}),link:l.link,x:l.link?l.x:50,y:l.link?l.y:50});sync(false);say('已重置当前层，其他效果和联动中心保持原样')})
+ if(l.k==='burst')shapeHeader(p,l)
  if(canIsolate(l))localPanel(p,l)
  let def=layer(l.k)
- let add=s=>control(l,s,def[s[0]])
+ let add=s=>control(l,s,s[0]==='gap'&&l.shape==='断裂震环'?43:def[s[0]])
  add(['opacity','不透明度 %',0,100]);add(['blend','混合方式',Object.keys(blends)])
  if((centerKeys.includes(l.k)&&!['侧影拖墨','单侧轮廓光'].includes(l.shape))||l.protect){
  el('h3',p,'效果中心');centerButton(p,l,'单独拖动本层中心');control(l,['link','跟随全局中心'],true,()=>{if(!l.link){l.x=state.x;l.y=state.y}if(pinTarget===l){pinTarget=null;mode='view'}})
@@ -1231,11 +1461,16 @@ function panel(top=true){
  for(let s of scheme[l.k]){
  if(typeof s==='string'){el('h3',p,s);continue}
  let key=s[0]
+ if(key==='shape'&&l.k==='burst')continue
+ if(l.k==='burst'&&['gap','fringe'].includes(key)&&!isRing(l))continue
+ if(isRing(l)&&key==='rough'){add(['rough','边缘起伏 %',0,100]);continue}
+ if(isRing(l)&&key==='ratio'){add(['ratio','椭圆宽高比 %',10,300]);continue}
+ if(l.shape==='暗星切口'&&['rough','n','seed'].includes(key))continue
  if(l.shape==='侧影拖墨'&&key==='width'){add(['width','拖影距离',1,100]);continue}
  if(l.shape==='侧影拖墨'&&['radius','ratio','n','glow'].includes(key))continue
  if(l.shape==='单侧轮廓光'&&['radius','ratio','n'].includes(key))continue
- if(key==='spread'&&l.shape!=='断裂震环'&&!crossShapes.includes(l.shape))continue
- if(key==='glow'&&(l.shape==='断裂震环'||crossShapes.includes(l.shape))){add(['glow','辉光强度',0,90]);continue}
+ if(key==='spread'&&l.shape!=='断裂震环'&&!crossShapes.includes(l.shape)&&!gemShapes.includes(l.shape))continue
+ if(key==='glow'&&(l.shape==='断裂震环'||crossShapes.includes(l.shape)||gemShapes.includes(l.shape))){add(['glow','辉光强度',0,90]);continue}
  if(key==='color'&&l.auto||key==='start'&&!l.hole||key==='fade'&&l.duo||l.k==='tone'&&l.pure&&['orig','soft'].includes(key))continue
  add(s)
  }
@@ -1285,17 +1520,37 @@ async function loadImage(file){
 }
 $('import').onclick=()=>$('file').click()
 $('file').onchange=e=>{importFrames(e.target.files);e.target.value=''}
-$('example').onclick=()=>{const i=[5,6,7,14].includes(state.look)?state.look:4,d=sampleFor(i);use(d.source,d.name);selectLook(i,false)}
+$('example').onclick=()=>{const i=[5,6,7,8,14].includes(state.look)?state.look:4,d=sampleFor(i);use(d.source,d.name);selectLook(i,false)}
 window.addEventListener('paste',e=>{if(!busy&&e.clipboardData.files.length)loadImage(e.clipboardData.files[0])})
 window.ondragover=e=>{e.preventDefault();$('drop').hidden=false}
 window.ondragleave=e=>{if(!e.relatedTarget)$('drop').hidden=true}
 window.ondrop=e=>{e.preventDefault();$('drop').hidden=true;if(e.dataTransfer.files.length)importFrames(e.dataTransfer.files)}
 const demoImages=new Map()
 function sampleFor(i){
- const key=i===7?7:i===14?14:i===5?5:i===6?6:0
+ const key=i===8?8:i===7?7:i===14?14:i===5?5:i===6?6:0
  if(!demoImages.has(key)){
   let c
-  if(key===7){
+  if(key===8){
+   c=cv(2048,1024);const g=ctx(c),runs=[5272,1,5711,1,6149,1,6588,1,7027,1,7465,1,7904,1,8342,2,8781,1,9219,2,9658,2,10097,1,10535,2,10974,2,11201,12,11412,2,11638,19,11659,6,11851,2,12075,31,12289,3,12514,33,12728,2,12952,36,13167,2,13391,34,13427,2,13605,3,13830,37,13868,1,14044,2,14269,40,14482,3,14708,42,14921,2,15147,44,15360,2,15587,45,15798,3,15915,19,16022,2,16026,47,16237,2,16352,4,16368,9,16444,7,16462,52,16676,2,16790,3,16812,7,16882,13,16901,54,17114,3,17229,2,17255,6,17322,15,17341,55,17553,2,17668,2,17698,5,17763,16,17780,57,17991,3,18107,2,18140,5,18203,74,18430,3,18547,1,18582,5,18644,71,18716,2,18869,2,18987,1,19024,4,19084,71,19156,3,19307,3,19426,1,19466,4,19525,71,19597,2,19746,3,19907,4,19965,3,19978,58,20038,2,20184,3,20307,1,20349,4,20405,2,20415,61,20479,1,20623,3,20791,3,20846,70,20919,1,21062,3,21232,3,21290,66,21360,1,21500,3,21674,3,21727,10,21738,58,21800,1,21939,3,22115,3,22165,10,22177,55,22233,3,22240,1,22377,4,22557,2,22590,23,22616,57,22674,2,22816,3,22998,2,23027,15,23046,4,23055,6,23062,49,23112,1,23114,2,23255,3,23439,2,23465,15,23494,7,23503,48,23554,1,23693,4,23880,3,23903,15,23933,7,23943,47,23993,2,24132,3,24322,2,24341,15,24372,8,24382,47,24433,1,24570,4,24711,11,24763,2,24782,13,24811,8,24822,48,25009,4,25148,17,25183,14,25204,2,25227,6,25250,9,25261,50,25448,3,25551,19,25586,22,25621,20,25645,3,25668,4,25690,9,25701,51,25886,4,25986,7,26003,14,26025,5,26040,10,26059,4,26077,7,26086,3,26109,2,26129,5,26135,3,26140,52,26325,4,26424,5,26448,13,26464,4,26483,9,26497,3,26521,5,26527,3,26568,5,26574,4,26580,51,26763,4,26861,6,26892,15,26925,8,26936,3,26963,9,27007,5,27014,3,27019,51,27202,4,27300,5,27335,12,27368,9,27406,7,27446,5,27453,4,27459,51,27626,3,27641,4,27739,5,27777,13,27810,7,27848,7,27885,5,27893,3,27898,51,28065,5,28079,4,28178,5,28220,12,28252,6,28290,7,28324,5,28332,3,28337,52,28505,5,28518,4,28617,5,28661,13,28693,6,28732,7,28763,5,28772,3,28776,52,28947,1,28956,5,29056,5,29101,2,29104,15,29133,1,29135,6,29174,7,29202,4,29211,3,29215,42,29258,10,29378,5,29386,3,29395,4,29496,4,29541,2,29546,17,29572,1,29577,5,29615,9,29640,5,29650,7,29658,38,29701,7,29815,14,29832,6,29936,4,29981,2,29988,18,30012,1,30019,5,30057,10,30078,6,30089,7,30097,39,30144,3,30254,2,30263,7,30271,6,30375,4,30419,29,30460,5,30498,24,30529,5,30536,40,30692,2,30705,11,30816,3,30848,42,30902,5,30940,7,30951,9,30968,5,30975,43,31132,1,31146,10,31256,3,31284,48,31343,6,31382,16,31404,7,31414,28,31443,18,31571,1,31586,7,31696,3,31721,8,31732,41,31785,5,31825,12,31839,6,31846,4,31852,49,32008,1,32010,2,32026,7,32137,2,32158,5,32169,46,32226,6,32256,25,32285,4,32291,29,32321,20,32448,1,32450,1,32454,3,32463,11,32577,2,32596,4,32606,51,32667,7,32691,21,32724,4,32730,30,32762,18,32888,3,32892,22,33018,2,33034,3,33044,54,33109,6,33127,21,33163,4,33169,30,33202,18,33234,8,33328,20,33350,5,33472,3,33482,58,33550,7,33564,14,33601,5,33607,32,33642,19,33671,11,33769,20,33791,4,33911,2,33921,60,33992,7,34002,8,34040,38,34081,24,34107,16,34172,4,34208,20,34232,3,34350,2,34359,64,34434,12,34478,36,34515,3,34520,43,34613,7,34646,19,34673,2,34788,2,34798,67,34875,9,34917,36,34954,3,34960,45,35016,4,35053,12,35081,24,35113,2,35228,1,35236,71,35317,9,35355,37,35394,3,35399,51,35453,8,35494,15,35515,31,35553,2,35667,2,35675,74,35756,13,35792,38,35833,68,35931,54,35993,2,36106,2,36114,23,36148,43,36195,4,36202,11,36229,113,36361,62,36432,3,36545,2,36553,18,36595,43,36644,139,36793,70,36872,2,36985,2,36991,17,37039,38,37087,214,37311,2,37424,2,37429,17,37482,39,37531,210,37750,3,37864,20,37925,43,37975,48,38024,141,38167,12,38189,2,38304,18,38359,7,38368,94,38463,138,38609,9,38626,4,38742,19,38794,107,38903,135,39048,5,39057,11,39181,19,39231,109,39343,132,39487,5,39495,2,39619,20,39669,109,39782,132,39924,7,40058,7,40067,11,40107,7,40130,87,40222,132,40364,5,40497,7,40506,11,40545,5,40574,82,40661,132,40804,5,40936,5,40943,1,40946,9,40956,1,40984,4,41018,77,41100,113,41214,19,41243,6,41375,4,41383,1,41385,9,41395,1,41423,4,41460,74,41539,4,41544,77,41638,8,41654,19,41684,4,41814,4,41823,1,41825,9,41835,1,41862,3,41902,62,41965,9,41979,3,41984,75,42093,19,42253,4,42263,11,42275,1,42301,3,42334,67,42404,9,42418,3,42424,73,42533,19,42692,4,42704,9,42715,1,42741,2,42770,69,42842,10,42857,3,42863,57,42927,9,42973,19,43132,3,43144,9,43155,1,43180,2,43207,68,43281,10,43296,3,43302,58,43369,5,43412,20,43571,3,43584,9,43595,1,43620,2,43644,67,43719,11,43735,2,43742,58,43852,20,44011,2,44024,9,44060,2,44082,64,44158,11,44173,3,44182,58,44292,19,44450,2,44464,9,44500,1,44520,25,44552,9,44596,11,44612,2,44620,61,44731,6,44739,12,44890,2,44904,9,44940,1,44958,32,44992,11,45034,13,45050,3,45058,63,45171,4,45179,12,45330,1,45344,9,45380,1,45396,19,45429,7,45437,8,45472,14,45488,3,45496,65,45611,3,45619,11,45770,1,45784,9,45835,12,45849,4,45873,4,45879,9,45909,16,45926,3,45935,65,46050,2,46058,11,46210,1,46224,9,46261,1,46274,10,46288,4,46314,18,46345,22,46374,66,46490,1,46498,10,46650,1,46664,10,46712,10,46727,4,46754,4,46761,43,46814,24,46839,41,46938,9,47090,1,47104,10,47151,8,47166,4,47195,3,47203,40,47254,23,47279,40,47378,8,47544,11,47590,8,47606,3,47636,3,47646,29,47678,4,47695,21,47720,39,47818,7,47985,2,47988,7,48029,7,48046,3,48077,3,48089,23,48117,4,48135,20,48160,38,48259,5,48425,2,48429,7,48468,7,48485,3,48518,3,48533,16,48556,4,48575,20,48601,36,48699,4,48866,2,48870,8,48890,1,48907,7,48925,3,48959,3,48995,4,49016,19,49042,35,49139,3,49306,2,49311,8,49329,1,49346,7,49365,3,49400,3,49434,4,49456,18,49482,34,49579,3,49747,2,49753,11,49765,4,49785,7,49806,2,49841,3,49873,3,49895,19,49923,33,50019,2,50188,1,50195,12,50224,7,50246,2,50282,4,50311,4,50334,20,50363,33,50459,2,50629,1,50639,4,50663,8,50687,2,50724,4,50749,4,50774,20,50804,32,50899,1,51070,1,51103,7,51128,2,51166,4,51187,4,51214,19,51245,30,51512,1,51542,8,51569,2,51608,5,51625,3,51653,19,51685,30,51982,2,51985,5,52011,2,52051,14,52092,14,52126,29,52422,2,52425,4,52531,14,52566,29,52861,2,52865,4,52970,14,53007,28,53301,2,53305,4,53410,13,53447,28,53741,2,53745,4,53849,13,53887,29,54181,2,54185,4,54288,13,54327,29,54622,1,54626,4,54727,14,54766,30,55062,1,55066,4,55166,14,55206,29,55507,4,55604,15,55647,28,55943,1,55948,3,56042,16,56087,28,56389,3,56480,17,56506,12,56527,28,56830,4,56844,1,56919,17,56944,17,56967,29,57271,5,57283,1,57357,19,57384,27,57412,24,57713,9,57752,16,57795,20,57824,24,57851,27,58189,23,58233,21,58264,25,58292,26,58627,18,58653,6,58671,23,58705,53,59066,15,59097,8,59109,24,59145,8,59163,36,59505,13,59539,33,59585,5,59600,40,59944,12,59982,29,60025,3,60036,6,60043,3,60047,34,60383,11,60424,25,60465,11,60477,3,60482,3,60487,35,60822,10,60863,25,60908,3,60916,3,60921,4,60928,35,61261,10,61301,26,61354,3,61361,3,61368,36,61627,19,61700,9,61739,27,61791,4,61800,4,61806,1,61809,36,62064,27,62140,8,62177,28,62206,5,62229,5,62239,4,62246,2,62249,37,62501,21,62528,7,62579,8,62615,43,62663,9,62678,5,62685,42,62939,19,62971,7,63018,7,63053,56,63117,5,63125,43,63377,18,63413,8,63457,7,63491,31,63523,24,63556,6,63564,45,63815,18,63855,9,63896,6,63929,32,63966,19,63995,6,64003,47,64253,18,64297,10,64336,5,64366,34,64410,12,64434,7,64443,36,64480,11,64692,18,64738,12,64775,4,64807,33,64873,7,64882,39,64923,8,65131,17,65180,13,65214,3,65249,31,65312,7,65321,42,65365,7,65569,18,65621,15,65652,3,65692,28,65751,8,65761,44,65807,6,66008,18,66063,18,66088,4,66134,25,66190,8,66200,46,66249,5,66447,18,66505,26,66572,27,66629,8,66639,49,66691,3,66886,18,66946,23,67011,28,67068,9,67078,50,67133,2,67325,18,67388,19,67449,30,67507,9,67517,52,67574,2,67765,2,67775,8,67831,14,67889,29,67945,10,67956,54,68215,7,68274,7,68328,11,68340,18,68384,10,68396,54,68656,5,68767,10,68781,17,68822,11,68835,56,69096,5,69205,11,69221,17,69260,12,69274,57,69536,4,69644,10,69661,17,69698,13,69713,38,69752,20,69977,3,70082,12,70102,16,70137,13,70153,38,70193,20,70417,2,70521,13,70543,5,70550,8,70575,13,70592,38,70633,20,70857,2,70959,14,70984,4,70991,7,71013,14,71031,38,71071,1,71073,21,71398,15,71425,2,71432,6,71451,14,71471,38,71510,2,71513,21,71837,15,71873,5,71890,14,71910,38,71949,3,71953,22,72276,15,72314,4,72328,14,72349,38,72388,28,72714,11,72727,4,72756,2,72766,14,72788,38,72827,29,73152,11,73167,3,73197,1,73205,13,73228,45,73274,23,73591,11,73607,2,73643,13,73667,38,73706,7,73714,24,74029,4,74034,7,74047,2,74082,13,74106,38,74145,17,74163,16,74467,4,74474,4,74479,2,74486,3,74521,14,74545,38,74584,20,74605,15,74905,4,74913,5,74919,2,74926,3,74959,10,74970,4,74985,37,75023,22,75047,14,75352,5,75359,3,75367,1,75396,10,75409,4,75424,37,75462,25,75489,13,75792,5,75800,2,75834,10,75849,3,75863,37,75901,27,75931,12,76231,5,76240,2,76271,11,76288,4,76302,37,76341,28,76370,2,76374,11,76671,2,76674,2,76680,1,76709,11,76727,4,76741,37,76781,28,76810,4,76817,10,77110,3,77114,2,77120,1,77147,11,77167,4,77180,37,77221,35,77257,4,77262,7,77550,2,77553,2,77585,11,77606,4,77619,37,77658,1,77660,37,77698,4,77706,5,77989,1,77993,1,78023,11,78046,4,78058,22,78082,13,78097,2,78100,37,78138,5,78149,5,78375,21,78461,11,78485,4,78496,24,78522,12,78535,4,78540,44,78591,5,78808,35,78899,12,78925,4,78935,24,78962,11,78974,5,78980,15,78996,22,79019,5,79033,5,79243,46,79338,11,79365,4,79373,26,79400,2,79403,9,79413,6,79420,45,79475,4,79679,54,79776,12,79804,4,79812,26,79839,3,79843,8,79852,7,79860,39,79900,6,79916,4,80116,61,80214,13,80244,4,80250,27,80279,4,80284,6,80291,56,80357,4,80553,68,80652,14,80684,3,80688,29,80718,5,80724,5,80730,57,80798,3,80990,75,81089,16,81124,32,81157,7,81165,3,81169,27,81197,23,81221,7,81239,2,81428,81,81525,19,81564,31,81596,8,81608,28,81637,31,81680,1,81865,118,82002,32,82036,9,82047,29,82077,32,82303,119,82440,34,82475,10,82486,64,82741,120,82878,35,82914,57,82972,18,83180,121,83315,37,83354,77,83618,122,83753,38,83793,78,84057,122,84190,40,84233,78,84496,122,84627,43,84672,80,84935,122,85064,45,85110,1,85112,60,85173,19,85374,122,85500,48,85549,2,85552,28,85584,5,85596,16,85613,20,85814,70,85891,43,85937,50,85988,34,86035,17,86053,20,86253,65,86337,89,86427,36,86475,17,86493,20,86693,61,86781,91,86876,27,86915,17,86933,17,87132,60,87224,88,87315,29,87349,18,87371,15,87572,57,87667,77,87746,7,87755,29,87786,10,87799,4,87810,13,88012,55,88111,72,88195,29,88226,12,88250,13,88451,54,88554,69,88635,29,88666,15,88690,13,88891,52,88991,71,89075,29,89105,19,89130,11,89331,50,89428,73,89516,28,89545,22,89571,8,89771,48,89865,76,89956,28,89985,22,90211,46,90302,78,90396,28,90425,22,90651,44,90740,79,90837,27,90865,21,91091,43,91178,81,91277,27,91305,21,91531,41,91615,83,91717,27,91745,21,91972,39,92053,85,92158,26,92185,20,92412,11,92426,23,92491,86,92598,26,92625,20,92852,7,92868,20,92929,88,93038,26,93065,19,93292,4,93309,18,93367,89,93479,45,93733,1,93749,16,93805,91,93919,44,94189,15,94244,91,94359,44,94629,14,94682,93,94800,42,95069,13,95120,94,95240,42,95509,12,95559,95,95681,40,95948,12,95997,96,96121,40,96388,11,96436,97,96561,39,96828,10,96874,99,97002,38,97267,10,97313,99,97442,37,97707,9,97752,100,97883,36,98146,9,98191,100,98323,35,98586,8,98629,102,98763,35,99025,8,99068,103,99204,33,99465,8,99507,57,99571,40,99644,33,99905,7,99946,56,100014,36,100084,32,100344,8,100385,1,100389,52,100456,34,100525,31,100784,7,100829,51,100898,32,100965,30,101224,7,101268,51,101339,31,101405,30,101664,6,101707,52,101781,28,101846,28,102104,6,102146,52,102222,27,102286,28,102544,6,102585,53,102663,26,102726,27,102984,5,103024,53,103105,24,103167,26,103424,5,103463,54,103546,23,103607,25,103864,5,103902,54,103988,21,104047,25,104304,5,104342,54,104429,20,104487,24,104744,5,104781,54,104871,18,104927,24,105185,4,105220,55,105313,16,105367,24,105625,4,105659,55,105755,14,105808,22,106066,3,106099,54,106198,11,106248,22,106507,3,106538,24,106578,14,106640,9,106687,22,106947,3,106978,20,107023,8,107083,6,107127,22,107388,2,107417,17,107524,5,107567,22,107829,2,107856,16,107966,4,108007,21,108296,14,108407,3,108447,21,108735,13,108849,1,108886,22,109175,11,109326,21,109614,10,109766,21,110054,9,110205,22,110494,8,110645,21,110933,8,111084,22,111373,6,111523,22,111813,5,111963,22,112252,5,112402,22,112692,5,112842,22,113132,4,113281,22,113572,3,113720,23,114011,3,114160,23,114451,3,114599,23,114891,2,115039,23,115331,2,115478,23,115771,1,115918,23,116211,1,116357,24,116650,2,116797,23,117090,1,117237,24,117530,1,117676,25,117970,1,118116,26,118556,26,118995,27,119435,27,119875,27,120315,27,120755,27,121195,27,121635,27,122075,27,122515,27,122955,27,123395,27,123835,19,123855,7,124275,27,124715,27,125155,18,125174,8,125595,27,126035,17,126053,9,126475,17,126493,9,126915,27,127355,16,127372,10,127795,26,128235,15,128251,10,128675,15,128691,10,129115,14,129130,11,129555,14,129570,11,129995,25,130435,13,130449,11,130875,25,131315,25,131755,25,132195,24,132635,24,133075,24,133514,24,133954,24,134394,24,134834,23,135274,23,135714,23,136154,22,136593,23,137033,23,137473,22,137913,22,138353,22,138792,9,138802,12,139232,9,139242,12,139672,9,139682,12,140111,10,140122,12,140551,9,140562,11,140991,9,141002,11,141430,10,141442,11,141870,10,141882,10,142309,10,142322,10,142748,11,142762,10,143188,11,143202,9,143626,13,143642,9,144064,15,144082,9,144503,16,144522,9,144942,17,144962,8,145382,16,145401,9,145822,16,145841,9,146261,17,146281,8,146701,16,146721,8,147142,15,147161,8,147582,15,147601,8,148022,15,148040,9,148463,13,148480,8,148903,13,148920,8,149344,12,149360,8,149784,12,149799,9,150224,12,150239,9,150664,11,150678,10,151104,11,151118,10,151544,11,151557,11,151984,11,151997,11,152424,11,152436,12,152863,11,152876,12,153303,11,153315,13,153743,25,154183,24,154622,25,155062,25,155502,24,155943,23,156383,23,156823,22,157263,8,157272,13,157704,7,157713,12,158144,6,158153,11,158585,5,158593,11,159025,4,159032,12,159466,3,159472,12,159907,1,159912,12,160352,12,160791,12,161231,12,161670,13,162110,13,162550,13,162989,14,163429,14,163869,14,164309,14,164749,13,165189,13,165629,13,166069,12,166510,11,166950,10,167390,10,167830,9,168271,7,168711,7,169151,6,169592,4,170032,4,170472,3,170913,1]
+   const mask=cv(440,400),t=ctx(mask),random=rng(88)
+   t.fillStyle='#ceffff'
+   for(let i=0;i<runs.length;i+=2)t.fillRect(runs[i]%440,runs[i]/440|0,runs[i+1],1)
+   g.scale(2048/920,2048/920)
+   const fog=g.createRadialGradient(491,209,0,491,209,534)
+   ;['#253762','#101431','#050518','#020109'].forEach((v,i)=>fog.addColorStop([0,.31,.64,1][i],v))
+   g.fillStyle=fog;g.fillRect(0,0,921,461)
+   g.save();g.translate(350,319);g.rotate(.07);g.globalCompositeOperation='lighter'
+   g.strokeStyle='#56ddff';g.shadowColor='#4269ff';g.shadowBlur=13
+   for(let i=0;i<5;i++){g.lineWidth=i===0?1.3:.4;g.beginPath();g.ellipse(0,-91,9+i,2+i*.5,0,0,tau);g.stroke()}
+   g.beginPath();g.moveTo(10,-16);g.lineTo(128,-41);g.lineTo(112,-54);g.lineTo(145,-97);g.lineTo(134,-1);g.lineTo(200,-31);g.stroke()
+   for(let b of [30,13,4,0]){
+    g.globalAlpha=b===0?.67:.41;g.filter=b?'blur('+b+'px)':'none'
+    g.drawImage(mask,-88,-91,181,182)
+   }
+   g.filter='none';g.globalAlpha=.54
+   for(let j=0;j<400;j++)g.drawImage(mask,0,j,440,1,-91+random()*6,-91+j*.455,181,.5)
+   g.restore()
+  }else if(key===7){
    c=cv(2048,1024);const g=ctx(c),runs=[371170,17,373209,32,375251,42,377296,19,377320,24,379341,16,379375,20,381386,15,381427,18,383432,14,383478,17,385478,13,385529,16,385665,8,387524,13,387580,15,387711,12,389570,13,389630,15,389758,15,391616,13,391680,15,391805,17,393663,12,393730,15,393852,19,395710,11,395780,14,395900,6,395910,10,397757,2,397762,5,397830,14,397947,6,397960,8,399809,5,399879,14,399995,5,400009,8,401856,4,401929,13,402042,5,402052,5,402058,8,402070,4,403903,4,403979,12,404090,5,404097,17,404117,5,405950,3,406028,12,406138,4,406144,19,406165,6,407997,3,408078,12,408186,25,408212,7,410044,2,410127,12,410234,25,410260,7,412091,2,412176,12,412281,30,412312,3,414138,2,414225,12,414330,28,414360,4,416185,2,416275,11,416378,28,416409,5,418233,1,418324,11,418426,28,418457,5,420373,11,420474,28,420503,6,422422,11,422520,37,424471,11,424568,37,426520,11,426616,42,428570,10,428664,49,430619,10,430693,6,430712,51,432668,10,432738,13,432760,53,434717,10,434784,18,434809,54,436766,10,436830,22,436857,56,436914,1,438815,10,438878,24,438906,56,440864,10,440926,26,440955,55,442913,10,442974,9,442991,12,443004,56,444909,9,444962,10,445023,7,445043,67,446927,17,446952,18,447011,10,447071,6,447094,65,448969,52,449060,10,449119,6,449142,67,451013,39,451060,12,451109,10,451167,5,451188,68,451257,1,453058,45,453112,10,453158,10,453216,4,453236,68,455104,50,455163,9,455207,11,455264,5,455284,69,457150,54,457213,9,457256,11,457302,18,457331,71,459193,63,459263,8,459305,11,459346,25,459379,72,461236,70,461313,8,461354,12,461392,107,463280,76,463363,7,463404,11,463438,36,463476,71,465325,82,465412,8,465453,12,465484,14,465506,17,465525,71,467370,26,467406,50,467461,8,467502,13,467531,13,467557,87,469416,24,469461,46,469511,7,469552,13,469579,11,469609,84,471461,23,471512,45,471560,7,471602,13,471626,9,471661,78,471740,1,473507,23,473564,43,473609,7,473651,15,473674,7,473716,71,473788,1,475553,18,475572,4,475615,42,475658,7,475701,15,475722,4,475763,72,475836,2,477599,17,477619,4,477665,49,477752,13,477770,2,477809,8,477819,64,477885,1,479645,17,479666,3,479716,47,479802,13,479855,8,479866,65,479933,1,481692,16,481713,3,481766,46,481853,10,481901,8,481913,66,481981,1,483738,17,483760,2,483816,45,483908,4,483947,9,483961,63,484025,2,484029,1,485784,17,485807,2,485866,44,485958,5,485993,10,486008,64,486073,2,487831,17,487854,2,487915,44,488008,5,488038,11,488055,64,488121,2,489878,16,489901,2,489965,43,490058,5,490084,12,490102,66,490169,2,491924,17,491949,1,492014,43,492109,5,492129,13,492149,66,492217,1,493971,17,493996,1,494064,42,494160,6,494171,17,494196,67,494264,2,496017,17,496043,1,496113,42,496212,21,496243,68,496312,1,498064,17,498090,2,498145,59,498264,14,498290,70,500111,17,500138,1,500190,63,500317,6,500337,71,502158,17,502185,1,502236,13,502258,44,502384,73,504204,18,504233,1,504281,11,504310,42,504371,5,504431,75,506251,18,506280,1,506327,10,506359,42,506423,2,506478,77,508298,18,508373,10,508394,5,508409,41,508473,2,508525,79,510345,18,510419,9,510437,14,510458,42,510522,2,510572,80,512392,18,512465,8,512478,25,512507,42,512571,2,512619,81,514439,10,514450,7,514512,4,514518,2,514526,27,514556,43,514621,2,514666,82,516486,9,516498,6,516559,2,516566,1,516573,31,516605,43,516670,3,516712,83,518533,7,518545,7,518605,2,518613,1,518618,80,518720,3,518758,84,520580,6,520593,6,520653,1,520661,1,520663,85,520770,3,520805,85,522627,5,522641,5,522708,91,522820,4,522850,89,524674,5,524689,5,524755,93,524870,5,524896,91,526721,5,526737,4,526802,96,526920,6,526941,93,528768,5,528784,4,528848,100,528972,110,530815,5,530832,4,530895,104,531024,106,532863,3,532879,4,532942,108,533078,100,534910,3,534927,4,534988,115,535121,104,536957,2,536975,3,537035,22,537065,157,537223,50,539004,2,539022,3,539082,19,539118,152,539272,49,541050,2,541070,3,541129,18,541170,148,541320,49,543118,2,543176,17,543220,145,543369,48,545166,2,545223,16,545271,142,545418,47,547214,1,547270,15,547321,140,547467,46,549262,1,549317,15,549371,137,549517,43,551309,2,551364,15,551420,136,551567,41,553357,1,553411,15,553470,134,553617,38,555405,1,555459,14,555519,133,555665,27,555697,4,557453,1,557506,7,557514,6,557568,131,557710,29,559553,7,559561,6,559614,133,559756,4,559761,2,559765,21,561601,6,561609,6,561664,131,561803,3,561809,2,561814,20,563648,6,563656,6,563714,129,563850,2,563856,2,563862,20,563969,6,565696,5,565704,6,565764,126,565897,2,565903,3,565907,1,565910,20,566015,10,567743,5,567752,5,567813,121,567935,3,567944,2,567951,2,567955,23,568061,13,569791,4,569799,6,569862,120,569983,3,569992,2,569999,2,570004,22,570107,16,571838,5,571847,5,571911,4,571916,113,572030,3,572041,1,572046,2,572053,21,572153,19,573886,4,573895,5,573959,4,573965,112,574078,3,574089,1,574093,2,574101,21,574199,15,574234,2,574261,14,575934,4,575943,4,576008,4,576014,110,576126,2,576137,2,576140,3,576149,21,576245,17,576264,40,576306,17,577981,4,577991,4,578057,4,578063,109,578173,3,578186,3,578197,21,578229,10,578290,84,580029,4,580039,4,580105,4,580113,106,580221,2,580245,22,580274,16,580328,2,580336,88,582077,3,582087,4,582154,4,582162,109,582293,24,582320,30,582373,5,582381,93,584124,4,584135,3,584203,4,584211,107,584341,183,586172,3,586183,3,586251,4,586260,103,586364,2,586389,185,588220,3,588231,3,588300,4,588309,101,588411,2,588437,187,590268,2,590279,3,590348,5,590358,93,590452,6,590459,1,590485,189,592316,2,592327,3,592397,4,592408,90,592499,6,592506,2,592533,191,592743,3,594363,3,594376,3,594446,4,594457,87,594546,6,594554,1,594580,194,594790,5,596411,2,596424,3,596494,5,596507,84,596593,7,596601,1,596627,197,596838,5,598459,2,598472,3,598543,5,598556,82,598641,6,598648,2,598674,200,598885,6,600507,2,600521,2,600592,4,600606,79,600688,6,600695,2,600720,207,600933,5,602555,2,602569,3,602636,1,602641,4,602655,77,602735,9,602764,179,602946,30,602981,5,604603,2,604618,2,604685,1,604690,4,604705,73,604782,9,604809,184,604995,30,605028,6,606651,2,606667,2,606734,1,606738,5,606755,70,606829,9,606855,219,607076,6,608699,2,608716,2,608782,2,608787,5,608805,66,608876,9,608902,171,609075,42,609120,11,610748,1,610765,2,610831,2,610836,5,610855,62,610923,9,610949,168,611123,56,612796,1,612814,3,612880,2,612885,6,612906,57,612970,9,612996,166,613172,56,613230,1,614844,1,614930,2,614933,7,614957,52,615017,9,615043,164,615220,60,616892,1,616979,2,616982,8,617008,47,617064,8,617090,162,617269,2,617279,50,618940,1,619028,12,619060,40,619110,9,619137,162,619334,46,621077,13,621112,33,621156,10,621184,163,621385,51,623037,1,623127,14,623156,33,623203,10,623231,163,623432,59,625176,59,625249,10,625278,164,625480,66,627226,62,627293,13,627325,164,627527,2,627530,18,627549,52,629275,37,629313,4,629326,26,629372,165,629574,3,629579,17,629599,57,631325,33,631363,3,631377,21,631419,165,631621,3,631629,14,631648,15,631674,37,633375,28,633412,4,633428,16,633466,166,633665,6,633687,3,633698,8,633708,2,633730,36,635425,23,635462,4,635477,13,635513,166,635712,6,635747,6,635786,35,637476,15,637511,25,637559,167,637760,5,637795,6,637842,34,639561,20,639606,79,639703,70,639805,8,639843,5,639898,33,641612,14,641652,83,641753,68,641850,10,641890,6,641954,32,643667,1,643699,85,643802,5,643808,60,643896,9,643938,7,644010,30,645746,87,645853,3,645858,57,645942,10,645985,7,646066,30,647792,91,647908,54,647989,10,648034,5,648122,29,649838,94,649958,52,650035,12,650082,4,650179,26,651885,97,652007,51,652081,13,652235,25,653931,100,654057,49,654127,14,654291,24,655977,103,656106,48,656173,15,656347,23,658023,107,658155,47,658218,17,658404,21,660069,109,660203,46,660264,18,660460,19,662115,112,662252,45,662312,1,662317,11,662516,19,664158,118,664301,43,664364,11,664573,17,665985,13,666204,120,666349,43,666411,11,666629,16,668027,26,668252,48,668305,67,668398,41,668458,10,668686,13,670071,35,670282,64,670355,66,670447,40,670506,9,670743,10,672115,42,672327,65,672404,65,672496,38,672554,8,672800,7,674160,48,674374,65,674453,64,674545,36,674602,2,674605,3,676206,53,676420,65,676502,63,676594,35,676652,2,678252,57,678467,64,678550,63,678643,33,678700,1,680298,61,680514,63,680599,62,680693,30,682344,65,682567,57,682648,61,682742,28,684390,69,684614,57,684697,60,684791,26,686438,1,686448,61,686660,58,686746,59,686839,25,688498,61,688706,59,688794,59,688888,23,690547,62,690750,62,690843,57,690936,22,692596,62,692796,63,692892,56,692984,21,694644,64,694841,65,694941,55,695032,19,696691,66,696885,68,696990,53,697080,13,697095,2,698739,68,698930,70,699038,53,699129,11,700786,70,700975,72,701087,51,701177,10,702833,72,703019,75,703136,49,703225,10,704881,38,704920,35,705063,77,705185,48,705273,9,706928,27,706977,27,707109,78,707233,47,707321,9,708975,23,709030,23,709156,77,709282,45,709369,8,711022,20,711081,21,711203,77,711331,43,711417,6,713068,19,713132,19,713250,75,713379,42,713464,5,715114,18,715183,18,715295,74,715428,41,715512,4,717160,18,717234,16,717335,1,717337,79,717476,41,717559,3,719207,17,719284,15,719381,82,719525,40,719607,2,721253,17,721334,14,721428,81,721573,40,723299,17,723384,13,723476,80,723622,39,725346,16,725434,12,725523,80,725670,39,727392,16,727484,11,727569,81,727718,39,729439,16,729533,11,729616,81,729767,38,731485,16,731583,10,731662,81,731815,38,733532,16,733633,9,733708,82,733863,38,735579,16,735682,10,735755,82,735911,38,737625,16,737732,9,737801,83,737959,37,739672,16,739781,9,739847,85,740008,36,741719,16,741830,9,741893,27,741931,48,742055,37,743766,16,743879,9,743939,21,743962,4,743979,47,744100,40,745813,16,745929,8,745983,24,746028,45,746148,40,747860,5,747867,9,747978,8,748026,28,748076,44,748196,39,749907,2,749914,9,750027,8,750067,35,750125,43,750244,39,751962,7,752076,8,752114,35,752174,41,752292,39,754010,6,754125,8,754164,7,754174,23,754222,40,754340,39,756057,6,756173,9,756221,23,756271,39,756388,38,758105,5,758222,9,758267,24,758320,37,758435,39,760153,4,760271,9,760314,25,760370,34,760482,40,762200,5,762320,9,762361,11,762378,8,762419,33,762490,11,762531,39,764248,4,764368,10,764407,11,764426,7,764467,32,764533,20,764578,39,766295,4,766417,10,766454,11,766474,6,766515,32,766578,26,766625,40,768343,3,768466,10,768500,6,768508,4,768522,5,768563,31,768623,32,768668,45,770390,3,770515,10,770547,5,770555,4,770569,5,770611,30,770669,36,770715,47,772438,2,772563,10,772595,3,772603,3,772616,5,772659,30,772715,40,772763,47,774486,1,774612,10,774650,3,774664,4,774708,28,774761,44,774811,47,776533,1,776661,10,776697,3,776711,4,776756,28,776808,47,776859,47,778581,1,778710,10,778745,2,778758,4,778804,27,778854,100,780758,11,780792,2,780806,4,780853,26,780901,100,782807,11,782854,3,782902,25,782950,28,782987,62,784856,11,784902,3,784950,24,785003,19,785040,56,786904,12,786950,2,786999,23,787050,17,787092,52,787146,9,788953,12,789048,22,789097,15,789143,65,791002,12,791098,19,791145,13,791190,66,793051,12,793147,18,793192,12,793235,69,795099,13,795198,2,795202,11,795240,10,795281,71,797148,13,797251,10,797288,8,797327,58,797387,13,799197,13,799300,9,799334,9,799373,60,799440,7,801246,13,801348,9,801380,9,801419,60,801480,1,801488,7,803294,14,803398,7,803427,8,803465,62,803535,7,805343,14,805448,5,805473,9,805511,65,805582,7,807392,15,807500,2,807520,2,807558,66,807629,8,809441,15,809604,68,809676,8,811491,14,811650,71,811724,7,813540,15,813696,73,813771,7,815589,15,815741,76,815818,7,817638,16,817787,85,819688,16,819731,13,819833,74,819909,10,821737,17,821775,21,821878,77,821957,10,823787,18,823820,27,823923,80,824005,10,825837,19,825864,34,825968,83,826053,10,827887,61,828014,84,828101,9,829938,60,830059,86,830149,8,831990,12,832028,20,832104,89,832198,4,834082,16,834149,20,834170,71,836134,15,836194,21,836217,72,838186,12,838238,23,838264,73,840238,11,840283,24,840311,74,842290,10,842327,26,842358,75,844341,11,844370,29,844405,75,846393,52,846452,76,848442,48,848499,77,850481,54,850546,77,852520,61,852593,77,854563,63,854640,78,856607,64,856687,96,858652,65,858735,105,860697,66,860782,113,862742,67,862829,119,864788,67,864876,124,866833,17,866854,47,866922,131,868879,13,868909,38,868969,136,870925,12,870960,32,871016,139,872970,13,873011,26,873063,143,875017,12,875063,18,875109,148,877063,13,877115,9,877156,151,879109,13,879203,154,881155,14,881249,157,883201,14,883296,159,885247,15,885342,162,887293,16,887389,163,889339,17,889435,166,891385,18,891482,168,893431,19,893528,170,895477,20,895575,171,897523,21,897621,174,899568,22,899667,176,901614,23,901713,178,903659,25,903759,180,905704,27,905805,182,907702,14,907750,27,907852,183,909743,29,909797,1,909810,14,909897,186,911786,38,911861,9,911943,188,913831,45,913912,3,913989,190,915876,51,916035,192,917921,57,918081,194,919966,62,920126,197,922012,66,922172,199,924058,70,924217,201,926103,75,926263,203,928150,78,928308,206,930196,82,930353,208,932242,86,932398,211,934288,89,934442,214,936334,93,936486,218,938381,96,938530,221,940427,100,940573,226,942474,104,942616,174,942792,54,944520,109,944658,176,944839,54,946567,113,946699,179,946886,55,948614,307,948933,55,950660,303,950980,55,952707,299,953027,54,954754,291,955074,54,956800,291,957121,54,958847,291,959168,53,960894,292,961215,53,962941,292,963263,51,964988,293,965310,51,967035,293,967357,50,969082,294,969404,50,971128,295,971452,48,973175,296,973499,48,975222,297,975546,48,977269,297,977594,46,979316,298,979641,45,981364,297,981688,45,983411,298,983736,43,985458,298,985783,42,987505,299,987830,42,989552,299,989878,40,991599,300,991925,39,993646,301,993972,38,995693,301,996019,37,997740,302,998066,37,999787,302,1000113,36,1001835,302,1002160,35,1003882,302,1004207,34,1005929,303,1006254,33,1007976,303,1008285,7,1008301,32,1010024,303,1010332,10,1010347,33,1012071,303,1012379,47,1014118,304,1014426,46,1016165,304,1016474,44,1018212,305,1018521,43,1020258,306,1020569,42,1022305,307,1022616,41,1024352,307,1024664,39,1026399,308,1026712,37,1028446,308,1028759,37,1030493,309,1030807,35,1032540,125,1032668,1,1032674,175,1032855,33,1034587,116,1034732,165,1034903,32,1036634,112,1036786,158,1036951,30,1038681,108,1038842,107,1038950,42,1038999,29,1040728,14,1040746,88,1040893,103,1040998,41,1041046,28,1042775,13,1042797,82,1042939,105,1043045,42,1043094,27,1044822,12,1044845,79,1044986,105,1045093,41,1045141,26,1046869,11,1046893,76,1047032,106,1047141,41,1047189,25,1048916,10,1048942,73,1049078,107,1049188,41,1049236,25,1050963,9,1050990,70,1051124,108,1051236,41,1051283,25,1053010,8,1053038,68,1053170,109,1053284,40,1053331,23,1055057,6,1055085,67,1055216,110,1055331,41,1055378,23,1057104,5,1057133,65,1057262,111,1057379,40,1057425,22,1059152,4,1059180,64,1059308,111,1059427,40,1059472,22,1061199,3,1061228,62,1061354,112,1061474,40,1061519,22,1063246,2,1063275,61,1063399,114,1063522,40,1063566,21,1065293,2,1065323,60,1065445,115,1065570,39,1065613,21,1067340,2,1067371,58,1067490,116,1067618,38,1067661,20,1069418,57,1069535,118,1069665,39,1069708,20,1071466,56,1071580,119,1071713,38,1071756,19,1073514,54,1073626,119,1073761,38,1073803,18,1075561,53,1075670,121,1075809,37,1075851,17,1077609,52,1077715,122,1077856,38,1077899,16,1079656,52,1079761,122,1079904,37,1079946,16,1081703,51,1081806,124,1081952,36,1081994,14,1083750,51,1083851,126,1083999,37,1084042,13,1085797,50,1085897,127,1086047,36,1086089,13,1087844,50,1087942,129,1088095,36,1088137,11,1089891,50,1089988,131,1090143,35,1090185,10,1091938,50,1092034,132,1092190,36,1092233,9,1093985,49,1094080,134,1094238,35,1094281,8,1096032,49,1096126,135,1096286,34,1096328,8,1098079,49,1098173,136,1098334,34,1098376,7,1100126,49,1100219,137,1100381,34,1100424,6,1102173,49,1102266,138,1102429,34,1102472,5,1104220,48,1104312,139,1104477,33,1104520,4,1106267,48,1106359,140,1106525,32,1106568,3,1108314,48,1108406,140,1108572,33,1110361,48,1110453,141,1110620,32,1112408,48,1112500,141,1112668,32,1114456,47,1114547,142,1114716,31,1116503,47,1116594,143,1116763,31,1118550,47,1118641,143,1118811,31,1120597,47,1120688,144,1120859,30,1122644,47,1122735,144,1122907,29,1124691,47,1124782,10,1124799,128,1124954,30,1126739,45,1126829,8,1126848,126,1127002,29,1128786,43,1128876,8,1128897,125,1129050,29,1130833,39,1130924,6,1130945,124,1131098,28,1132881,30,1132971,5,1132994,123,1133145,29,1134928,26,1135018,5,1135042,122,1135193,28,1136975,24,1137065,5,1137090,121,1137241,27,1139023,21,1139113,3,1139139,119,1139288,28,1141070,20,1141160,3,1141187,118,1141336,27,1143117,19,1143207,3,1143236,116,1143383,27,1145165,17,1145255,2,1145284,115,1145431,27,1147212,16,1147302,2,1147333,113,1147479,26,1149259,16,1149349,2,1149381,111,1149526,27,1151307,14,1151397,1,1151430,107,1151574,26,1153354,14,1153444,2,1153479,76,1153573,9,1153621,27,1155402,12,1155492,1,1155529,71,1155669,26,1157449,12,1157539,1,1157578,67,1157716,27,1159497,11,1159629,61,1159763,27,1161544,11,1161679,58,1161811,27,1163592,9,1163727,56,1163858,28,1165639,9,1165775,54,1165906,27,1167686,9,1167822,53,1167953,28,1169734,8,1169870,52,1170000,29,1171781,8,1171917,51,1172047,29,1173829,7,1173964,51,1174095,29,1175877,6,1176011,51,1176142,29,1177924,6,1178059,49,1178189,30,1179972,5,1180106,49,1180237,29,1182019,5,1182153,49,1182284,30,1184067,4,1184200,49,1184331,30,1186114,4,1186248,48,1186379,29,1188162,3,1188295,48,1188426,30,1190210,3,1190342,48,1190473,30,1192257,3,1192389,48,1192521,29,1194305,2,1194437,47,1194568,30,1196353,1,1196484,47,1196615,30,1198400,2,1198531,47,1198663,29,1200448,1,1200579,46,1200710,30,1202495,1,1202626,46,1202757,31,1204673,46,1204805,30,1206721,45,1206852,31,1208768,45,1208900,30,1210815,46,1210947,31,1212863,45,1212995,30,1214910,45,1215042,31,1216958,44,1217090,31,1219005,45,1219137,31,1221053,44,1221185,31,1223100,44,1223232,31,1225148,43,1225280,31,1227196,43,1227328,31,1229244,42,1229375,31,1231291,42,1231423,31,1233339,42,1233471,30,1235387,41,1235518,31,1237435,41,1237566,31,1239484,39,1239613,31,1241533,37,1241661,31,1243582,36,1243709,30,1245634,31,1245756,31,1247683,30,1247804,31,1249733,27,1249852,30,1251782,26,1251900,30,1253830,25,1253947,30,1255879,24,1255995,30,1257927,23,1258043,29,1259975,23,1260091,29,1262024,21,1262138,30,1264072,21,1264186,29,1266120,20,1266234,29,1268167,21,1268282,28,1270215,20,1270329,29,1272263,20,1272377,29,1274310,20,1274425,28,1276358,20,1276473,28,1278405,20,1278521,27,1280453,20,1280568,28,1282500,21,1282616,27,1284547,21,1284664,27,1286595,21,1286712,27,1288642,21,1288760,26,1290689,22,1290808,26,1292736,22,1292855,26,1294783,22,1294903,26,1296830,23,1296951,25,1298877,23,1298999,25,1300924,22,1301047,25,1302971,22,1303095,24,1305018,21,1305142,25,1307065,21,1307190,24,1309112,19,1309238,24,1311159,18,1311286,23,1313206,17,1313334,23,1315253,15,1315382,23,1317300,13,1317430,22,1319347,12,1319477,23,1321394,10,1321525,22,1323441,9,1323573,22,1325488,8,1325621,22,1327536,7,1327669,21,1329583,6,1329717,21,1331630,5,1331764,21,1333677,5,1333812,21,1335724,5,1335860,20,1337772,3,1337908,20,1339819,3,1339956,20,1341866,3,1342004,19,1343913,3,1344051,20,1345961,2,1346099,19,1348008,2,1348147,19,1350055,2,1350195,19,1352103,1,1352243,18,1354290,19,1356338,18,1358386,18,1360434,18,1362482,17,1364529,18,1366577,17,1368625,17,1370673,17,1372721,16,1374768,17,1376816,16,1378864,16,1380912,16,1382959,16,1385007,16,1387055,15,1389103,15,1391150,16,1393198,15,1395246,15,1397293,16,1399341,15,1401389,15,1403437,14,1405484,15,1407532,15,1409580,14,1411627,15,1413675,14,1415722,15,1417770,15,1419818,14,1421865,15,1423913,15,1425960,15,1428008,15,1430055,16,1432103,15,1434150,16,1436197,17,1438245,16,1440292,17,1442339,18,1444386,18,1446432,20,1448478,22,1450525,22,1452572,23,1454619,24,1456666,24,1458714,24,1460761,25,1462809,24,1464857,24,1466904,25,1468952,24,1471000,24,1473048,24,1475096,23,1477144,23,1479192,23,1481240,22,1483288,22,1485337,21,1487385,20,1489433,20,1491481,20,1493529,19,1495578,18,1497626,17,1499674,17,1501722,17,1503769,17,1505817,17,1507865,17,1509913,16,1511960,17,1514008,16,1516056,16,1518103,17,1520151,16,1522199,16,1524246,16,1526294,16,1528342,16,1530389,16,1532437,16,1534485,16,1536533,15,1538580,16,1540628,15,1542676,15,1544724,15,1546772,14,1548820,14,1550868,13,1552916,13,1554964,13,1557012,12,1559060,12,1561108,11,1563156,11,1565204,11,1567252,10,1569300,10,1571348,10,1573396,9,1575444,9,1577492,8,1579540,8,1581589,7,1583637,6,1585685,6,1587733,5,1589781,5,1591830,3,1593879,1]
    g.fillStyle='#fff';g.fillRect(0,0,2048,1024);g.fillStyle='#000'
    for(let i=0;i<runs.length;i+=2)g.fillRect(runs[i]%2048,runs[i]>>11,runs[i+1],1)
@@ -1308,7 +1563,7 @@ function sampleFor(i){
    ;['#190e16','#824d44','#462942','#1e1421','#000000'].forEach((v,i)=>bg.addColorStop([0,.23,.46,.74,1][i],v))
    g.fillStyle=bg;g.fillRect(0,0,1400,1024)
   }else c=demo()
-  demoImages.set(key,{source:c,name:key===7?'凌空出剑 · 示例':key===14?'暗场方形 · 示例':key===5?'纯黑宽幅 · 示例':key?'暗场虹光 · 示例':'菱形星爆 · 示例'})
+  demoImages.set(key,{source:c,name:key===8?'星轨剑影 · 示例':key===7?'凌空出剑 · 示例':key===14?'暗场方形 · 示例':key===5?'纯黑宽幅 · 示例':key?'暗场虹光 · 示例':'菱形星爆 · 示例'})
  }
  return demoImages.get(key)
 }
@@ -1319,7 +1574,7 @@ function selectLook(i,save=true){
   if(source!==d.source){source=d.source;sourceName=d.name;zoom=1;pan=[0,0];cache=null}
  }
  let {maskMode,strokes,frames,fps}=state
- state={...make(i),maskMode,strokes,frames,fps};sel=i===7?8:[6,14].includes(i)?state.layers.length-1:0;activeLocal=current().fx?.[1];mode='view';sync()
+ state={...make(i),maskMode,strokes,frames,fps};sel=i===8?1:i===7?8:[6,14].includes(i)?state.layers.length-1:0;activeLocal=current().fx?.[1];mode='view';sync()
 }
 $('resetAll').onclick=()=>{record();let i=state.look;state=i<0?{...make(2),look:-1,x:50,y:50}:make(i)
  if(i<0&&sourceName.includes('空白')){state=blankState();state.fps=+$('fps').value;state.frames=cells.length}else if(i<0){let bg=ctx(source).getImageData(0,0,1,1).data;state.layers.forEach(l=>{l.on=l.k==='speed';l.auto=false;if(bg[3]===255&&!bg[0]&&l.on)l.color='#ffffff'})}
@@ -1430,11 +1685,12 @@ $('project').onchange=e=>{
  let images=new Map()
  for(let c of items){validate(c.s);if(!Number.isInteger(c.hold)||c.hold<1||c.hold>60||!Number.isInteger(c.sel)||!c.s.layers[c.sel]||!Number.isInteger(c.id))throw Error('帧数据错误')
  if(!images.has(c.id))images.set(c.id,await decode(await zip.file(c.id+'.png').async('blob')))
- c.source=c.sample===7||c.sample===14||c.sample===5||c.sample===6||c.sample===0?sampleFor(c.sample).source:images.get(c.id);delete c.sample}
+ c.source=c.sample===8||c.sample===7||c.sample===14||c.sample===5||c.sample===6||c.sample===0?sampleFor(c.sample).source:images.get(c.id);delete c.sample}
  record();cells=items;marked.clear();$('strip').replaceChildren();pick(i,fps);sync();say('已打开工程')
  })
 }
 document.onkeydown=e=>{
+ if($('shapeDialog').open)return
  if(e.key==='Escape'&&soloLayer&&!$('modal').open){e.preventDefault();setSolo(-1);return}
  if(busy||$('modal').open||e.target.matches('input[type=number],select'))return
  if((e.ctrlKey||e.metaKey)&&e.altKey&&!e.target.matches('input,textarea,[contenteditable]')&&['KeyC','KeyV'].includes(e.code)){
@@ -1454,7 +1710,11 @@ function validate(s){
  if(parent.fx!==undefined&&(!canIsolate(parent)||!Array.isArray(parent.fx)||parent.fx.length>12||parent.fx.some(f=>!f||!Object.hasOwn(localNames,f.k)||f.fx!==undefined)))throw Error()
  for(let l of [parent,...(parent.fx||[])]){
  if(l.emptySlot===true&&l.k!=='tone')throw Error();if(!Object.hasOwn(defs,l.k)||!Object.hasOwn(blends,l.blend)||!opts.includes(l.mask))throw Error()
- if(l.k==='burst'&&l.spread===undefined)l.spread=14
+ if(l.k==='burst'){
+  if(l.spread===undefined)l.spread=14
+  if(l.gap===undefined)l.gap=l.shape==='断裂震环'?43:0
+  if(l.fringe===undefined)l.fringe=0
+ }
  let temp=layer(l.k)
  for(let k in temp)if(typeof l[k]!==typeof temp[k])throw Error()
  num(l.x,0,100);num(l.y,0,100);num(l.opacity,0,100);num(l.protect,0,150)
@@ -1562,6 +1822,6 @@ function gallery(extra){
 }
 $('classic').onclick=()=>gallery(false);$('extra').onclick=()=>gallery(true)
 $('looks').onwheel=e=>{if(e.deltaY){e.preventDefault();$('looks').scrollLeft+=e.deltaY}}
-thumbnails();gallery(true);$('looks').children[7].style.order='-1';storeFrame();cells=Array.from({length:state.frames},(_,i)=>i<10?{...cells[0],...sampleFor(i+5),s:make(i+5)}:cells[0]);pick(2);sel=8;activeLocal=null;sync();historyButtons();new ResizeObserver(fit).observe(stage)
+thumbnails();gallery(true);$('looks').children[8].style.order='-1';storeFrame();cells=Array.from({length:state.frames},(_,i)=>i<10?{...cells[0],...sampleFor(i+5),s:make(i+5)}:cells[0]);pick(3);sel=1;activeLocal=null;sync();historyButtons();new ResizeObserver(fit).observe(stage)
 if(parent!==window)send({type:'fx:ready'})
 </script></body></html>

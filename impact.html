@@ -70,6 +70,20 @@ dialog h2{font-size:16px;margin-bottom:12px}
 #strip canvas{width:72px;height:43px;object-fit:contain}#strip span{position:absolute;bottom:1px;left:2px;background:#111c;padding:1px 4px;font-size:11px;color:white}
 #strip button.multi span{background:#197d71}
 #looks{display:flex;overflow-x:auto;flex:none;scrollbar-width:thin}#looks button{flex:0 0 108px}
+#stack .layer,.fxitem{user-select:none;cursor:grab;touch-action:none}
+#stack .layer{gap:5px;padding:8px 4px}
+.grip{font:16px monospace;color:#74838e}
+.layer .count{font-size:10px;white-space:nowrap}
+.moving{opacity:.45;cursor:grabbing}
+.before{box-shadow:inset 0 2px var(--mint)}
+.after{box-shadow:inset 0 -2px var(--mint)}
+.fxbox{padding:9px;background:#121820;border:1px solid #30404c;border-radius:8px;margin-bottom:10px}
+.fxbox select{max-width:134px}
+.fxitem{display:flex;align-items:center;gap:5px;padding:6px 2px;margin-top:4px;border-radius:4px;background:#222c37}
+.fxitem b{flex:1;font-size:12px;font-weight:500}
+.fxitem.on{background:#214441;color:var(--mint)}
+.fxitem button{padding:2px 5px}
+.fxitem.off b{opacity:.5}
 </style>
 <body><div id="app"><header>
 <svg width="24" height="24" viewBox="0 0 24 24"><path fill="#82ebd5" d="M14 0 9 9 0 12 9 13 7 24 14 15 24 11 14 10Z"/></svg>
@@ -80,7 +94,7 @@ dialog h2{font-size:16px;margin-bottom:12px}
 </header><main>
 <aside><div class="source"><canvas id="thumb" width="112" height="84"></canvas><div><div id="name"></div><small id="dim"></small></div></div>
 <div class="head"><h2>效果栈</h2><i></i><select id="add" aria-label="添加效果"></select></div>
-<div style="padding:8px 14px 0"><small>从上到下处理 · 勾选启用</small></div>
+<div style="padding:8px 14px 0"><small>从上到下处理 · 拖动换序</small></div>
 <div class="scroll" id="stack"></div>
 <div id="ops" class="row"><button id="up" title="上移">↑</button><button id="down" title="下移">↓</button><button id="dup">复制</button><button id="del">删除</button></div>
 <div class="foot"><button id="mask">局部遮罩</button><i></i><button id="resetAll">重置本帧</button></div></aside>
@@ -129,7 +143,57 @@ detail:{sharp:30,noise:3,seed:57}
 function layer(k,v={}){return clone({k,on:true,x:50,y:50,link:true,opacity:100,blend:'正常',mask:'全部',protect:0,...defs[k],...v})}
 const looks=['银白残影','高调爆白','偏心突袭','赤青裂闪','冰蓝冲击','白核震环','鎏金虹爆','墨刃横切','棱镜碎星','蓝电掠影','苍蓝回响','琥珀星闪','极昼升爆','银灰残锋']
 
+function prism(g,l){
+ const R=l.radius*3.6,w=l.width,p=l.rough/100,r=rng(l.seed),n=l.n
+ g.globalCompositeOperation='lighter'
+ function streak(angle,start,end,thick,col,alpha,offset=0){
+  g.save();g.rotate(angle);g.globalAlpha=alpha;g.fillStyle=col
+  g.beginPath();g.moveTo(start,offset*start);g.lineTo(end,offset*end-thick);g.lineTo(end*1.34,offset*end*1.34);g.lineTo(end,offset*end+thick);g.fill();g.restore()
+ }
+ function fog(x,y,radius,color,alpha){
+  const grad=g.createRadialGradient(x,y,0,x,y,radius)
+  grad.addColorStop(0,color);grad.addColorStop(.38,color+'59');grad.addColorStop(1,color+'00')
+  g.globalAlpha=alpha;g.fillStyle=grad;g.fillRect(x-radius,y-radius,radius*2,radius*2)
+ }
+ const violet='#752bff',pink='#ff349e',mint='#56ffbd'
+ if(l.shape==='虹彩震环'){
+  const wave=Array.from({length:n},()=>r()-.5)
+  const steps=Math.max(900,Math.min(3200,Math.ceil(R*10)))
+  for(let i=0;i<steps;i++){
+   const t=i/steps,a=t*tau,k=t*n,j=Math.floor(k),f=k-j
+   const d=R*(1+p*((1-f)*wave[j]+f*wave[(j+1)%n])*.69)
+   const pulse=.54+.23*Math.sin(5*a+2)+.19*Math.sin(9*a)+.04*Math.sin(37*a)
+   const b=w*(.35+r()**3*1.7),h=Math.PI*d/steps
+   g.save();g.rotate(a)
+   for(const [col,shift,power] of [[violet,1.35,.52],[pink,.73,.62],[l.color,0,1],[mint,-.62,.18]]){
+    g.fillStyle=col;g.globalAlpha=power*pulse;g.fillRect(d-b*.5+shift*w*.64,-h,b,h*2.4)
+   }
+   g.globalAlpha=.17;g.fillStyle=l.color;g.fillRect(d-b*.85,-h*.42,b*(1.3+r()*1.9),h)
+   g.restore()
+   if(i%9===0)fog(d*Math.cos(a),d*Math.sin(a),w*1.14+l.glow,l.color,l.glow*.0025*pulse)
+  }
+ }else{
+  const angles=[134,-48,65,-109,96,-85,-163,32,174,118,-68]
+  for(let i=0;i<n;i++){
+   const a=(angles[i]??r()*360)*Math.PI/180+(r()-.5)*p*.11
+   const len=R*(i===0?.85:i===1?.75:i===8?.28:.29+r()*.53),b=w*(i===0?.81:i===1?.31:i===8?.018:.036+r()*.135)
+   for(const [col,offset,alpha] of [[violet,-.027,.58],[pink,-.016,.77],[mint,.009,.34],[l.color,0,1],['#ffffff',-.005,.96]]){
+    streak(a,30,len*(.85+r()*.28),b*(col==='#ffffff'?.61:1),col,alpha*(i===8?.38:1),offset)
+   }
+   for(let j=0;j<73;j++)streak(a+(r()-.5)*(.04+p*.11),38+r()*105,len*(.46+r()*.67),.12+r()*.47,[pink,violet,l.color,'#ffffff'][j%4],.23+r()*.53)
+   for(let j=1;j<10;j++)fog(Math.cos(a)*len*j/11,Math.sin(a)*len*j/11,b+2*l.glow,l.color,l.glow*(i===0?.029:.005))
+  }
+  for(let i=0;i<440;i++){
+   let a=r()*tau,d=R*(.18+.62*r())
+   streak(a,d,d+1+r()**6*34,.12+.48*r(),i%3?l.color:pink,.25+r()*.55)
+  }
+ }
+}
 function paintBurst(g,l,x,y,u){
+ if(['虹彩震环','棱镜光束'].includes(l.shape)){
+  g.save();g.translate(x,y);g.rotate(rad(l.angle));g.scale(u*l.ratio/100,u);prism(g,l);g.restore();return
+ }
+
  const R=l.radius*3.6*u,p=l.rough*.01,r=rng(l.seed),w=l.width*u
  g.save();g.translate(x,y);g.rotate(rad(l.angle));g.scale(l.ratio/100,1)
  g.fillStyle=g.shadowColor=l.color;g.shadowBlur=l.glow*u
@@ -185,9 +249,15 @@ function referenceLook(j){
  shape('破碎星爆',109,white,{n:17,width:8,rough:78,ratio:142});ring(52,white,{width:18,rough:32});shape('破碎星爆',47,white,{n:31,width:26,rough:67})
  rays(26,46,white,0,14,{seed:37});rays(67,2,white,3,33);break
  case 1:
- tone('#170916','#fff1ae',16,52,4,true);rays(165,3,'#ff59c9',14,60,{opacity:55});zoom(25)
- shape('破碎星爆',148,gold,{n:11,width:6,rough:76,glow:36});ring(67,gold,{ratio:60,glow:34,width:12});ring(32,white,{ratio:62,rough:45,width:19,glow:32})
- rays(17,27,gold,9,23);rays(67,2,white,12,28);shape('破碎星爆',14,'#250e16',{width:35,rough:48});rgb(4);break
+ tone('#030206','#ffd5a1',1,89,61)
+ shape('虹彩震环',130,'#e78e57',{ratio:59,n:134,rough:10,width:23,glow:10,opacity:26,blend:'加法'})
+ shape('虹彩震环',67,'#ffca43',{ratio:59,n:155,rough:3,width:10,glow:32,blend:'加法'})
+ shape('棱镜光束',164,'#ffe563',{n:11,rough:55,width:28,glow:23,blend:'加法'})
+ shape('虹彩震环',32,'#fff2a8',{ratio:66,n:47,rough:92,width:22,glow:18,blend:'加法',seed:853})
+ shape('虹彩震环',20,'#ffed98',{ratio:63,n:37,rough:78,width:11,glow:11,blend:'加法',seed:573})
+ shape('破碎星爆',17,'#1d0c0b',{ratio:72,width:39,rough:71,n:19,angle:12,
+  fx:[layer('stretch',{len:9,freq:74,random:62}),layer('zoom',{inner:0,strength:29,taps:18,dir:'双向'}),layer('blur',{strength:1.2})]})
+ break
  case 2:
  tone(black,white,32,71);shape('斜切',186,white,{n:18,width:45,rough:52,angle:-12,opacity:62})
  add('motion',{angle:-12,strength:93,opacity:58});ink(4500,232,-12,black,81)
@@ -254,9 +324,9 @@ function tone(c,l){
 }
 
 const lum=(p,i)=>(p[i]*.2126+p[i+1]*.7152+p[i+2]*.0722)*p[i+3]/255
-function edges(c,l){
+function edges(c,l,alphaOnly=false){
  let w=c.width,h=c.height,g=ctx(c),p=g.getImageData(0,0,w,h).data,d=new Uint8Array(w*h),a=new Uint8Array(w*h)
- for(let i=0;i<d.length;i++)d[i]=lum(p,4*i)
+ for(let i=0;i<d.length;i++)d[i]=alphaOnly?p[4*i+3]:lum(p,4*i)
  let s=l.quality==='高'?1:l.quality==='中'?2:3,limit=l.threshold*2.55
  for(let y=s;y<h-s;y+=s)for(let i=y*w+s;i<(y+1)*w-s;i+=s){
  let m=w*s,dx=d[i+s]-d[i-s],dy=d[i+m]-d[i-m]
@@ -322,8 +392,8 @@ function speed(g,l,W,H,x,y,U,time){
  }
  g.globalAlpha=1
 }
-function stretch(c,l,W,H,x,y,U){
- let g=ctx(c),{p,a}=edges(c,l),out=g.getImageData(0,0,W,H),q=out.data,rand=rng(l.seed)
+function stretch(c,l,W,H,x,y,U,local=false){
+ let g=ctx(c),{p,a}=edges(c,l,local),out=g.getImageData(0,0,W,H),q=out.data,rand=rng(l.seed)
  let vals=Array.from({length:l.freq},()=>1-l.random/100*rand()),dirs=l.dir==='双向'?[1,-1]:[l.dir==='向内'?-1:1]
  let stride=l.quality==='高'?1:l.quality==='中'?2:3
  for(let i=0;i<a.length;i+=1){
@@ -335,28 +405,35 @@ function stretch(c,l,W,H,x,y,U){
  let len=l.len*U*curve(l.angular,t)*weight
  for(let dir of dirs){
  let k=(cl(Math.round(py-dy*dir*stride),0,H-1)*W+cl(Math.round(px-dx*dir*stride),0,W-1))*4
+ if(local&&p[k+3]<p[i*4+3])k=i*4
+ if(local&&!p[k+3])continue
  for(let h=1;h<=len;h++){
  let X=Math.round(px+dx*h*dir),Y=Math.round(py+dy*h*dir)
  if(X<0||X>=W||Y<0||Y>=H)break
  let o=(Y*W+X)*4,m=1-(h/len)**3
+ if(local){
+  if(p[k+3]*m>q[o+3]){q[o]=p[k];q[o+1]=p[k+1];q[o+2]=p[k+2];q[o+3]=p[k+3]*m}
+  continue
+ }
  for(let s=0;s<4;s++)q[o+s]=q[o+s]*(1-m)+p[k+s]*m
  }
  }
  }
  g.putImageData(out,0,0)
 }
-function smear(c,l,W,H,x,y,U){
- let temp=copy(c),g=ctx(c),radial=l.k==='zoom',n=l.taps
+function smear(c,l,W,H,x,y,U,local=false,input=null){
+ let temp=input||copy(c),g=ctx(c),radial=l.k==='zoom',n=l.taps
  if(!l.strength)return
  g.clearRect(0,0,W,H);g.save()
  for(let i=0;i<n;i++){
  let step=i/(n-1),m=l.dir==='双向'?step-.5:['反向','向内'].includes(l.dir)?-step:step
- g.globalAlpha=1/(i+1)
+ if(local)g.globalCompositeOperation=i?'lighter':'source-over'
+ g.globalAlpha=local?1/n:1/(i+1)
  if(radial){let s=1+m*l.strength*.01;g.drawImage(temp,x*(1-s),y*(1-s),W*s,H*s)}
  else{let d=l.strength*U*m;g.drawImage(temp,d*Math.cos(rad(l.angle)),d*Math.sin(rad(l.angle)))}
  }
  g.restore()
- if(radial&&l.inner){let b=ctx(temp),r=Math.min(W,H)*.5*l.inner/100,gr=b.createRadialGradient(x,y,r*.5,x,y,r*1.4);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#fff0');b.globalCompositeOperation='destination-in';b.fillStyle=gr;b.fillRect(0,0,W,H);g.drawImage(temp,0,0)}
+ if(radial&&l.inner){if(input)temp=copy(input);let b=ctx(temp),r=Math.min(W,H)*.5*l.inner/100,gr=b.createRadialGradient(x,y,r*.5,x,y,r*1.4);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#fff0');b.globalCompositeOperation='destination-in';b.fillStyle=gr;b.fillRect(0,0,W,H);g.drawImage(temp,0,0)}
 }
 function pixels(c,l,W,H,x,y,U){
  let g=ctx(c),im=g.getImageData(0,0,W,H),d=im.data,src=d.slice(),rand=rng(l.seed||0),a=rad(l.angle||0),dx=Math.cos(a),dy=Math.sin(a)
@@ -382,6 +459,34 @@ function maskCanvas(W,H){
  return m
 }
 function applyMask(g,m,how){if(!m||how==='全部')return;g.save();g.globalCompositeOperation=how==='仅涂抹区'?'destination-in':'destination-out';g.drawImage(m,0,0);g.restore()}
+const canIsolate=l=>['burst','speed','hatch'].includes(l.k)
+const localNames={zoom:'径向模糊',stretch:'轮廓拉伸',blur:'高斯模糊',motion:'动态模糊',rgb:'RGB 分离',detail:'锐化与噪点'}
+function localDefault(k){
+ return layer(k,({zoom:{inner:0,strength:24},stretch:{len:16,freq:80},blur:{strength:1.5}})[k])
+}
+function filterLayer(c,parent,x,y,U){
+ const W=c.width,H=c.height
+ for(const f of parent.fx||[]){
+  if(!f.on||!f.opacity)continue
+  const original=f.opacity<100?copy(c):null
+  const X=f.link?x:f.x*W/100,Y=f.link?y:f.y*H/100
+  if(f.k==='stretch')stretch(c,f,W,H,X,Y,U,true)
+  else if(f.k==='zoom'||f.k==='motion'){if(f.strength){const input=c;c=cv(W,H);smear(c,f,W,H,X,Y,U,true,input)}}
+  else if(f.k==='blur'&&f.strength){
+   const scale=f.quality==='高'?1:f.quality==='中'?2:4
+   const temp=cv(Math.ceil(W/scale),Math.ceil(H/scale))
+   ctx(temp).drawImage(c,0,0,temp.width,temp.height)
+   c=cv(W,H);const g=ctx(c);g.filter='blur('+f.strength*U+'px)';g.drawImage(temp,0,0,W,H);g.filter='none'
+  }else if(f.k==='rgb'||f.k==='detail')pixels(c,f,W,H,X,Y,U)
+  if(original){
+   const out=cv(W,H),b=ctx(out)
+   b.globalAlpha=1-f.opacity/100;b.drawImage(original,0,0)
+   b.globalCompositeOperation='lighter';b.globalAlpha=f.opacity/100;b.drawImage(c,0,0)
+   b.globalCompositeOperation='source-over';b.globalAlpha=1;c=out
+  }
+ }
+ return c
+}
 function process(c,l,m,time){
  let W=c.width,H=c.height,U=H/720,[cx,cy]=pos(l),x=cx*.01*W,y=cy*.01*H,k=l.k,gen=k==='burst'||k==='speed'||k==='hatch'
  let d=gen?cv(W,H):copy(c),g=ctx(d)
@@ -392,6 +497,7 @@ function process(c,l,m,time){
  if(k==='motion'||k==='zoom')smear(d,l,W,H,x,y,U)
  if(k==='blur'&&l.strength){let s=l.quality==='高'?1:l.quality==='中'?2:4,b=cv(Math.ceil(W/s),Math.ceil(H/s));ctx(b).drawImage(c,0,0,b.width,b.height);g.clearRect(0,0,W,H);g.filter='blur('+l.strength*U+'px)';g.drawImage(b,0,0,W,H);g.filter='none'}
  if(k==='rgb'||k==='detail')pixels(d,l,W,H,x,y,U)
+ if(gen&&l.fx?.length){d=filterLayer(d,l,x,y,U);g=ctx(d)}
  applyMask(g,m,l.mask)
  if(l.protect>0){
  let r=l.protect*.005*Math.min(W,H),gr=g.createRadialGradient(x,y,r*.6,x,y,r*1.3)
@@ -421,7 +527,7 @@ function render(W,H,t=0,useCache=false){
 }
 const opts=['全部','仅涂抹区','保护涂抹区'],qualities=['低','中','高']
 const scheme={
-burst:['几何轮廓',['shape','形状',['震荡环','破碎星爆','十字星','星屑','斜切']],['radius','半径 %',1,250],['ratio','横向比例 %',10,300],['angle','旋转 °',-180,180],['rough','错落 %',0,100],['n','分段数量',1,180],['width','厚度',1,100],['color','颜色'],['glow','辉光',0,90],['seed','随机种子',0,99999]],
+burst:['几何轮廓',['shape','形状',['震荡环','破碎星爆','十字星','星屑','斜切','虹彩震环','棱镜光束']],['radius','半径 %',1,250],['ratio','横向比例 %',10,300],['angle','旋转 °',-180,180],['rough','错落 %',0,100],['n','分段数量',1,180],['width','厚度',1,100],['color','颜色'],['glow','辉光',0,90],['seed','随机种子',0,99999]],
 tone:['亮暗映射',['light','亮部颜色'],['dark','暗部颜色'],['invert','颜色反相'],['lo','亮度下限',0,100],['hi','亮度上限',0,100],['contrast','对比度',.1,6,.05],['soft','过渡柔和度',0,100],['pure','纯双色'],['orig','保留原色 %',0,100],['alpha','保留透明度']],
 speed:['速度线形状',['n','线数',1,2400],['width','线宽',.1,180,.1],['wRand','宽度随机 %',0,100],['extend','延伸到边缘'],['len','长度 %',1,240],['min','最短占比 %',1,100],['density','长度密度',0,100],['power','尖锐程度',.2,4,.05],['contrast','对比度',.1,5,.05],['hole','中心留空'],['start','尖端起始半径',0,150],['scatter','尖端错落范围',0,160],['seed','随机种子',0,99999],
 '分布与动画',['phase','相位 °',-180,180],['span','覆盖角度 °',1,360],['flow','流速',0,8,.05],['way','流向',['向外','向内']],['angular','环向强度分布'],
@@ -530,12 +636,14 @@ $('more').onchange=e=>{
  if(op==='range')return applyStack([...marked],state)
  let a=Math.min(...marked),b=Math.max(...marked)
  storeFrame();let x=cells[a].s,y=cells[b].s
- if(b-a<2||x.layers.map(l=>l.k).join()!=y.layers.map(l=>l.k).join())return say('请选择至少跨三帧且首尾效果顺序一致的区间')
+ const signature=s=>JSON.stringify(s.layers.map(l=>[l.k,...(l.fx||[]).map(f=>f.k)]))
+ if(b-a<2||signature(x)!==signature(y))return say('请选择至少跨三帧且首尾效果顺序一致的区间')
  record()
  for(let i=a+1;i<b;i++){
  let t=(i-a)/(b-a),mix=(v,w)=>v+(w-v)*t,s=clone(x)
  s.x=mix(x.x,y.x);s.y=mix(x.y,y.y);s.strokes=cells[i].s.strokes;s.maskMode=cells[i].s.maskMode
- s.layers.forEach((l,j)=>{for(let k in l){let v=l[k],w=y.layers[j][k];if(typeof v==='number'&&typeof w==='number')l[k]=Number.isInteger(v)&&Number.isInteger(w)?Math.round(mix(v,w)):mix(v,w)}})
+ function tween(l,end){for(let k in l){let v=l[k],w=end[k];if(typeof v==='number'&&typeof w==='number')l[k]=Number.isInteger(v)&&Number.isInteger(w)?Math.round(mix(v,w)):mix(v,w)}}
+ s.layers.forEach((l,j)=>{const end=y.layers[j];tween(l,end);l.fx?.forEach((f,k)=>tween(f,end.fx[k]))})
  cells[i]={...cells[i],s,sel:0};$('strip').children[i].srcRef=null
  }
  pick(frame);sync();say('已插值中间帧的数值参数')
@@ -555,16 +663,98 @@ add.onchange=()=>{if(add.value)insert(layer(add.value));add.value=''}
 $('dup').onclick=()=>insert(clone(current()))
 $('del').onclick=()=>{if(state.layers.length<=1)return;record();state.layers.splice(sel,1);sel=Math.min(sel,state.layers.length-1);sync()}
 for(let [id,d] of [['up',-1],['down',1]])$(id).onclick=()=>{if(!state.layers[sel+d])return;record();let a=state.layers;[a[sel+d],a[sel]]=[a[sel],a[sel+d]];sel+=d;sync()}
+// Dragging is scoped to a single list. A drop records one undo step.
+function sortable(row,box,list,index,done){
+ row.onpointerdown=e=>{
+  if(e.button!==0||busy||e.target.closest('button,input,select'))return
+  if(playing)pause()
+  const start=e.clientY,id=e.pointerId
+  let active=false,slot=index,marker=null
+  function clear(){if(marker)marker.classList.remove('before','after');marker=null}
+  function finish(evt){
+   if(evt.pointerId!==id)return
+   row.onpointermove=row.onpointerup=row.onpointercancel=row.onlostpointercapture=null
+   clear();row.classList.remove('moving')
+   if(!active)return
+   row.onclick=null
+   const target=slot>index?slot-1:slot
+   if(evt.type==='pointerup'&&target!==index&&row.isConnected){
+    record();list.splice(target,0,...list.splice(index,1));done(target)
+   }else{stack();panel(false)}
+  }
+  row.onpointermove=evt=>{
+   if(evt.pointerId!==id||(!active&&Math.abs(evt.clientY-start)<4))return
+   active=true;row.classList.add('moving');clear()
+   const scroll=box.closest('.scroll')||box,b=scroll.getBoundingClientRect()
+   if(evt.clientY<b.top+24)scroll.scrollTop-=14
+   if(evt.clientY>b.bottom-24)scroll.scrollTop+=14
+   const rows=Array.from(box.children)
+   slot=rows.findIndex(r=>{const rect=r.getBoundingClientRect();return evt.clientY<rect.top+rect.height/2})
+   if(slot<0)slot=rows.length
+   marker=rows[Math.min(slot,rows.length-1)]
+   marker.classList.add(slot===rows.length?'after':'before')
+  }
+  row.onpointerup=row.onpointercancel=row.onlostpointercapture=finish
+  row.setPointerCapture(id)
+ }
+}
+let activeLocal=null
+function localPanel(p,l){
+ const list=l.fx||[],box=el('div',p,null,'fxbox'),head=el('div',box,null,'row')
+ el('b',head,'本层后处理');el('i',head)
+ const menu=el('select',head);menu.setAttribute('aria-label','添加本层后处理')
+ menu.add(new Option('＋ 添加效果',''))
+ for(const [key,name] of Object.entries(localNames))menu.add(new Option(name,key))
+ menu.onchange=()=>{
+  if(!menu.value)return
+  if(list.length>=12){menu.value='';return say('单层最多 12 项后处理')}
+  record();activeLocal=localDefault(menu.value);(l.fx??=[]).push(activeLocal);sync()
+ }
+ const rows=el('div',box)
+ if(!list.length)el('div',box,'仅处理当前图层，完成后再与下方画面合成。','sub')
+ const active=list.includes(activeLocal)?activeLocal:list[0]
+ list.forEach((f,i)=>{
+  let row=el('div',rows,null,'fxitem'+(active===f?' on':'')+(f.on?'':' off'))
+  el('div',row,'⠿','grip')
+  let check=el('input',row);check.type='checkbox';check.checked=f.on;check.setAttribute('aria-label','本层启用'+localNames[f.k])
+  check.onchange=()=>{record();f.on=check.checked;sync(false)}
+  el('b',row,localNames[f.k])
+  for(const [label,d] of [['↑',-1],['↓',1],['×',0]]){
+   const b=btn(row,label,()=>{
+    record();list.splice(i,1)
+    if(d)list.splice(i+d,0,f)
+    activeLocal=d?f:list[Math.min(i,list.length-1)];sync(false)
+   },'bare')
+   b.disabled=!!d&&!list[i+d];b.title=d?'调整处理顺序':'移除此效果'
+  }
+  row.onclick=e=>{if(!e.target.closest('button,input')){activeLocal=f;lastEdit='';panel(false)}}
+  sortable(row,rows,list,i,()=>{activeLocal=f;sync(false)})
+ })
+ if(!active)return
+ const f=active,def=localDefault(f.k),line=el('div',p,null,'row')
+ el('em',line,'仅本层 · '+localNames[f.k]);el('i',line)
+ btn(line,'重置此项',()=>{record();Object.assign(f,def);sync(false)},'bare')
+ control(f,['opacity','混合量 %',0,100],100)
+ if(['zoom','stretch','rgb'].includes(f.k)){
+  control(f,['link','跟随本层中心'],true,()=>{if(!f.link)[f.x,f.y]=pos(l)})
+  if(!f.link)for(const k of ['x','y'])control(f,[k,'局部中心 '+k.toUpperCase(),0,100,.1],50)
+ }
+ for(const item of scheme[f.k])if(Array.isArray(item))control(f,item,def[item[0]])
+ el('h3',p,'原始图层')
+}
 function stack(){
  let box=$('stack');box.replaceChildren()
  let ids={}
  state.layers.forEach((l,i)=>{
  let row=el('div',box,null,'layer'+(i===sel?' on':'')+(l.on?'':' off')),check=el('input',row);check.type='checkbox';check.checked=l.on;check.setAttribute('aria-label','启用 '+titles[l.k]);check.onclick=e=>e.stopPropagation()
  check.onchange=()=>{record();l.on=check.checked;stack();panel(false);request()}
- el('small',row,String(i+1).padStart(2,'0'));el('span',row,icons[l.k])
+ el('div',row,'⠿','grip');el('small',row,String(i+1).padStart(2,'0'));el('span',row,icons[l.k])
  ids[l.k]=(ids[l.k]||0)+1
  let label=titles[l.k]+(ids[l.k]>1?' '+ids[l.k]:'')
- el('b',row,label);if(l.k==='speed')el('small',row,l.n>999?'1k+':l.n)
+ el('b',row,l.k==='burst'?l.shape:label)
+ if(l.fx?.length)el('em',row,'FX '+l.fx.length,'count')
+ sortable(row,box,state.layers,i,j=>{sel=j;mode='view';sync()})
+ if(l.k==='speed')el('small',row,l.n>999?'1k+':l.n)
  row.onclick=()=>{sel=i;mode='view';lastEdit='';stack();panel();overlay()}
  })
  $('up').disabled=sel===0;$('down').disabled=sel===state.layers.length-1;$('del').disabled=state.layers.length<=1
@@ -600,13 +790,13 @@ function control(obj,spec,def,after){
  function update(v,finish){
  if(typeof v==='number'){if(!Number.isFinite(v))return;v=cl(+((Math.round(v/step)*step).toFixed(4)),min,max)}
  if(v!==obj[key]){
- record(sel+label);obj[key]=v
+ record(sel+":"+((current().fx||[]).indexOf(obj))+label);obj[key]=v
  if(obj.k==='tone'&&key==='lo'&&obj.lo>obj.hi)obj.hi=obj.lo
  if(obj.k==='tone'&&key==='hi'&&obj.lo>obj.hi)obj.lo=obj.hi
  if(obj.k==='hatch'&&key==='min'&&obj.max<obj.min)obj.max=obj.min
  if(obj.k==='hatch'&&key==='max'&&obj.max<obj.min)obj.min=obj.max
  if(after)after(key)
- if(key==='n')stack()
+ if(key==='n'||key==='shape')stack()
  if(obj.k==='speed'&&['len','min','density'].includes(key)&&obj.extend){obj.extend=false;let e=panelBox.querySelector('[aria-label=延伸到边缘]');if(e)e.checked=false}
  request();overlay()
  }
@@ -642,7 +832,8 @@ function panel(top=true){
  }else{
  el('h2',h,titles[l.k]);el('i',h)
  btn(h,l.on?'已启用':'已关闭',()=>{record();l.on=!l.on;sync(false)},l.on?'on':'')
- btn(h,'重置本模块',()=>{record();state.layers[sel]=layer(l.k,{link:l.link,x:l.link?l.x:50,y:l.link?l.y:50});sync(false);say('已重置当前层，其他效果和联动中心保持原样')})
+ btn(h,'重置本模块',()=>{record();state.layers[sel]=layer(l.k,{...(l.fx?{fx:l.fx}:{}),link:l.link,x:l.link?l.x:50,y:l.link?l.y:50});sync(false);say('已重置当前层，其他效果和联动中心保持原样')})
+ if(canIsolate(l))localPanel(p,l)
  let def=layer(l.k)
  let add=s=>control(l,s,def[s[0]])
  add(['opacity','不透明度 %',0,100]);add(['blend','混合方式',Object.keys(blends)])
@@ -701,15 +892,35 @@ async function loadImage(file){
 }
 $('import').onclick=()=>$('file').click()
 $('file').onchange=e=>{importFrames(e.target.files);e.target.value=''}
-$('example').onclick=()=>{use(demo(),'菱形星爆 · 示例');selectLook(4,false)}
+$('example').onclick=()=>{const i=state.look===6?6:4,d=sampleFor(i);use(d.source,d.name);selectLook(i,false)}
 window.addEventListener('paste',e=>{if(!busy&&e.clipboardData.files.length)loadImage(e.clipboardData.files[0])})
 window.ondragover=e=>{e.preventDefault();$('drop').hidden=false}
 window.ondragleave=e=>{if(!e.relatedTarget)$('drop').hidden=true}
 window.ondrop=e=>{e.preventDefault();$('drop').hidden=true;if(e.dataTransfer.files.length)importFrames(e.dataTransfer.files)}
+const demoImages=new Map()
+function sampleFor(i){
+ const key=i===6?6:0
+ if(!demoImages.has(key)){
+  let c
+  if(key===6){
+   c=cv(1024,1024)
+   const g=ctx(c);g.scale(.74,1)
+   const bg=g.createRadialGradient(941,379,0,941,379,610)
+   ;['#190e16','#824d44','#462942','#1e1421','#000000'].forEach((v,i)=>bg.addColorStop([0,.23,.46,.74,1][i],v))
+   g.fillStyle=bg;g.fillRect(0,0,1400,1024)
+  }else c=demo()
+  demoImages.set(key,{source:c,name:key?'暗场虹光 · 示例':'菱形星爆 · 示例'})
+ }
+ return demoImages.get(key)
+}
 function selectLook(i,save=true){
  if(save)record()
+ if([...demoImages.values()].some(d=>d.source===source)){
+  const d=sampleFor(i)
+  if(source!==d.source){source=d.source;sourceName=d.name;zoom=1;pan=[0,0];cache=null}
+ }
  let {maskMode,strokes,frames,fps}=state
- state={...make(i),maskMode,strokes,frames,fps};sel=0;mode='view';sync()
+ state={...make(i),maskMode,strokes,frames,fps};sel=i===6?state.layers.length-1:0;activeLocal=current().fx?.[1];mode='view';sync()
 }
 $('resetAll').onclick=()=>{record();let i=state.look;state=i<0?{...make(2),look:-1,x:50,y:50}:make(i)
  if(i<0){let bg=ctx(source).getImageData(0,0,1,1).data;state.layers.forEach(l=>{l.on=l.k==='speed';l.auto=false;if(bg[3]===255&&!bg[0]&&l.on)l.color='#ffffff'})}
@@ -806,7 +1017,7 @@ function importFrames(files){
 }
 function saveProject(){return locked(async()=>{
  storeFrame();let zip=new JSZip(),images=[]
- let items=cells.map(({source,...c})=>{if(!images.includes(source))images.push(source);return {...c,id:images.indexOf(source)}})
+ let items=cells.map(({source,...c})=>{if(!images.includes(source))images.push(source);return {...c,id:images.indexOf(source),sample:[...demoImages].find(([,d])=>d.source===source)?.[0]}})
  zip.file('frames.json',JSON.stringify({items,frame,fps:state.fps}))
  for(let i=0;i<images.length;i++)zip.file(i+'.png',await png(images[i]))
  download(await zip.generateAsync({type:'blob'}),'Impact-project.zip');say('工程已打包')
@@ -819,7 +1030,7 @@ $('project').onchange=e=>{
  let images=new Map()
  for(let c of items){validate(c.s);if(!Number.isInteger(c.hold)||c.hold<1||c.hold>60||!Number.isInteger(c.sel)||!c.s.layers[c.sel]||!Number.isInteger(c.id))throw Error('帧数据错误')
  if(!images.has(c.id))images.set(c.id,await decode(await zip.file(c.id+'.png').async('blob')))
- c.source=images.get(c.id)}
+ c.source=c.sample===6||c.sample===0?sampleFor(c.sample).source:images.get(c.id);delete c.sample}
  record();cells=items;marked.clear();$('strip').replaceChildren();pick(i,fps);sync();say('已打开工程')
  })
 }
@@ -835,7 +1046,9 @@ function validate(s){
  const num=(x,min,max)=>{if(!Number.isFinite(x)||x<min||x>max)throw Error()}
  num(s.x,0,100);num(s.y,0,100);num(s.frames,1,240);num(s.fps,1,60);num(s.look,-1,looks.length-1)
  if(!Number.isInteger(s.frames)||!Array.isArray(s.layers)||!s.layers.length||s.layers.length>120||!opts.includes(s.maskMode))throw Error()
- for(let l of s.layers){
+ for(const parent of s.layers){
+ if(parent.fx!==undefined&&(!canIsolate(parent)||!Array.isArray(parent.fx)||parent.fx.length>12||parent.fx.some(f=>!f||!Object.hasOwn(localNames,f.k)||f.fx!==undefined)))throw Error()
+ for(let l of [parent,...(parent.fx||[])]){
  if(!Object.hasOwn(defs,l.k)||!Object.hasOwn(blends,l.blend)||!opts.includes(l.mask))throw Error()
  let temp=layer(l.k)
  for(let k in temp)if(typeof l[k]!==typeof temp[k])throw Error()
@@ -847,6 +1060,7 @@ function validate(s){
  else if(Array.isArray(temp[k])){if(!Array.isArray(v)||v.length<2||v.length>256||v[0][0]!==0||v.at(-1)[0]!==1)throw Error();for(let [x,y] of v){num(x,0,1);num(y,0,1)}}
  else if(typeof v==='string'&&!/^#[\da-f]{6}$/i.test(v))throw Error()
  }}
+ }
  if(!Array.isArray(s.strokes))throw Error()
  for(let b of s.strokes){num(b.r,0,500);if(!Array.isArray(b.pts)||b.pts.length%2)throw Error();for(let v of b.pts)num(v,0,1)}
 }
@@ -925,16 +1139,17 @@ function send(data){parent.postMessage(data,location.origin==='null'||location.p
 $('back').hidden=window===parent
 $('back').onclick=async()=>{try{pause();let c=render(source.width,source.height,frame/state.frames);send({type:'fx:add',blob:await png(c)})}catch{say('发送失败，请先导出 PNG')}}
 window.addEventListener('message',e=>{if(e.source!==parent)return;if(e.data?.type==='fx:source'&&e.data.blob instanceof Blob)loadImage(e.data.blob);if(e.data?.type==='fx:pause')pause()})
-source=demo();sourceName='菱形星爆 · 示例'
+source=sampleFor(4).source;sourceName=sampleFor(4).name
 function thumbnails(){
  let original=state
  for(let i=0;i<looks.length;i++){
- state=make(i)
+ state=make(i);source=sampleFor(i).source
  let b=btn($('looks'),'',()=>selectLook(i))
- let pic=render(240,120)
+ let pic=render(i===6?120:240,120)
+ if(i===6)pic.style.objectFit='contain'
  b.append(pic);el('span',b,looks[i])
  }
- state=original
+ state=original;source=sampleFor(4).source
 }
 function gallery(extra){
  Array.from($('looks').children).forEach((b,i)=>b.hidden=(i>=5)!==extra)
@@ -942,6 +1157,6 @@ function gallery(extra){
 }
 $('classic').onclick=()=>gallery(false);$('extra').onclick=()=>gallery(true)
 $('looks').onwheel=e=>{if(e.deltaY){e.preventDefault();$('looks').scrollLeft+=e.deltaY}}
-thumbnails();gallery(true);storeFrame();cells=Array.from({length:state.frames},(_,i)=>i<9?{...cells[0],s:make(i+5)}:cells[0]);pick(0);sync();historyButtons();new ResizeObserver(fit).observe(stage)
+thumbnails();gallery(true);storeFrame();cells=Array.from({length:state.frames},(_,i)=>i<9?{...cells[0],...sampleFor(i+5),s:make(i+5)}:cells[0]);pick(1);sel=state.layers.length-1;activeLocal=current().fx[1];sync();historyButtons();new ResizeObserver(fit).observe(stage)
 if(parent!==window)send({type:'fx:ready'})
 </script></body></html>

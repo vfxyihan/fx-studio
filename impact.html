@@ -84,6 +84,17 @@ dialog h2{font-size:16px;margin-bottom:12px}
 .fxitem.on{background:#214441;color:var(--mint)}
 .fxitem button{padding:2px 5px}
 .fxitem.off b{opacity:.5}
+#copyBar{padding:0 10px 8px;display:grid;gap:6px;grid-template-columns:auto minmax(0,1fr)}
+#copyBar button,#fetchLayer button,#fetchLayer select{padding:6px;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fetchLayer{margin:0 10px 8px;font-size:12px}
+#fetchLayer summary{cursor:pointer;color:var(--mint);padding:5px 0}
+#fetchLayer select{width:100%}
+#fetchLayer>div{display:grid;gap:6px;grid-template-columns:1fr auto;margin-top:6px}
+#copyBar label{grid-column:1/-1;font-size:12px;color:#aec2cc;display:flex;align-items:center;gap:5px}
+#ops button{padding:6px 4px;white-space:nowrap}
+#ops #dup{flex:2}
+#stack{min-height:52px}
+#stack .hint{padding:10px;font-size:12px;color:#abc0cc}
 </style>
 <body><div id="app"><header>
 <svg width="24" height="24" viewBox="0 0 24 24"><path fill="#82ebd5" d="M14 0 9 9 0 12 9 13 7 24 14 15 24 11 14 10Z"/></svg>
@@ -96,7 +107,9 @@ dialog h2{font-size:16px;margin-bottom:12px}
 <div class="head"><h2>效果栈</h2><i></i><select id="add" aria-label="添加效果"></select></div>
 <div style="padding:8px 14px 0"><small>从上到下处理 · 拖动换序</small></div>
 <div class="scroll" id="stack"></div>
-<div id="ops" class="row"><button id="up" title="上移">↑</button><button id="down" title="下移">↓</button><button id="dup">复制</button><button id="del">删除</button></div>
+<div id="ops" class="row"><button id="up" title="上移">↑</button><button id="down" title="下移">↓</button><button id="dup" title="在本帧创建副本">副本</button><button id="del">删除</button></div>
+<div id="copyBar"><button id="copyOne" title="Ctrl+Alt+C">复制本层</button><button id="pasteOne" title="Ctrl+Alt+V" disabled>粘贴图层</button><label><input type="checkbox" id="followDest">粘贴时跟随目标帧中心</label></div>
+<details id="fetchLayer"><summary>从预设取单层</summary><select id="fromLook" aria-label="来源预设"></select><div><select id="fromLayer" aria-label="来源图层"></select><button id="pullOne" class="primary">加入</button></div></details>
 <div class="foot"><button id="mask">局部遮罩</button><i></i><button id="resetAll">重置本帧</button></div></aside>
 <section>
 <div id="top" class="row"><button id="compare" title="按住查看原图">按住对比</button><button id="pin">拖动中心</button><i></i><select id="quality" aria-label="预览精度"><option value="720">预览 720</option><option selected value="1280">预览 1280</option><option value="2048">预览 2048</option></select><button id="fit">适应画布</button></div>
@@ -104,7 +117,7 @@ dialog h2{font-size:16px;margin-bottom:12px}
 <div id="strip" title="拖动排序 · Shift 连选 · Ctrl 多选"></div>
 <div id="tools"><button id="newFrame">＋ 空白帧</button><button id="copyFrame">复制当前帧</button><button id="removeFrame">删帧</button><small>停留</small><input id="hold" type="number" min="1" max="60" title="持续帧数"><button id="take">复制栈</button><button id="give">粘贴栈</button><select id="more"><option value="">更多操作</option><option value="all">当前栈应用到全部</option><option value="range">当前栈应用到选中帧</option><option value="between">选区首尾插值</option><option value="save">保存工程</option><option value="open">打开工程</option></select><input type="file" hidden id="project" accept=".zip"></div>
 <div id="time" class="row"><button id="play" title="空格播放或暂停">▶</button><input type="range" min="0" max="15" step="1" value="0" id="scrub" aria-label="当前帧"><span id="num"></span><small>帧数</small><input type="number" id="frames" min="1" max="240" value="16"><small>FPS</small><input type="number" id="fps" min="1" max="60" value="24"></div>
-<div class="row" style="padding:9px 13px"><h2>风格预设</h2><button id="classic">原版 5</button><button id="extra">参考 9</button><i></i><small>拖动排序 · Shift 连选 · Ctrl 多选</small></div><div id="looks"></div>
+<div class="row" style="padding:9px 13px"><h2>风格预设</h2><button id="classic">原版 5</button><button id="extra">参考 10</button><i></i><small>拖动排序 · Shift 连选 · Ctrl 多选</small></div><div id="looks"></div>
 </section>
 <aside><div id="ph" class="head"></div><div id="params" class="scroll"></div>
 <div class="foot"><small id="hint">滚轮缩放 · 空格播放 · Ctrl+V 贴图</small></div></aside>
@@ -141,7 +154,7 @@ rgb:{strength:4,angle:0,radial:false},
 detail:{sharp:30,noise:3,seed:57}
 }
 function layer(k,v={}){return clone({k,on:true,x:50,y:50,link:true,opacity:100,blend:'正常',mask:'全部',protect:0,...defs[k],...v})}
-const looks=['银白残影','高调爆白','偏心突袭','赤青裂闪','冰蓝冲击','白核震环','鎏金虹爆','墨刃横切','棱镜碎星','蓝电掠影','苍蓝回响','琥珀星闪','极昼升爆','银灰残锋']
+const looks=['银白残影','高调爆白','偏心突袭','赤青裂闪','冰蓝冲击','白核震环','鎏金虹爆','墨刃横切','棱镜碎星','蓝电掠影','苍蓝回响','琥珀星闪','极昼升爆','银灰残锋','交叉极闪']
 
 function prism(g,l){
  const R=l.radius*3.6,w=l.width,p=l.rough/100,r=rng(l.seed),n=l.n
@@ -234,7 +247,66 @@ function whiteImpact(g,l,x,y,u){
  }
  g.restore()
 }
+const crossShapes=['爆点柔光','扇束排线','椭圆光环','交叉主光']
+function drawCross(g,l,x,y,u){
+ const r=rng(l.seed),w=l.width/10,s=u*720/1024*l.radius/100,p=l.rough/100,col=l.color
+ g.save();g.translate(x,y);g.rotate(rad(l.angle));g.scale(s*l.ratio/100,s)
+ function ray(a,start,end,b,c,strength,peak=.29){
+  g.save();g.rotate(a)
+  const grad=g.createLinearGradient(start,0,end,0)
+  grad.addColorStop(0,col+'00');grad.addColorStop(peak,col);grad.addColorStop(1,col+'00')
+  g.fillStyle=grad;g.globalAlpha=Math.min(1,strength)
+  g.beginPath();g.moveTo(start,-b*w);g.lineTo(end,-c*w);g.lineTo(end,c*w);g.lineTo(start,b*w);g.closePath();g.fill();g.restore()
+ }
+ if(l.shape==='爆点柔光'){
+  const grad=g.createRadialGradient(0,0,0,0,0,535)
+  for(const [d,alpha] of [[0,'ff'],[.11,'62'],[.24,'55'],[.51,'1e'],[1,'00']])grad.addColorStop(d,col+alpha)
+  g.fillStyle=grad;g.globalAlpha=Math.min(1,w);g.fillRect(-535,-535,1070,1070)
+  for(let i=0;i<l.n;i++)ray(r()*tau,5,130+r()*380,6,30+p*r()*72,.012)
+ }else if(l.shape==='扇束排线'){
+  for(const [axis,tip,inner] of [[-153,455,90],[-87,335,120],[-51,402,90],[17,445,88],[91,680,136],[128,677,241],[160,490,194]]){
+   for(let i=0;i<Math.ceil(l.n/4);i++){
+    const a=rad(axis+(r()-.5)*p*8),start=inner*(.6+.6*r()),end=tip*(.7+.53*r())
+    ray(a,start,end,.28+r()*.4,.25+r()*.5,.3+r()*.57,.12+r()*.3)
+   }
+  }
+  const sectors=[[-152,13,510,1],[-125,14,580,.62],[-96,7,535,.86],[-77,11,507,.72],[-55,7,566,.7],[-21,10,415,.72],[19,10,515,1],[46,11,540,.42],[76,15,581,.84],[96,9,742,1],[125,16,842,.91],[162,9,580,.52],[181,9,538,.3]]
+  for(const [deg,span,len,start,amp] of [[-151,16,480,53,.75],[-124,11,612,162,.45],[-97,5,522,95,.72],[-76,9,535,147,.5],[-54,6,548,130,.53],[-22,4,490,202,.45],[20,13,492,88,.65],[46,9,537,133,.42],[76,18,515,124,.4],[96,12,903,123,.61],[116,7,832,113,.39],[128,16,800,141,.57],[164,12,535,89,.25],[177,10,400,84,.32]]){
+   const count=Math.ceil(l.n*span/38)
+   for(let j=0;j<count;j++){
+    const a=rad(deg+((j+r()*.6)/count-.5)*span*p),b=start*(.66+r()*.67)
+    ray(a,b,len*(.74+r()*.55),.14+r()*.34,.15+r()*.56,amp*(.36+r()*.78),.07+r()*.45)
+   }
+  }
+  for(let i=0;i<l.n;i++){
+   const [deg,span,len,alpha]=sectors[i%sectors.length],a=rad(deg+(r()+r()-1)*span*p*1.3)
+   const off=49+r()**2*127,far=len*(.37+r()*.87)
+   ray(a,off,far,.11+r()*.37,.09+r()*.52,alpha*(.11+.55*r()),.08+r()*.42)
+   if(i%11===0)ray(a,off,far*.88,.1,1+r()**3*10,alpha*.18)
+  }
+  for(const [a,b,d,h] of [[-155,52,360,5],[-84,50,338,4],[-72,64,298,4],[-26,130,680,1.6],[18,62,539,5],[90,125,438,4],[99,160,780,.6],[145,300,835,1.1],[162,56,385,4]]){
+   ray(rad(a),b,d,h,.2,1,.34);ray(rad(a),b,d,h*2,1,.46)
+   for(let j=0;j<4;j++)ray(rad(a+(r()-.5)*5*p),b,d*(.74+r()*.5),.8,.32,.8)
+  }
+ }else if(l.shape==='椭圆光环'){
+  const count=l.n*12
+  for(let i=0;i<count;i++){
+   let a=tau*i/count,d=151+(r()-.5)*11*p,half=(11+r()*20*p)*w
+   ray(a,d-half,d+half,.48/w,.64/w,.87,.5)
+   if(i%3===0)ray(a,d-18-r()**2*65*p,d+16+r()**2*54*p,.24/w,.53/w,.9,.58)
+  }
+ }else{
+  for(const [deg,len,width] of [[-116,354,17],[-51,340,24],[60,430,16],[130,386,26]]){
+   const a=rad(deg)
+   for(let i=0;i<2;i++)ray(a,-40,len*(1+i*.03),width*(1+i*.1),0,.83,.27)
+   for(let i=0;i<l.n;i++)ray(a+(r()-.5)*p*.16,12,len*(.46+r()*.74),.55+r()*.95,.22,.56)
+  }
+  g.fillStyle=col;g.beginPath();g.arc(0,0,23*w,0,tau);g.fill()
+ }
+ g.restore()
+}
 function paintBurst(g,l,x,y,u){
+ if(crossShapes.includes(l.shape))return drawCross(g,l,x,y,u)
  if(['断裂震环','白核尖刺','余光线簇','冲击主光'].includes(l.shape))return whiteImpact(g,l,x,y,u)
  if(['虹彩震环','棱镜光束'].includes(l.shape)){
   g.save();g.translate(x,y);g.rotate(rad(l.angle));g.scale(u*l.ratio/100,u);prism(g,l);g.restore();return
@@ -279,7 +351,7 @@ function paintBurst(g,l,x,y,u){
  g.restore()
 }
 function referenceLook(j){
- let i=j-5,x=[52,68,32,64,54,76,69,50,52][i],y=[50,37,50,41,49,45,36,78,39][i]
+ let i=j-5,x=[52,68,32,64,54,76,69,50,52,68.5][i],y=[50,37,50,41,49,45,36,78,39,37][i]
  const white='#ffffff',black='#000000',blue='#61dfff',gold='#ffe377',brown='#743813'
  let layers=[],add=(k,o)=>layers.push(layer(k,o))
  const tone=(dark,light,lo,hi,orig=0,invert=false)=>add('tone',{dark,light,lo,hi,orig,invert})
@@ -330,6 +402,13 @@ function referenceLook(j){
  tone('#070512','#c5daff',24,88,0,true);rays(235,14,'#b4cdff',5,51,{phase:-90,span:167});zoom(58)
  shape('破碎星爆',119,white,{n:76,width:37,rough:56,ratio:80,glow:22})
  rays(105,5,black,43,49);shape('十字星',65,white,{ratio:258});rgb(6);break
+ case 9:
+ tone(black,white,0,100)
+ shape('爆点柔光',100,white,{n:84,width:9,rough:65,blend:'加法'})
+ shape('扇束排线',100,white,{n:115,width:7,rough:90,glow:6,spread:5,blend:'加法'})
+ shape('椭圆光环',100,white,{ratio:56,n:105,width:9,rough:89,glow:13,spread:12,blend:'加法'})
+ shape('交叉主光',100,white,{n:19,width:9,rough:64,glow:25,spread:13,blend:'加法'})
+ break
  case 8:
  tone('#181219',white,18,66,9);add('stretch',{len:27,protect:32});zoom(34)
  rays(203,2,'#36313a',22,61,{opacity:62});rays(10,24,black,31,44,{opacity:61});add('hatch',{n:1440,max:22,color:'#8e3045',auto:false,opacity:47});break
@@ -547,7 +626,7 @@ function process(c,l,m,time){
  if(k==='blur'&&l.strength){let s=l.quality==='高'?1:l.quality==='中'?2:4,b=cv(Math.ceil(W/s),Math.ceil(H/s));ctx(b).drawImage(c,0,0,b.width,b.height);g.clearRect(0,0,W,H);g.filter='blur('+l.strength*U+'px)';g.drawImage(b,0,0,W,H);g.filter='none'}
  if(k==='rgb'||k==='detail')pixels(d,l,W,H,x,y,U)
  if(gen&&l.fx?.length){d=filterLayer(d,l,x,y,U);g=ctx(d)}
- if(k==='burst'&&l.shape==='断裂震环'&&l.glow>0){
+ if(k==='burst'&&(l.shape==='断裂震环'||crossShapes.includes(l.shape))&&l.glow>0){
   // Bloom the finished silhouette once. Keep halo energy independent of spread.
   const out=cv(W,H),b=ctx(out),radius=(l.spread??14)*U
   b.drawImage(d,0,0);b.globalCompositeOperation='lighter'
@@ -587,7 +666,7 @@ function render(W,H,t=0,useCache=false){
 }
 const opts=['全部','仅涂抹区','保护涂抹区'],qualities=['低','中','高']
 const scheme={
-burst:['几何轮廓',['shape','形状',['震荡环','破碎星爆','十字星','星屑','斜切','虹彩震环','棱镜光束','断裂震环','白核尖刺','余光线簇','冲击主光']],['radius','半径 %',1,250],['ratio','横向比例 %',10,300],['angle','旋转 °',-180,180],['rough','错落 %',0,100],['n','分段数量',1,180],['width','厚度',1,100],['color','颜色'],['glow','辉光',0,90],['spread','辉光范围',1,60],['seed','随机种子',0,99999]],
+burst:['几何轮廓',['shape','形状',['震荡环','破碎星爆','十字星','星屑','斜切','虹彩震环','棱镜光束','断裂震环','白核尖刺','余光线簇','冲击主光',...crossShapes]],['radius','半径 %',1,250],['ratio','横向比例 %',10,300],['angle','旋转 °',-180,180],['rough','错落 %',0,100],['n','分段数量',1,180],['width','厚度',1,100],['color','颜色'],['glow','辉光',0,90],['spread','辉光范围',1,60],['seed','随机种子',0,99999]],
 tone:['亮暗映射',['light','亮部颜色'],['dark','暗部颜色'],['invert','颜色反相'],['lo','亮度下限',0,100],['hi','亮度上限',0,100],['contrast','对比度',.1,6,.05],['soft','过渡柔和度',0,100],['pure','纯双色'],['orig','保留原色 %',0,100],['alpha','保留透明度']],
 speed:['速度线形状',['n','线数',1,2400],['width','线宽',.1,180,.1],['wRand','宽度随机 %',0,100],['extend','延伸到边缘'],['len','长度 %',1,240],['min','最短占比 %',1,100],['density','长度密度',0,100],['power','尖锐程度',.2,4,.05],['contrast','对比度',.1,5,.05],['hole','中心留空'],['start','尖端起始半径',0,150],['scatter','尖端错落范围',0,160],['seed','随机种子',0,99999],
 '分布与动画',['phase','相位 °',-180,180],['span','覆盖角度 °',1,360],['flow','流速',0,8,.05],['way','流向',['向外','向内']],['angular','环向强度分布'],
@@ -673,7 +752,7 @@ function mini(out,img){
 function addFrame(blank){
  if(cells.length>=240)return say('最多 240 帧')
  pause();record();let c=cells[frame]
- if(blank){let s=make(4);s.layers.forEach(l=>l.on=false);s.x=s.y=50;c={s,sel:0,name:'透明空白帧',source:cv(source.width,source.height),hold:1}}
+ if(blank){let s=blankState();c={s,sel:0,name:'透明空白帧',source:cv(source.width,source.height),hold:1}}
  cells.splice(frame+1,0,c);marked.clear();pick(frame+1);sync()
 }
 $('newFrame').onclick=()=>addFrame(true)
@@ -718,10 +797,69 @@ function record(k=''){if(playing)pause()
 function restore(pop,push){if(!pop.length)return;pause();push.push(snapshot());let [list,i,fps]=pop.pop();cells=list;marked.clear();$('strip').replaceChildren();pick(i,fps);sync();historyButtons()}
 $('undo').onclick=()=>restore(historyList,future);$('redo').onclick=()=>restore(future,historyList)
 const add=$('add');add.add(new Option('＋ 添加',''));for(let [k,t] of Object.entries(titles))add.add(new Option(t,k))
-function insert(l){record();state.layers.splice(++sel,0,l);mode='view';sync()}
+let copiedLayer=null
+function emptyStack(){return state.layers.length===1&&current()?.emptySlot===true&&!current().on}
+function blankState(){
+ const s=make(4);s.look=-1;s.x=s.y=50;s.layers=[layer('tone',{emptySlot:true,on:false})];return s
+}
+function layerTitle(l){return l.k==='burst'?l.shape:titles[l.k]}
+function packet(l,s){
+ const data=clone(l)
+ if(data.link){data.x=s.x;data.y=s.y}
+ if(data.auto&&data.k==='speed'){
+  const t=s.layers.find(v=>v.k==='tone'&&v.on)||defs.tone
+  data.color=(t.invert?[t.light,t.dark]:[t.dark,t.light])[+data.reverse]
+  data.auto=false;data.reverse=false
+ }
+ return data
+}
+function insert(l){
+ if(state.layers.length>=120)return say('每帧最多 120 层')
+ record()
+ if(emptyStack()){state.layers=[l];sel=0}
+ else state.layers.splice(++sel,0,l)
+ activeLocal=l.fx?.[0];mode='view';sync()
+ $('stack').children[sel]?.scrollIntoView?.({block:'nearest'})
+ return true
+}
+function copyOne(){
+ if(emptyStack())return
+ pause();copiedLayer=packet(current(),state)
+ $('pasteOne').disabled=false
+ $('pasteOne').textContent='粘贴 · '+layerTitle(copiedLayer)
+ $('pasteOne').title='粘贴到当前层下方，可跨帧重复使用'
+ say('已复制「'+layerTitle(copiedLayer)+'」，可切换到其他帧粘贴')
+}
+function pasteOne(data){
+ if(!data)return say('请先复制本层')
+ const l=clone(data)
+ if(centerKeys.includes(l.k)||l.protect){
+  l.link=$('followDest').checked
+ }
+ const wasEmpty=emptyStack()
+ if(!insert(l))return
+ const needsImage=!['burst','speed'].includes(l.k)
+ say('已加入「'+layerTitle(l)+'」'+(!l.on?' · 此层未启用':wasEmpty&&needsImage?' · 需下方素材或已有画面才可见':''))
+}
+$('copyOne').onclick=copyOne
+$('pasteOne').onclick=()=>pasteOne(copiedLayer)
+const fromLook=$('fromLook'),fromLayer=$('fromLayer')
+for(let i of [14,...Array.from({length:14},(_,j)=>j)])fromLook.add(new Option(looks[i],String(i)))
+fromLook.value='14'
+function listLayers(){
+ const s=make(+fromLook.value)
+ fromLayer.replaceChildren()
+ s.layers.forEach((l,i)=>fromLayer.add(new Option((i+1)+' · '+layerTitle(l)+(l.fx?.length?' +'+l.fx.length+' FX':'')+(l.on?'':'（已关）'),String(i))))
+ fromLayer.value=String(Math.max(0,s.layers.findIndex(l=>l.on&&['burst','speed'].includes(l.k))))
+}
+fromLook.onchange=listLayers;listLayers()
+$('pullOne').onclick=()=>{
+ const s=make(+fromLook.value)
+ pasteOne(packet(s.layers[+fromLayer.value],s))
+}
 add.onchange=()=>{if(add.value)insert(layer(add.value));add.value=''}
 $('dup').onclick=()=>insert(clone(current()))
-$('del').onclick=()=>{if(state.layers.length<=1)return;record();state.layers.splice(sel,1);sel=Math.min(sel,state.layers.length-1);sync()}
+$('del').onclick=()=>{if(emptyStack())return;record();if(state.layers.length===1){state.layers=blankState().layers;state.look=-1;sel=0;mode='view';sync();return}state.layers.splice(sel,1);sel=Math.min(sel,state.layers.length-1);sync()}
 for(let [id,d] of [['up',-1],['down',1]])$(id).onclick=()=>{if(!state.layers[sel+d])return;record();let a=state.layers;[a[sel+d],a[sel]]=[a[sel],a[sel+d]];sel+=d;sync()}
 // Dragging is scoped to a single list. A drop records one undo step.
 function sortable(row,box,list,index,done){
@@ -818,6 +956,9 @@ function localPanel(p,l){
 }
 function stack(){
  let box=$('stack');box.replaceChildren()
+ for(const id of ['copyOne','dup','del','mask'])$(id).disabled=emptyStack()
+ $('up').disabled=sel===0;$('down').disabled=sel>=state.layers.length-1
+ if(emptyStack()){el('div',box,'空白帧 · 粘贴图层或从预设取单层','hint');return}
  let ids={}
  state.layers.forEach((l,i)=>{
  let row=el('div',box,null,'layer'+(i===sel?' on':'')+(l.on?'':' off')),check=el('input',row);check.type='checkbox';check.checked=l.on;check.setAttribute('aria-label','启用 '+titles[l.k]);check.onclick=e=>e.stopPropagation()
@@ -907,6 +1048,7 @@ function panel(top=true){
  control(l,['mask','本层效果',opts],'全部')
  el('p',p,'当前层 · '+titles[l.k]);el('div',p,'在画面上涂抹。青色为选区，可保护人物或只处理选区。所有图层共用一张选区，各层可独立指定作用范围。没有笔迹时处理整张图片。','sub')
  }else{
+ if(emptyStack()){el('h2',h,'空白帧');el('p',p,'左侧可粘贴已复制的图层，或展开「从预设取单层」直接加入效果。');el('p',p,'默认保留原效果的位置。勾选跟随目标帧中心，可让多层共用同一个爆点。');return}
  el('h2',h,titles[l.k]);el('i',h)
  btn(h,l.on?'已启用':'已关闭',()=>{record();l.on=!l.on;sync(false)},l.on?'on':'')
  btn(h,'重置本模块',()=>{record();state.layers[sel]=layer(l.k,{...(l.fx?{fx:l.fx}:{}),link:l.link,x:l.link?l.x:50,y:l.link?l.y:50});sync(false);say('已重置当前层，其他效果和联动中心保持原样')})
@@ -921,8 +1063,8 @@ function panel(top=true){
  for(let s of scheme[l.k]){
  if(typeof s==='string'){el('h3',p,s);continue}
  let key=s[0]
- if(key==='spread'&&l.shape!=='断裂震环')continue
- if(key==='glow'&&l.shape==='断裂震环'){add(['glow','辉光强度',0,90]);continue}
+ if(key==='spread'&&l.shape!=='断裂震环'&&!crossShapes.includes(l.shape))continue
+ if(key==='glow'&&(l.shape==='断裂震环'||crossShapes.includes(l.shape))){add(['glow','辉光强度',0,90]);continue}
  if(key==='color'&&l.auto||key==='start'&&!l.hole||key==='fade'&&l.duo||l.k==='tone'&&l.pure&&['orig','soft'].includes(key))continue
  add(s)
  }
@@ -958,7 +1100,7 @@ function demo(){
 let revision=0
 function use(c,name,empty=false){
  pause();record();source=c;sourceName=name;cache=null;mode='view';zoom=1;pan=[0,0];state.strokes=[];state.maskMode='全部'
- if(empty){state=make(2);state.x=state.y=50;state.layers.forEach(l=>{l.on=l.k==='speed';if(l.on)l.auto=false});sel=6;state.look=-1}
+ if(empty){state=blankState();sel=0;state.look=-1}
  
  sync()
 }
@@ -972,17 +1114,17 @@ async function loadImage(file){
 }
 $('import').onclick=()=>$('file').click()
 $('file').onchange=e=>{importFrames(e.target.files);e.target.value=''}
-$('example').onclick=()=>{const i=[5,6].includes(state.look)?state.look:4,d=sampleFor(i);use(d.source,d.name);selectLook(i,false)}
+$('example').onclick=()=>{const i=[5,6,14].includes(state.look)?state.look:4,d=sampleFor(i);use(d.source,d.name);selectLook(i,false)}
 window.addEventListener('paste',e=>{if(!busy&&e.clipboardData.files.length)loadImage(e.clipboardData.files[0])})
 window.ondragover=e=>{e.preventDefault();$('drop').hidden=false}
 window.ondragleave=e=>{if(!e.relatedTarget)$('drop').hidden=true}
 window.ondrop=e=>{e.preventDefault();$('drop').hidden=true;if(e.dataTransfer.files.length)importFrames(e.dataTransfer.files)}
 const demoImages=new Map()
 function sampleFor(i){
- const key=i===5?5:i===6?6:0
+ const key=i===14?14:i===5?5:i===6?6:0
  if(!demoImages.has(key)){
   let c
-  if(key===5){
+  if(key===14){c=cv(1024,1024);ctx(c).fillStyle="#030303";ctx(c).fillRect(0,0,1024,1024)}else if(key===5){
    c=cv(2048,1024);ctx(c).fillStyle='#000';ctx(c).fillRect(0,0,c.width,c.height)
   }else if(key===6){
    c=cv(1024,1024)
@@ -991,7 +1133,7 @@ function sampleFor(i){
    ;['#190e16','#824d44','#462942','#1e1421','#000000'].forEach((v,i)=>bg.addColorStop([0,.23,.46,.74,1][i],v))
    g.fillStyle=bg;g.fillRect(0,0,1400,1024)
   }else c=demo()
-  demoImages.set(key,{source:c,name:key===5?'纯黑宽幅 · 示例':key?'暗场虹光 · 示例':'菱形星爆 · 示例'})
+  demoImages.set(key,{source:c,name:key===14?'暗场方形 · 示例':key===5?'纯黑宽幅 · 示例':key?'暗场虹光 · 示例':'菱形星爆 · 示例'})
  }
  return demoImages.get(key)
 }
@@ -1002,10 +1144,10 @@ function selectLook(i,save=true){
   if(source!==d.source){source=d.source;sourceName=d.name;zoom=1;pan=[0,0];cache=null}
  }
  let {maskMode,strokes,frames,fps}=state
- state={...make(i),maskMode,strokes,frames,fps};sel=i===6?state.layers.length-1:0;activeLocal=current().fx?.[1];mode='view';sync()
+ state={...make(i),maskMode,strokes,frames,fps};sel=[6,14].includes(i)?state.layers.length-1:0;activeLocal=current().fx?.[1];mode='view';sync()
 }
 $('resetAll').onclick=()=>{record();let i=state.look;state=i<0?{...make(2),look:-1,x:50,y:50}:make(i)
- if(i<0){let bg=ctx(source).getImageData(0,0,1,1).data;state.layers.forEach(l=>{l.on=l.k==='speed';l.auto=false;if(bg[3]===255&&!bg[0]&&l.on)l.color='#ffffff'})}
+ if(i<0&&sourceName.includes('空白')){state=blankState();state.fps=+$('fps').value;state.frames=cells.length}else if(i<0){let bg=ctx(source).getImageData(0,0,1,1).data;state.layers.forEach(l=>{l.on=l.k==='speed';l.auto=false;if(bg[3]===255&&!bg[0]&&l.on)l.color='#ffffff'})}
  sel=0;mode='view';pause();sync();say('已恢复整套预设，可撤销')}
 function sync(top=true){state.frames=cells.length;state.fps=+$('fps').value||24;storeFrame();strip()
  $('name').textContent=sourceName;$('name').title=sourceName;$('dim').textContent=source.width+' × '+source.height
@@ -1112,12 +1254,15 @@ $('project').onchange=e=>{
  let images=new Map()
  for(let c of items){validate(c.s);if(!Number.isInteger(c.hold)||c.hold<1||c.hold>60||!Number.isInteger(c.sel)||!c.s.layers[c.sel]||!Number.isInteger(c.id))throw Error('帧数据错误')
  if(!images.has(c.id))images.set(c.id,await decode(await zip.file(c.id+'.png').async('blob')))
- c.source=c.sample===5||c.sample===6||c.sample===0?sampleFor(c.sample).source:images.get(c.id);delete c.sample}
+ c.source=c.sample===14||c.sample===5||c.sample===6||c.sample===0?sampleFor(c.sample).source:images.get(c.id);delete c.sample}
  record();cells=items;marked.clear();$('strip').replaceChildren();pick(i,fps);sync();say('已打开工程')
  })
 }
 document.onkeydown=e=>{
  if(busy||$('modal').open||e.target.matches('input[type=number],select'))return
+ if((e.ctrlKey||e.metaKey)&&e.altKey&&!e.target.matches('input,textarea,[contenteditable]')&&['KeyC','KeyV'].includes(e.code)){
+ e.preventDefault();if(e.code==='KeyC')copyOne();else pasteOne(copiedLayer);return
+ }
  if(e.code==='Space'){e.preventDefault();play()}
  if(e.ctrlKey&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();$(e.key.toLowerCase()==='y'||e.shiftKey?'redo':'undo').click()}
 }
@@ -1131,7 +1276,7 @@ function validate(s){
  for(const parent of s.layers){
  if(parent.fx!==undefined&&(!canIsolate(parent)||!Array.isArray(parent.fx)||parent.fx.length>12||parent.fx.some(f=>!f||!Object.hasOwn(localNames,f.k)||f.fx!==undefined)))throw Error()
  for(let l of [parent,...(parent.fx||[])]){
- if(!Object.hasOwn(defs,l.k)||!Object.hasOwn(blends,l.blend)||!opts.includes(l.mask))throw Error()
+ if(l.emptySlot===true&&l.k!=='tone')throw Error();if(!Object.hasOwn(defs,l.k)||!Object.hasOwn(blends,l.blend)||!opts.includes(l.mask))throw Error()
  if(l.k==='burst'&&l.spread===undefined)l.spread=14
  let temp=layer(l.k)
  for(let k in temp)if(typeof l[k]!==typeof temp[k])throw Error()
@@ -1228,8 +1373,8 @@ function thumbnails(){
  for(let i=0;i<looks.length;i++){
  state=make(i);source=sampleFor(i).source
  let b=btn($('looks'),'',()=>selectLook(i))
- let pic=render(i===6?120:240,120)
- if(i===6)pic.style.objectFit='contain'
+ let pic=render([6,14].includes(i)?120:240,120)
+ if([6,14].includes(i))pic.style.objectFit='contain'
  b.append(pic);el('span',b,looks[i])
  }
  state=original;source=sampleFor(4).source
@@ -1240,6 +1385,6 @@ function gallery(extra){
 }
 $('classic').onclick=()=>gallery(false);$('extra').onclick=()=>gallery(true)
 $('looks').onwheel=e=>{if(e.deltaY){e.preventDefault();$('looks').scrollLeft+=e.deltaY}}
-thumbnails();gallery(true);storeFrame();cells=Array.from({length:state.frames},(_,i)=>i<9?{...cells[0],...sampleFor(i+5),s:make(i+5)}:cells[0]);pick(0);sel=2;activeLocal=null;sync();historyButtons();new ResizeObserver(fit).observe(stage)
+thumbnails();gallery(true);$('looks').children[14].style.order='-1';storeFrame();cells=Array.from({length:state.frames},(_,i)=>i<10?{...cells[0],...sampleFor(i+5),s:make(i+5)}:cells[0]);pick(9);sel=4;activeLocal=null;sync();historyButtons();new ResizeObserver(fit).observe(stage)
 if(parent!==window)send({type:'fx:ready'})
 </script></body></html>

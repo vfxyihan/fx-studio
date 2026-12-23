@@ -35,8 +35,26 @@ body:has(#kitDialog[open]){overflow:hidden}
 .moduleHeader{position:sticky;top:0;background:#1a1f26;z-index:4;border-bottom:1px solid var(--border);padding:9px 0}
 .moduleHeader button{font-size:12px;color:var(--hi);white-space:nowrap}
 #types{grid-template-columns:repeat(6,1fr)}#types button{justify-content:center;flex-direction:column;gap:1px;padding:3px;font-size:12px}#types img{width:28px;height:28px}#nBar[hidden]{display:none}#nBar input{width:0;min-width:35px;flex:1}#nBar{gap:6px}#nBar button,#nBar select{padding:5px 7px}.group button{padding:3px 6px}#types button:last-child{grid-column:span 2;flex-direction:row;gap:10px}.stripN{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}.stripN button{min-width:0;padding:2px;position:relative}.stripN img{display:block;width:100%;border-radius:4px}.stripN span{position:absolute;left:2px;bottom:2px;color:#fff;background:#111b;font:11px monospace;padding:2px;border-radius:3px}.stripN .on{outline:1px solid #70dcca}</style>
-<header><svg width="30" height="30" viewBox="0 0 32 32"><path fill="#79e7d1" d="M16 0Q16 16 32 16Q16 16 16 32Q16 16 0 16Q16 16 16 0"/><circle cx="25" cy="6" r="3" fill="#79e7d1"/></svg><b>纹光</b><span id="branding">FX STUDIO / 16</span><button id="kitOpen" popovertarget="kitMenu"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><path d="M15 11v8m-4-4h8"/></svg>工具箱 ▾</button><div id="kitMenu" popover aria-label="贴图工具箱"></div><i></i><button id="undo" title="Ctrl+Z">撤销</button><button id="redo" title="Ctrl+Y">重做</button><select id="pres"></select><button id="save">存预设</button><button id="open">打开工程</button><button id="project">存工程</button></header>
-<dialog id="kitDialog" aria-label="贴图工具箱"><div id="kitNav"><button id="kitBack" title="保留工作进度，返回编辑器">← 返回纹光</button><nav aria-label="选择工具"></nav><i></i><span id="kitStatus" role="status"></span><button id="kitCanvas" class="primary" title="按导出分辨率导入当前画布的透明 PNG，替换工具中的原图">使用当前画布</button></div></dialog>
+<style>
+.fxNewsBtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.fxNewsBtn.fresh:after{content:"";height:6px;width:6px;border-radius:50%;background:#7de6d2;box-shadow:0 0 7px #7de6d277}
+#fxNews{width:min(570px,94vw);max-height:84dvh;margin:auto;padding:0;background:#171c24;color:#eef3fa;border:1px solid #384451;border-radius:16px;box-shadow:0 24px 100px #0009;overflow:auto;overscroll-behavior:contain;text-align:left}
+#fxNews::backdrop{background:#05080dbb}
+#fxNews .newsTop{position:sticky;top:0;background:#171c24;display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid #303844}
+#fxNews h2{font:600 19px system-ui;margin:0}
+#fxNews button{font:20px/1 system-ui;padding:5px 9px}
+#fxNews .newsDay{padding:18px 22px 6px}
+#fxNews .newsDay+.newsDay{border-top:1px solid #303844}
+#fxNews time{font:600 14px monospace;color:#a8b6c7}
+#fxNews em{font:12px system-ui;color:#84e7d5;margin-left:10px}
+#fxNews p{font:14px/1.65 system-ui;margin:13px 0;display:grid;grid-template-columns:44px 1fr;gap:12px;color:#c1cbd9;white-space:normal}
+#fxNews strong{color:#f2f6fa;margin-right:9px}
+#fxNews .tag{font:12px/22px system-ui;border-radius:5px;background:#183c39;color:#86ecda;text-align:center;align-self:start}
+#fxNews .opt{background:#243753;color:#a6cdff}
+#fxNews .fix{background:#473726;color:#ffd395}
+@media(max-width:1140px){header{flex-wrap:wrap}#branding{display:none}}
+</style><header><svg width="30" height="30" viewBox="0 0 32 32"><path fill="#79e7d1" d="M16 0Q16 16 32 16Q16 16 16 32Q16 16 0 16Q16 16 16 0"/><circle cx="25" cy="6" r="3" fill="#79e7d1"/></svg><b>纹光</b><span id="branding">FX STUDIO / 16</span><button id="kitOpen" popovertarget="kitMenu"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><path d="M15 11v8m-4-4h8"/></svg>工具箱 ▾</button><div id="kitMenu" popover aria-label="贴图工具箱"></div><button type="button" class="fxNewsBtn" aria-haspopup="dialog" aria-controls="fxNews">更新日志</button><i></i><button id="undo" title="Ctrl+Z">撤销</button><button id="redo" title="Ctrl+Y">重做</button><select id="pres"></select><button id="save">存预设</button><button id="open">打开工程</button><button id="project">存工程</button></header>
+<dialog id="kitDialog" aria-label="贴图工具箱"><div id="kitNav"><button id="kitBack" title="保留工作进度，返回编辑器">← 返回纹光</button><nav aria-label="选择工具"></nav><i></i><span id="kitStatus" role="status"></span><button type="button" class="fxNewsBtn" aria-haspopup="dialog" aria-controls="fxNews">更新日志</button><button id="kitCanvas" class="primary" title="按导出分辨率导入当前画布的透明 PNG，替换工具中的原图">使用当前画布</button></div></dialog>
 <style>
 [hidden]{display:none!important}
 #rgBar,#rgViews,.rgSwitch,.rgActions{display:flex;gap:5px;align-items:center}
@@ -2250,4 +2268,49 @@ init()
 
 
 
+</script><dialog id="fxNews" aria-labelledby="fxNewsTitle"><div class="newsTop"><h2 id="fxNewsTitle">更新日志</h2><button type="button" aria-label="关闭更新日志" autofocus>×</button></div><div id="newsList"></div></dialog><script>
+;(()=>{
+ const releases=[
+ ['2026-12-23',[
+ ['新增','更新日志','在工作台或工具箱顶部查看最近的变化。绿色圆点表示有未读更新。'],
+ ['新增','黑白闪','拖动图层就能调整顺序。选中星爆、速度线或排线，在「本层后处理」里单独加径向模糊、轮廓拉伸等效果。'],
+ ['优化','鎏金虹爆','换用专属示例底图，加入多色虹光，柔化中心星爆的边缘。'],
+ ['新增','星芒与闪电','各新增 5 种预设。星芒可调内角弧度、平行细线和光晕。'],
+ ['新增','半调与水晶','半调新增 8 种预设，支持旋转网格和反相遮罩。水晶新增 7 种切面预设，可调折射和双色。'],
+ ['优化','烟雾','写实烟重做了烟团细节，提供 5 种预设。卡通烟有 6 种预设，亮部和暗部可分别选色。'],
+ ['优化','预览性能','切到后台时暂停预览，减少浏览器占用。'],
+ ['修复','透明底','用棋盘格显示透明区域，方便区分黑底和透明底。'],
+ ['修复','闪电溶解','调节噪波溶解时，主电弧、分叉和辉光都会随之消散。']
+ ]],
+ ['2026-12-22',[
+ ['新增','使用说明','工作台和各个工具都可以直接查看操作说明。'],
+ ['优化','FlowMap','改进了自由画笔和贝塞尔曲线的绘制体验。'],
+ ['新增','噪波','可生成 RG 双通道噪波，对照灰度网格，预览刀光扭曲效果。']
+ ]],
+ ['2026-12-18',[['新增','噪波生成器','可从水纹、焦散等预设开始制作，导出循环序列帧图集。']]]
+ ]
+ const box=document.getElementById('fxNews'), list=document.getElementById('newsList')
+ const buttons=document.querySelectorAll('.fxNewsBtn'),key='fxStudio.news.seen',version='2026-12-23.1'
+ function badge(){let fresh=true;try{fresh=localStorage.getItem(key)!==version}catch{}
+ buttons.forEach(b=>{b.classList.toggle('fresh',fresh);b.setAttribute('aria-label',fresh?'更新日志，有新内容':'更新日志')})}
+ function node(parent,tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n}
+ function openNews(){
+ if(!list.childElementCount)releases.forEach(([date,rows],i)=>{
+ const day=node(list,'div','','newsDay');node(day,'time',date).dateTime=date
+ if(!i)node(day,'em','最新')
+ rows.forEach(([type,title,desc])=>{
+ const p=node(day,'p','');node(p,'span',type,'tag '+({优化:'opt',修复:'fix'}[type]||''))
+ const body=node(p,'span','');node(body,'strong',title);body.append(desc)
+ })
+ })
+ box.showModal();box.scrollTop=0
+ try{localStorage.setItem(key,version)}catch{}
+ buttons.forEach(b=>{b.classList.remove('fresh');b.setAttribute('aria-label','更新日志')})
+ }
+ buttons.forEach(b=>b.addEventListener('click',openNews))
+ box.querySelector('button').onclick=()=>box.close()
+ box.addEventListener('keydown',e=>e.stopPropagation())
+ box.onclick=e=>{if(e.target===box){const r=box.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)box.close()}}
+ window.addEventListener('storage',e=>{if(e.key===key)badge()});badge()
+})()
 </script></html>

@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>纹光 · 黑白闪</title>
-<script defer src="guide.js?v=21" data-page="impact"></script>
+<script defer src="guide.js?v=22" data-page="impact"></script>
 <style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#11151b;--panel:#191e26;--l:#303844;--dim:#94a3b7;--mint:#82ebd5;--on:#163b39;--ink:#e0e8f2}
 body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.55 "Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden}
@@ -200,10 +200,10 @@ const icons={swirl:'◎',spin:'↻',outline:'◯',bloom:'☀',burst:'✺',tone:'
 const centerKeys=['swirl','spin','burst','hatch','speed','stretch','zoom','rgb']
 const defs={
 swirl:{radius:168,aspect:100,turn:135,falloff:1.6},spin:{turn:8,taps:16,dir:'双向'},outline:{width:4,channel:'亮度',threshold:10,soft:20,only:false,color:'#153568'},bloom:{gain:90,spread:22,threshold:55,tint:35,color:'#619eff'},
-burst:{armX:100,armY:100,curveAmt:0,inside:100,outside:100,wave:0,shape:'震荡环',radius:48,ratio:100,angle:0,rough:16,n:24,width:7,color:'#ffffff',glow:0,spread:14,seed:193},
+burst:{core:0,armX:100,armY:100,curveAmt:0,inside:100,outside:100,wave:0,shape:'震荡环',radius:48,ratio:100,angle:0,rough:16,n:24,width:7,color:'#ffffff',glow:0,spread:14,seed:193},
 tone:{light:'#ffffff',dark:'#080b10',lo:26,hi:73,contrast:1,soft:35,pure:false,invert:false,orig:0,alpha:true},
 hatch:{flowInk:true,tip:'双尖',bend:46,sense:'顺时针',bunch:2,dry:26,fray:45,pull:12,arms:7,mass:90,radius:70,aspect:100,band:28,style:'轮廓排线',area:'全部',n:2200,width:1.1,wRand:65,min:3,max:33,offset:4,grain:8,angle:0,threshold:15,quality:'高',seed:172,color:'#081323',auto:true,opacity:77,radial:flat,angular:flat},
-speed:{n:48,width:17,extend:false,wRand:78,len:82,min:22,power:1.45,contrast:1.3,hole:true,start:17,scatter:24,phase:0,flow:1,way:'向外',density:70,seed:97,angular:flat,color:'#04091a',auto:true,reverse:false,duo:true,hard:true,fade:16,span:360},
+speed:{tipOut:false,n:48,width:17,extend:false,wRand:78,len:82,min:22,power:1.45,contrast:1.3,hole:true,start:17,scatter:24,phase:0,flow:1,way:'向外',density:70,seed:97,angular:flat,color:'#04091a',auto:true,reverse:false,duo:true,hard:true,fade:16,span:360},
 stretch:{spike:true,len:40,freq:460,random:80,dir:'向外',threshold:12,quality:'高',seed:47,angular:flat},
 zoom:{strength:26,taps:16,dir:'向外',inner:15},
 motion:{strength:24,taps:16,angle:0,dir:'双向'},
@@ -318,7 +318,7 @@ function drawCross(g,l,x,y,u){
  }
  if(l.shape==='爆点柔光'){
   const grad=g.createRadialGradient(0,0,0,0,0,535)
-  for(const [d,alpha] of [[0,'ff'],[.11,'62'],[.24,'55'],[.51,'1e'],[1,'00']])grad.addColorStop(d,col+alpha)
+  if(l.core){grad.addColorStop(0,col);grad.addColorStop(l.core/100,col);grad.addColorStop(1,col+'00')}else for(const [d,alpha] of [[0,'ff'],[.11,'62'],[.24,'55'],[.51,'1e'],[1,'00']])grad.addColorStop(d,col+alpha)
   g.fillStyle=grad;g.globalAlpha=Math.min(1,w);g.fillRect(-535,-535,1070,1070)
   for(let i=0;i<l.n;i++)ray(r()*tau,5,130+r()*380,6,30+p*r()*72,.012)
  }else if(l.shape==='扇束排线'){
@@ -796,10 +796,34 @@ function referenceLook(j){
  tone('#001021',white,19,49,0,true);rays(230,8,blue,33,75,{opacity:63});zoom(36);shape('破碎星爆',115,white,{n:62,width:22,rough:64,protect:81,glow:11})
  for(let radius of [29,43,67])ring(radius,white,{ratio:134,rough:26,width:radius===67?29:11,glow:12,seed:radius})
  rays(112,4,white,21,46);rays(24,29,white,48,25);rgb(2);break
- case 6:
- tone('#3c1d10','#fffae8',23,66);rays(120,12,brown,27,58,{opacity:40});zoom(49)
- shape('破碎星爆',119,brown,{n:6,width:9,rough:46,angle:26});ring(88,brown,{ratio:84,rough:17,width:16,opacity:69});ring(36,brown,{ratio:62,width:4})
- shape('破碎星爆',21,'#a2511b',{n:125,width:71,rough:18,ratio:68});rays(9,49,brown,0,21);shape('星屑',46,brown,{n:12,width:28,rough:60});break
+ case 6:{
+ const mist=(radius,color,ratio,core,o)=>shape('爆点柔光',radius,color,{ratio,core,n:1,width:10,...o})
+ const blur=strength=>layer('blur',{strength})
+ const streak=(phase,span,n,width,start,scatter,seed,o)=>rays(n,width,'#150b07',start,scatter,{phase,span,seed,extend:true,len:65,power:1,min:70,wRand:58,...o})
+ tone('#9c928d','#fffbee',12,80)
+ mist(162,'#fffdf3',91,36,{customName:'暖白光场',opacity:97})
+ streak(0,360,254,26,21,90,87,{color:'#86431f',angular:[[0,1],[.37,1],[.43,.45],[.57,.31],[.64,1],[1,1]],opacity:51,duo:false,fade:0,fx:[blur(3)]})
+ streak(0,360,176,13,20,74,62,{color:'#fffef5',opacity:69,angular:[[0,1],[.39,1],[.44,.23],[.57,.24],[.63,1],[1,1]],fx:[blur(2)]})
+ streak(151,45,37,32,24,77,19,{color:'#84401a',opacity:53,fx:[blur(4)]})
+ mist(63,'#fff7be',77,27,{blend:'加法',opacity:62})
+ mist(52,'#ffffff',79,49,{opacity:98})
+ ring(132,'#28150d',{ratio:62,rough:6,n:7,width:29,inside:96,outside:130,fx:[layer('stretch',{len:32,freq:310,dir:'双向',random:100}),blur(1.8)],customName:'外围墨环'})
+ streak(0,360,88,15,48,64,52,{color:'#fffefa',opacity:63,angular:[[0,1],[.42,1],[.44,.16],[.58,.16],[.61,1],[1,1]]})
+ streak(175,72,89,6,62,12,474,{tipOut:true,len:26,extend:false,duo:false,fade:80,color:'#fffcee',wRand:71,fx:[blur(.45)]})
+ for(const [a,b,n,w,s,d,k] of [[-142,17,22,57,51,66,42],[-75,15,17,43,32,48,54],[38,18,24,79,29,50,85],[104,16,24,55,41,56,74],[133,8,6,14,15,82,55]])streak(a,b,n,w,s,d,k)
+ streak(0,360,103,4,54,68,98,{color:'#fffdf4',opacity:96})
+ ring(37,'#924919',{ratio:56,rough:3,n:10,width:2,inside:102,outside:110,fx:[layer('stretch',{len:8,freq:459,dir:'双向',random:97}),blur(.42)],customName:'细齿内环'})
+ for(const [a,b,n,s,k] of [[-103,6,6,27,77],[-78,9,6,27,12],[9,7,5,16,69],[82,6,5,20,96],[150,11,5,13,39],[-46,3,3,27,19]])streak(a,b,n,4,s-4,11,k,{tipOut:true,duo:false,fade:87,len:39,extend:false,color:'#572505',wRand:80})
+ for(const [angle,armX,armY] of [[40,99,6],[108,80,5]])shape('十字星',109,'#321104',{angle,armX,armY,curveAmt:5,fx:[blur(.36)]})
+ shape('破碎星爆',24,'#321104',{n:159,width:79,rough:12,ratio:55,angle:-9,seed:3,fx:[blur(.36)]})
+ for(const [X,Y,size,ratio,angle] of [[47.8,24.9,7,88,8],[60.7,14.8,6,41,-10],[50.4,32.5,4,52,-14],[57.5,20,2,42,-31],[80.4,25.1,3,52,28],[82.8,30.9,6,59,10],[85.4,34.9,2,66,-4],[69.6,70.7,20,43,-5],[75.3,71.6,5,34,-12]]){
+ shape('十字星',size,'#3a1708',{link:false,x:X,y:Y,ratio,angle,curveAmt:-18,fx:[blur(.56)]})
+ }
+ mist(87,'#96451b',84,6,{blend:'滤色',customName:'琥珀渐变'})
+ mist(86,'#a14a1c',78,10,{link:false,x:65,y:58,blend:'滤色',opacity:64,customName:'下沿暖光'})
+ break
+ }
+
  case 7:
  tone('#070512','#c5daff',24,88,0,true);rays(235,14,'#b4cdff',5,51,{phase:-90,span:167});zoom(58)
  shape('破碎星爆',119,white,{n:76,width:37,rough:56,ratio:80,glow:22})
@@ -832,7 +856,7 @@ function make(j){
   8:[[1,2,'晶面主光'],[3,4,'晶面切口']],
   9:[[2,3,'暗场压光'],[4,6,'人物补光'],[7,11,'刀刃反光'],[12,14,'侧逆光'],[15,16,'斜向排线'],[17,18,'上沿掠光'],[19,21,'下沿掠光'],[23,24,'眼部光晕'],[27,28,'眼部高光'],[29,31,'刀口高光'],[32,34,'十字星芒']],
   10:[[4,6,'震荡环'],[7,8,'尖头速度线']],
-  11:[[4,5,'震荡环']],
+  11:[[1,6,'暖白放射'],[7,9,'外围墨环'],[10,15,'四向线束'],[17,22,'内圈细线'],[23,25,'星核交叉'],[26,34,'星芒点缀'],[35,36,'琥珀染色']],
   13:[[1,2,'径向拖影'],[3,4,'尖头速度线']],
   15:[[2,4,'枪口爆点'],[5,6,'爆点柔化'],[8,24,'尖头速度线']]
  }
@@ -943,10 +967,10 @@ function speed(g,l,W,H,x,y,U,time){
  let px=x+dx*start,py=y+dy*start
  if(!l.duo&&l.fade>0){
  let grad=g.createLinearGradient(px,py,px+length*dx,py+length*dy)
- grad.addColorStop(0,color);grad.addColorStop(1-l.fade*.01,color);grad.addColorStop(1,color+'00');g.fillStyle=grad}
+ if(l.tipOut){grad.addColorStop(0,color+'00');grad.addColorStop(.18,color)}else grad.addColorStop(0,color);grad.addColorStop(l.tipOut?Math.max(.18,1-l.fade*.01):1-l.fade*.01,color);grad.addColorStop(1,color+'00');g.fillStyle=grad}
  g.globalAlpha=l.duo?1:v
  if(l.duo&&s>envelope)continue
- path(g,px,py,dx,dy,length,width*(l.duo?v:1),l.power)
+ if(l.tipOut)path(g,px+length*dx,py+length*dy,-dx,-dy,length,width*(l.duo?v:1),l.power);else path(g,px,py,dx,dy,length,width*(l.duo?v:1),l.power)
  }
  g.globalAlpha=1
 }
@@ -1427,9 +1451,9 @@ swirl:['旋涡参数',['turn','扭曲角度 °',-720,720],['radius','范围 %',1
 spin:['旋转参数',['turn','拖影角度 °',-180,180,.1],['taps','采样数',2,64],['dir','方向',['双向','单向']]],
 outline:['轮廓参数',['channel','提取依据',['亮度','透明度']],['width','线宽',1,32,.1],['threshold','阈值 %',0,100],['soft','柔和度 %',0,100],['only','仅提取轮廓'],['color','描边颜色']],
 bloom:['辉光参数',['gain','强度 %',0,300],['spread','扩散范围',1,120],['threshold','亮度阈值 %',0,100],['tint','染色 %',0,100],['color','辉光颜色']],
-burst:['造型参数',['armX','水平臂长 %',1,350],['armY','垂直臂长 %',1,350],['curveAmt','内弧饱满度',-30,48],['inside','内缘尖刺 %',0,250],['outside','外缘尖刺 %',0,250],['wave','环形起伏 %',0,40],['shape','形状',['震荡环','破碎星爆','十字星','星屑','斜切','虹彩震环','棱镜光束','断裂震环','白核尖刺','余光线簇','冲击主光',...crossShapes,...slashShapes,...gemShapes]],['radius','半径 %',1,250],['ratio','横向比例 %',10,300],['gap','开口 %',0,99],['fringe','边缘色散',0,30,.1],['angle','旋转 °',-180,180],['rough','错落 %',0,100],['n','分段数量',1,180],['width','厚度',1,100],['color','颜色'],['glow','辉光',0,90],['spread','辉光范围',1,60],['seed','随机种子',0,99999]],
+burst:['造型参数',['core','光芯半径 %',0,99],['armX','水平臂长 %',1,350],['armY','垂直臂长 %',1,350],['curveAmt','内弧饱满度',-30,48],['inside','内缘尖刺 %',0,250],['outside','外缘尖刺 %',0,250],['wave','环形起伏 %',0,40],['shape','形状',['震荡环','破碎星爆','十字星','星屑','斜切','虹彩震环','棱镜光束','断裂震环','白核尖刺','余光线簇','冲击主光',...crossShapes,...slashShapes,...gemShapes]],['radius','半径 %',1,250],['ratio','横向比例 %',10,300],['gap','开口 %',0,99],['fringe','边缘色散',0,30,.1],['angle','旋转 °',-180,180],['rough','错落 %',0,100],['n','分段数量',1,180],['width','厚度',1,100],['color','颜色'],['glow','辉光',0,90],['spread','辉光范围',1,60],['seed','随机种子',0,99999]],
 tone:['亮暗映射',['light','亮部颜色'],['dark','暗部颜色'],['invert','颜色反相'],['lo','亮度下限',0,100],['hi','亮度上限',0,100],['contrast','对比度',.1,6,.05],['soft','过渡柔和度',0,100],['pure','纯双色'],['orig','保留原色 %',0,100],['alpha','保留透明度']],
-speed:['速度线形状',['n','线数',1,2400],['width','线宽',.1,180,.1],['wRand','宽度随机 %',0,100],['extend','延伸到边缘'],['len','长度 %',1,240],['min','最短占比 %',1,100],['density','长度密度',0,100],['power','尖锐程度',.2,4,.05],['contrast','对比度',.1,5,.05],['hole','中心留空'],['start','尖端起始半径',0,150],['scatter','尖端错落范围',0,160],['seed','随机种子',0,99999],
+speed:['速度线形状',['tipOut','尖端朝外'],['n','线数',1,2400],['width','线宽',.1,180,.1],['wRand','宽度随机 %',0,100],['extend','延伸到边缘'],['len','长度 %',1,240],['min','最短占比 %',1,100],['density','长度密度',0,100],['power','尖锐程度',.2,4,.05],['contrast','对比度',.1,5,.05],['hole','中心留空'],['start','尖端起始半径',0,150],['scatter','尖端错落范围',0,160],['seed','随机种子',0,99999],
 '分布与动画',['phase','相位 °',-180,180],['span','覆盖角度 °',1,360],['flow','流速',0,8,.05],['way','流向',['向外','向内']],['angular','环向强度分布'],
 '线条外观',['auto','跟随双色'],['color','线条颜色'],['reverse','线条颜色反转'],['duo','纯双色轮廓'],['hard','硬边轮廓'],['fade','尾部淡出 %',0,100]],
 hatch:['布线方式',['style','排线类型',['轮廓排线','径向排线','平行排线','弧形排线','旋涡笔触']],['arms','旋臂数量',2,32],['mass','旋臂宽度 %',5,240],['tip','笔触形状',['双尖','单尖','宽头收尾','旧版']],['flowInk','顺势飞白'],['bend','弯曲角度 °',0,360],['sense','旋转方向',['顺时针','逆时针']],['pull','径向收束 %',0,100],['bunch','副笔触数量',0,12],['dry','飞白 %',0,100],['fray','轮廓扰动 %',0,100],['radius','半径 %',1,300],['aspect','横向比例 %',10,300],['band','分布宽度 %',0,300],['area','区域分布',['全部','暗部','亮部','轮廓','非透明']],['n','线数',1,24000],['width','线宽',.1,20,.1],['wRand','宽度随机 %',0,100],['min','最小长度',0,500],['max','最大长度',1,650],['offset','最大偏移',0,150],['angle','方向 °',-180,180],['grain','角度随机 °',0,180],['seed','随机种子',0,99999],['auto','跟随双色'],['color','线条颜色'],'轮廓采样',['quality','查找质量',qualities],['threshold','轮廓阈值',0,100],['radial','径向密度曲线'],['angular','环向密度曲线']],
@@ -2244,6 +2268,7 @@ function panel(top=true){
  if(typeof s==='string'){if(!['弧形排线','旋涡笔触'].includes(l.style)||s!=='轮廓采样')el('h3',p,s);continue}
  let key=s[0]
  if(key==='shape'&&l.k==='burst')continue
+ if(key==='core'&&l.shape!=='爆点柔光')continue
  if(['armX','armY','curveAmt'].includes(key)&&l.shape!=='十字星')continue
  if(['inside','outside','wave'].includes(key)&&l.shape!=='震荡环')continue
  if(l.shape==='十字星'&&['rough','n','width','seed'].includes(key))continue
@@ -2323,14 +2348,14 @@ async function loadImage(file){
 }
 $('import').onclick=()=>$('file').click()
 $('file').onchange=e=>{importFrames(e.target.files);e.target.value=''}
-$('example').onclick=()=>{const i=[5,6,7,8,9,14,15,16,17,18,19].includes(state.look)?state.look:4,d=sampleFor(i);use(d.source,d.name);selectLook(i,false)}
+$('example').onclick=()=>{const i=[5,6,7,8,9,11,14,15,16,17,18,19].includes(state.look)?state.look:4,d=sampleFor(i);use(d.source,d.name);selectLook(i,false)}
 window.addEventListener('paste',e=>{if(!busy&&e.clipboardData.files.length)loadImage(e.clipboardData.files[0])})
 window.ondragover=e=>{e.preventDefault();$('drop').hidden=false}
 window.ondragleave=e=>{if(!e.relatedTarget)$('drop').hidden=true}
 window.ondrop=e=>{e.preventDefault();$('drop').hidden=true;if(e.dataTransfer.files.length)importFrames(e.dataTransfer.files)}
 const demoImages=new Map()
 function sampleFor(i){
- const key=i>=16?5:i===9?9:i===15?15:i===8?8:i===7?7:i===14?14:i===5?5:i===6?6:0
+ const key=i===11?14:i>=16?5:i===9?9:i===15?15:i===8?8:i===7?7:i===14?14:i===5?5:i===6?6:0
  if(!demoImages.has(key)){
   let c
   if(key===8){
@@ -2566,9 +2591,10 @@ function validate(s){
   if(l.fringe===undefined)l.fringe=0
  }
  let temp=layer(l.k)
+ if(l.k==='speed'&&l.tipOut===undefined)l.tipOut=false
  if(l.k==='hatch'&&l.flowInk===undefined)l.flowInk=!['旋涡笔触','弧形排线'].includes(l.style)
  if(l.k==='hatch')for(const key of ['arms','mass','tip','bend','sense','pull','bunch','dry','fray'])if(l[key]===undefined)l[key]=key==='tip'&&l.style==='弧形排线'?'旧版':temp[key]
- for(const key of ['armX','armY','curveAmt','inside','outside','wave','radius','aspect','band'])if(key in temp&&l[key]===undefined&&(l.k==='hatch'||(l.k==='burst'&&key!=='radius')))l[key]=temp[key]
+ for(const key of ['core','armX','armY','curveAmt','inside','outside','wave','radius','aspect','band'])if(key in temp&&l[key]===undefined&&(l.k==='hatch'||(l.k==='burst'&&key!=='radius')))l[key]=temp[key]
  for(let k in temp)if(typeof l[k]!==typeof temp[k])throw Error()
  num(l.x,0,100);num(l.y,0,100);num(l.opacity,0,100);num(l.protect,0,150)
  for(let item of scheme[l.k])if(Array.isArray(item)){
@@ -2692,7 +2718,7 @@ function thumbnails(){
   schedule()
  },{root:$('looks')})
  for(let i=0;i<looks.length;i++){
-  const b=btn($('looks'),'',()=>selectLook(i)),square=[6,14].includes(i)
+  const b=btn($('looks'),'',()=>selectLook(i)),square=[6,11,14].includes(i)
   b.dataset.look=i
   const pic=cv(square?120:240,120)
   if(square)pic.style.objectFit='contain'
@@ -2727,7 +2753,7 @@ $('looks').onwheel=e=>{if(e.deltaY){e.preventDefault();$('looks').scrollLeft+=e.
  try{await img.decode();ctx(shot).drawImage(img,0,0)}catch{ctx(shot).drawImage(sampleFor(4).source,0,0,988,460)}
  await Promise.all([ready,portraitReady])
  demoImages.set(15,{source:shot,name:'枪口对峙 · 示例'})
- thumbnails();gallery('全部');for(let k=16;k<20;k++)$('looks').children[k].style.order=String(k-23);$('looks').children[9].style.order='-3';$('looks').children[15].style.order='-2';$('looks').children[8].style.order='-1';storeFrame();cells=Array.from({length:state.frames},(_,i)=>i<15?{...cells[0],...sampleFor(i+5),s:make(i+5)}:cells[0]);pick(3);sel=1;activeLocal=null;sync();historyButtons();new ResizeObserver(fit).observe(stage)
+ thumbnails();gallery('全部');$('looks').children[11].style.order='-8';for(let k=16;k<20;k++)$('looks').children[k].style.order=String(k-23);$('looks').children[9].style.order='-3';$('looks').children[15].style.order='-2';$('looks').children[8].style.order='-1';storeFrame();cells=Array.from({length:state.frames},(_,i)=>i<15?{...cells[0],...sampleFor(i+5),s:make(i+5)}:cells[0]);pick(3);sel=1;activeLocal=null;sync();historyButtons();new ResizeObserver(fit).observe(stage)
 if(parent!==window)send({type:'fx:ready'})
 })()
 </script></body></html>

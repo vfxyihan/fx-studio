@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>纹光 · 黑白闪</title>
-<script defer src="guide.js?v=17" data-page="impact"></script>
+<script defer src="guide.js?v=18" data-page="impact"></script>
 <style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#11151b;--panel:#191e26;--l:#303844;--dim:#94a3b7;--mint:#82ebd5;--on:#163b39;--ink:#e0e8f2}
 body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.55 "Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden}
@@ -1363,9 +1363,10 @@ function record(k=''){if(playing)pause()
 function restore(pop,push){
  if(!pop.length)return
  const painting=mode==='mask',previousFrame=frame
- const keepSelection=chosen.size>1&&selectionIsSolo()
+ const moving=mode==='pin'&&multiPin()
+ const picked=chosen.size>1?new Set(Array.from(chosen,layerKey)):null
  const visible=soloLayers&&new Set(Array.from(soloLayers,layerKey))
- const active=visible&&current()&&layerKey(current())
+ const active=current()&&layerKey(current())
  pause();push.push(snapshot())
  const [list,i,fps]=pop.pop()
  cells=list;marked.clear();$('strip').replaceChildren();pick(i,fps)
@@ -1373,9 +1374,16 @@ function restore(pop,push){
   const kept=state.layers.filter(l=>visible.has(layerKey(l)))
   if(kept.length){
    soloLayers=new Set(kept)
-   if(keepSelection){chosen=new Set(kept);anchor=kept[0]}
+
    const index=state.layers.findIndex(l=>layerKey(l)===active)
    sel=index>=0?index:state.layers.indexOf(kept[0])
+  }
+ }
+ if(picked&&i===previousFrame){
+  const items=state.layers.filter(l=>picked.has(layerKey(l)))
+  const target=items.find(l=>layerKey(l)===active)
+  if(target){chosen=new Set(items);anchor=items[0];sel=state.layers.indexOf(target)
+   if(moving&&items.length>1&&movableCenters().length)mode='pin'
   }
  }
  if(painting&&!emptyStack())mode='mask'
@@ -1488,6 +1496,29 @@ function sortable(row,box,list,index,done){
  }
 }
 let activeLocal=null,pinTarget=null
+function movableCenters(){
+ return state.layers.filter(l=>chosen.has(l)&&((centerKeys.includes(l.k)&&!['侧影拖墨','单侧轮廓光'].includes(l.shape))||l.protect))
+}
+function multiPin(){return chosen.size>1&&!pinTarget}
+function moveCenters(d,b,e){
+ const pts=d.points
+ const delta=(axis,offset)=>{
+  const values=pts.map(p=>p[axis])
+  return Math.max(-Math.min(...values),Math.min(100-Math.max(...values),Math.round(offset*10)/10))
+ }
+ const dx=delta('x',(e.clientX-d[1])*100/b.width),dy=delta('y',(e.clientY-d[2])*100/b.height)
+ if(!d.started){
+  if(!dx&&!dy)return
+  record();d.started=true
+ }
+ for(const p of pts){
+  const l=p.layer
+  if(!dx&&!dy){Object.assign(l,p.original);continue}
+  l.link=false
+  l.x=Math.min(100,Math.max(0,+(p.x+dx).toFixed(8)))
+  l.y=Math.min(100,Math.max(0,+(p.y+dy).toFixed(8)))
+ }
+}
 function targetCenter(){
  const l=current()
  if(!pinTarget)return l.link?state:l
@@ -1612,7 +1643,7 @@ function folderRow(box,l,i){
  fold.title='折叠或展开'
  const label=el('b',bar,l.groupName||'组')
  label.title='点选整组，双击改名'
- label.onclick=()=>{chosen=new Set(items);anchor=l;sel=i;updateChosen();panel();overlay()}
+ label.onclick=()=>{mode='view';chosen=new Set(items);anchor=l;sel=i;updateChosen();panel();overlay()}
  label.ondblclick=()=>renameEffect(i,true)
  el('small',bar,items.length+' 层')
  btn(bar,'改名',()=>renameEffect(i,true))
@@ -1766,7 +1797,10 @@ function panel(top=true){
  let p=panelBox,y=p.scrollTop,l=current(),h=$('ph');p.replaceChildren();h.replaceChildren()
  if(mode!=='pin')pinTarget=null
  if(pinTarget&&pinTarget!==l&&pinTarget!==(l.fx?.includes(activeLocal)?activeLocal:l.fx?.[0])){pinTarget=null;mode='view'}
- $('pin').textContent=mode==='pin'?'完成拖动':l.link?'拖动全局中心':'拖动本层中心'
+ const multi=multiPin(),count=multi?movableCenters().length:0
+ $('pin').disabled=multi&&!count
+ $('pin').title=multi?(count?'在画布任意位置拖动，保留相对位置。移动的层会取消全局联动。':'所选层没有可移动的中心'):'在画布上定位中心'
+ $('pin').textContent=mode==='pin'?'完成拖动':multi?(count?'拖动选中中心（'+count+'）':'无可移动中心'):l.link?'拖动全局中心':'拖动本层中心'
  $('mask').classList.toggle('on',mode==='mask');$('pin').classList.toggle('on',mode==='pin')
  if(mode==='mask'){
  el('h2',h,'局部遮罩');el('i',h);btn(h,'完成',()=>{mode='view';panel();overlay()},'on')
@@ -1952,6 +1986,16 @@ function overlay(){
  let w=over.width=Math.max(1,paper.clientWidth),h=over.height=Math.max(1,paper.clientHeight),g=ctx(over)
  over.style.cursor=mode==='view'?'grab':'crosshair'
  if(mode==='mask'&&showMask){let a=maskCanvas(w,h);g.drawImage(a,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#20ecb97f';g.fillRect(0,0,w,h)}
+ if(mode==='pin'&&multiPin()){
+  const points=movableCenters().map(l=>pos(l))
+  if(!points.length)return
+  const xs=points.map(p=>p[0]*w/100),ys=points.map(p=>p[1]*h/100)
+  const left=Math.min(...xs),top=Math.min(...ys),right=Math.max(...xs),bottom=Math.max(...ys)
+  g.save();g.strokeStyle='#75ffe0';g.lineWidth=1.5;g.shadowBlur=3;g.shadowColor='#000'
+  g.setLineDash([5,4]);g.strokeRect(left-9,top-9,right-left+18,bottom-top+18);g.setLineDash([])
+  xs.forEach((x,i)=>{g.beginPath();g.arc(x,ys[i],5,0,tau);g.stroke()})
+  g.restore();return
+ }
  if(mode==='pin'){let t=targetCenter(),[x,y]=pinTarget&&t.link?pos(current()):[t.x,t.y];g.translate(x*w/100,y*h/100);g.lineWidth=2;g.strokeStyle='#75ffe0';g.shadowColor='#000';g.shadowBlur=4;g.beginPath();g.arc(0,0,10,0,tau);g.moveTo(-17,0);g.lineTo(17,0);g.moveTo(0,-17);g.lineTo(0,17);g.stroke()}
 }
 function beginPaint(){
@@ -1960,14 +2004,30 @@ function beginPaint(){
  say('在中间画面拖动画笔，右键擦除，Esc 完成')
 }
 function switchMode(m){mode=mode===m?'view':m;panel();overlay()}
-$('mask').onclick=()=>switchMode('mask');$('pin').onclick=()=>switchMode('pin')
+$('mask').onclick=()=>switchMode('mask');$('pin').onclick=()=>{
+ if(mode!=='pin'&&chosen.size>1){
+  if(playing)pause()
+  pinTarget=null
+  const skipped=chosen.size-movableCenters().length
+  say('在画面上拖动，移动后取消所选层的全局联动'+(skipped?'，跳过 '+skipped+' 个无中心层':''))
+ }
+ switchMode('pin')
+}
 let drag=null
 over.onpointerdown=e=>{
  let m=e.button===1?'view':mode
  if(m==='mask'&&!brushOpacity){say('不透明度为 0，请先提高不透明度');return}
- if(m!=='view')record()
+ const groupMove=m==='pin'&&multiPin()
+ if(m!=='view'&&!groupMove)record()
  if(m==='mask'){if(state.maskMode==='全部'&&current().mask==='全部')current().mask='仅涂抹区';state.strokes.push({e:erase||e.button===2,r:brush/over.width,opacity:brushOpacity,hardness:brushHardness,pts:[]})}
- drag=[m,e.clientX,e.clientY,...pan];over.setPointerCapture(e.pointerId);over.onpointermove(e)
+ drag=[m,e.clientX,e.clientY,...pan]
+ if(groupMove){
+  drag.points=movableCenters().map(layer=>{
+   const [x,y]=pos(layer)
+   return {layer,x,y,original:{link:layer.link,x:layer.x,y:layer.y}}
+  })
+ }
+ over.setPointerCapture(e.pointerId);over.onpointermove(e)
 }
 over.oncontextmenu=e=>e.preventDefault()
 over.onpointermove=e=>{
@@ -1978,7 +2038,8 @@ over.onpointermove=e=>{
  if(!drag)return
  let b=over.getBoundingClientRect(),x=cl((e.clientX-b.left)/b.width),y=cl((e.clientY-b.top)/b.height)
  if(drag[0]==='view'){pan=[drag[3]+e.clientX-drag[1],drag[4]+e.clientY-drag[2]];fit();return}
- if(drag[0]==='pin'){let l=targetCenter();if(pinTarget)l.link=false;l.x=+(x*100).toFixed(1);l.y=+(y*100).toFixed(1)}
+ if(drag.points)moveCenters(drag,b,e)
+ else if(drag[0]==='pin'){let l=targetCenter();if(pinTarget)l.link=false;l.x=+(x*100).toFixed(1);l.y=+(y*100).toFixed(1)}
  else state.strokes.at(-1).pts.push(x,y)
  overlay();request()
 }
@@ -2057,6 +2118,7 @@ document.onkeydown=e=>{
   e.preventDefault();if(e.shiftKey)unpackLayers();else packLayers();return
  }
  if(e.key==='F2'&&!busy&&!$('modal').open&&!e.target.matches('input,textarea,select')){e.preventDefault();renameEffect(sel);return}
+ if(e.key==='Escape'&&mode==='pin'){e.preventDefault();switchMode('pin');return}
  if(e.key==='Escape'&&mode==='mask'&&!$('modal').open){e.preventDefault();switchMode('mask');return}
  if(e.key==='Escape'&&soloLayers&&!$('modal').open){e.preventDefault();setSolo(-1);return}
  if(busy||$('modal').open||e.target.matches('input[type=number],select'))return

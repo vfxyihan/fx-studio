@@ -2156,7 +2156,7 @@ init()
  ['圆形法阵提取','拟合椭圆，展平并提取法阵','magic-circle.html?v=16','M26 14a12 12 0 1 1-24 0a12 12 0 1 1 24 0M14 4L23 19H5Z M14 24L5 9H23Z'],
  ['精灵图生成','多图合并、动画预览与视频抽帧','sprites.html?v=16','M3 3H12V12H3Z M16 3H25V12H16Z M3 16H12V25H3Z M17 16L25 20.5L17 25Z'],
  ['一键遮罩','黑白遮罩、Sobel 边缘与 Alpha 输出','mask-tool.html?v=16','M25 14a11 11 0 1 1-22 0a11 11 0 1 1 22 0 M14 3V25M18 5V23M22 7V21'],
- ['黑白闪','逐帧编辑、15 套风格预设与序列帧导出','impact.html?v=20261223-6','M17 1L4 16H12L10 27L25 10H16Z'],
+ ['黑白闪','逐帧编辑、16 套风格预设与序列帧导出','impact.html?v=20261224-1','M17 1L4 16H12L10 27L25 10H16Z'],
  ['贴图空间优化','统一裁剪、黑底识别与批量缩放','optimize.html?v=16','M4 10V4H10M18 4H24V10M24 18V24H18M10 24H4V18M9 9H19V19H9Z'],
  ['FlowMap 绘制','自由画笔、贝塞尔曲线与 RG 导出','flow.html?v=16','M2 8Q8 2 14 8T26 8M2 15Q8 9 14 15T26 15M2 22Q8 16 14 22T26 22'],
  ['贴图换色','渐变映射、局部替换与多方案对比','color.html?v=16','M14 3A11 11 0 1 0 14 25Q21 25 17 19Q15 15 22 15Q28 15 24 8Q20 3 14 3ZM8 12H10M12 8H14M17 9H19M9 17H11'],
@@ -2271,6 +2271,9 @@ init()
 </script><dialog id="fxNews" aria-labelledby="fxNewsTitle"><div class="newsTop"><h2 id="fxNewsTitle">更新日志</h2><button type="button" aria-label="关闭更新日志" autofocus>×</button></div><div id="newsList"></div></dialog><script>
 ;(()=>{
  const releases=[
+ ['2026-12-24',[
+ ['新增','黑白闪 · 枪口爆闪','参考预设新增枪口对峙示例，可分层调整爆白、放射光束和径向模糊，也可套用到自己的底图。']
+ ]],
  ['2026-12-23',[
  ['优化','黑白闪 · 形状选择','26 个形状按 6 类展示。选中冲击造型层，点击「换形状」查看缩略图，也可在参数面板切换同类样式。'],
  ['新增','震环控制','四种震环都可调节开口、椭圆宽高比、边缘起伏和色散。'],
@@ -2302,7 +2305,7 @@ init()
  ['2026-12-18',[['新增','噪波生成器','可从水纹、焦散等预设开始制作，导出循环序列帧图集。']]]
  ]
  const box=document.getElementById('fxNews'), list=document.getElementById('newsList')
- const buttons=document.querySelectorAll('.fxNewsBtn'),key='fxStudio.news.seen',version='2026-12-23.6'
+ const buttons=document.querySelectorAll('.fxNewsBtn'),key='fxStudio.news.seen',version='2026-12-24.1'
  function badge(){let fresh=true;try{fresh=localStorage.getItem(key)!==version}catch{}
  buttons.forEach(b=>{b.classList.toggle('fresh',fresh);b.setAttribute('aria-label',fresh?'更新日志，有新内容':'更新日志')})}
  function node(parent,tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n}

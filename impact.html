@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>纹光 · 黑白闪</title>
-<script defer src="guide.js?v=22" data-page="impact"></script>
+<script defer src="guide.js?v=23" data-page="impact"></script>
 <style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#11151b;--panel:#191e26;--l:#303844;--dim:#94a3b7;--mint:#82ebd5;--on:#163b39;--ink:#e0e8f2}
 body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.55 "Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden}
@@ -212,7 +212,9 @@ rgb:{strength:4,angle:0,radial:false},
 detail:{sharp:30,noise:3,seed:57}
 }
 function layer(k,v={}){return clone({...(k==='burst'?{gap:v.shape==='断裂震环'?43:0,fringe:0}:{}),k,on:true,x:50,y:50,link:true,opacity:100,blend:'正常',mask:'全部',protect:0,...defs[k],...v})}
-const looks=['银白残影','高调爆白','偏心突袭','赤青裂闪','冰蓝冲击','白核震环','鎏金虹爆','墨刃横切','棱镜碎星','蓝电掠影','苍蓝回响','琥珀星闪','极昼升爆','银灰残锋','交叉极闪','枪口爆闪','冷辉星震','反相星痕','回旋飞白','极昼震纹']
+const looks=['银白残影','高调爆白','偏心突袭','赤青裂闪','冰蓝冲击','白核震环','鎏金虹爆','墨刃横切','棱镜碎星','蓝电掠影',null,'琥珀星闪',null,'银灰残锋','交叉极闪','枪口爆闪','冷辉星震','反相星痕','回旋飞白','极昼震纹']
+// Preserve saved project IDs when a preset is retired.
+const lookIds=looks.flatMap((name,i)=>name?[i]:[]),demoIds=lookIds.filter(i=>i>=5)
 
 function prism(g,l){
  const R=l.radius*3.6,w=l.width,p=l.rough/100,r=rng(l.seed),n=l.n
@@ -792,10 +794,6 @@ function referenceLook(j){
  break
 
  }
- case 5:
- tone('#001021',white,19,49,0,true);rays(230,8,blue,33,75,{opacity:63});zoom(36);shape('破碎星爆',115,white,{n:62,width:22,rough:64,protect:81,glow:11})
- for(let radius of [29,43,67])ring(radius,white,{ratio:134,rough:26,width:radius===67?29:11,glow:12,seed:radius})
- rays(112,4,white,21,46);rays(24,29,white,48,25);rgb(2);break
  case 6:{
  const mist=(radius,color,ratio,core,o)=>shape('爆点柔光',radius,color,{ratio,core,n:1,width:10,...o})
  const blur=strength=>layer('blur',{strength})
@@ -824,10 +822,6 @@ function referenceLook(j){
  break
  }
 
- case 7:
- tone('#070512','#c5daff',24,88,0,true);rays(235,14,'#b4cdff',5,51,{phase:-90,span:167});zoom(58)
- shape('破碎星爆',119,white,{n:76,width:37,rough:56,ratio:80,glow:22})
- rays(105,5,black,43,49);shape('十字星',65,white,{ratio:258});rgb(6);break
  case 9:
  tone(black,white,0,100)
  shape('爆点柔光',100,white,{n:84,width:9,rough:65,blend:'加法'})
@@ -855,7 +849,6 @@ function make(j){
   7:[[3,4,'墨刃切面'],[5,6,'刀锋排线'],[8,9,'人物轮廓']],
   8:[[1,2,'晶面主光'],[3,4,'晶面切口']],
   9:[[2,3,'暗场压光'],[4,6,'人物补光'],[7,11,'刀刃反光'],[12,14,'侧逆光'],[15,16,'斜向排线'],[17,18,'上沿掠光'],[19,21,'下沿掠光'],[23,24,'眼部光晕'],[27,28,'眼部高光'],[29,31,'刀口高光'],[32,34,'十字星芒']],
-  10:[[4,6,'震荡环'],[7,8,'尖头速度线']],
   11:[[1,6,'暖白放射'],[7,9,'外围墨环'],[10,15,'四向线束'],[17,22,'内圈细线'],[23,25,'星核交叉'],[26,34,'星芒点缀'],[35,36,'琥珀染色']],
   13:[[1,2,'径向拖影'],[3,4,'尖头速度线']],
   15:[[2,4,'枪口爆点'],[5,6,'爆点柔化'],[8,24,'尖头速度线']]
@@ -1478,7 +1471,7 @@ categories.forEach(([title,groups],index)=>groups.forEach(([family,names])=>name
 const ringNames=categories[2][1][0][1]
 const isRing=l=>ringNames.includes(l.shape)
 const defaultsByShape=new Map()
-for(let i=5;i<looks.length;i++)for(const l of make(i).layers){
+for(const i of demoIds)for(const l of make(i).layers){
  if(l.k==='burst'&&!defaultsByShape.has(l.shape))defaultsByShape.set(l.shape,l)
 }
 function shapeDefaults(name){
@@ -1787,7 +1780,7 @@ function pasteOne(data){
 $('copyOne').onclick=copyOne
 $('pasteOne').onclick=()=>pasteOne(copiedLayer)
 const fromLook=$('fromLook'),fromLayer=$('fromLayer')
-for(let i of [14,...Array.from({length:14},(_,j)=>j)])fromLook.add(new Option(looks[i],String(i)))
+for(let i of [14,...lookIds.filter(i=>i!==14)])fromLook.add(new Option(looks[i],String(i)))
 fromLook.value='8'
 function listLayers(){
  const s=make(+fromLook.value)
@@ -2413,7 +2406,7 @@ function sync(top=true){state.frames=cells.length;state.fps=+$('fps').value||24;
  g.drawImage(source,(112-source.width*s)/2,(84-source.height*s)/2,source.width*s,source.height*s)
  $('frames').value=state.frames;$('fps').value=state.fps
  $('scrub').max=state.frames-1
- ;[...$('looks').children].forEach((b,i)=>b.classList.toggle('on',i===state.look))
+ ;[...$('looks').children].forEach((b,i)=>b.classList.toggle('on',+b.dataset.look===state.look))
  stack();panel(top);fit();request()
 }
 let view=$('view'),over=$('overlay'),paper=$('paper'),stage=$('stage')
@@ -2579,7 +2572,7 @@ $('save').onclick=()=>download(new Blob([JSON.stringify({version:1,impact:state}
 $('load').onclick=()=>$('data').click()
 function validate(s){
  const num=(x,min,max)=>{if(!Number.isFinite(x)||x<min||x>max)throw Error()}
- num(s.x,0,100);num(s.y,0,100);num(s.frames,1,240);num(s.fps,1,60);num(s.look,-1,looks.length-1)
+ num(s.x,0,100);num(s.y,0,100);num(s.frames,1,240);num(s.fps,1,60);num(s.look,-1,looks.length-1);if(!looks[s.look])s.look=-1
  if(!Number.isInteger(s.frames)||!Array.isArray(s.layers)||!s.layers.length||s.layers.length>120||!opts.includes(s.maskMode))throw Error()
  for(const parent of s.layers){
  if(parent.fx!==undefined&&(!canIsolate(parent)||!Array.isArray(parent.fx)||parent.fx.length>12||parent.fx.some(f=>!f||!Object.hasOwn(localNames,f.k)||f.fx!==undefined)))throw Error()
@@ -2717,7 +2710,7 @@ function thumbnails(){
   }
   schedule()
  },{root:$('looks')})
- for(let i=0;i<looks.length;i++){
+ for(const i of lookIds){
   const b=btn($('looks'),'',()=>selectLook(i)),square=[6,11,14].includes(i)
   b.dataset.look=i
   const pic=cv(square?120:240,120)
@@ -2725,11 +2718,11 @@ function thumbnails(){
   b.append(pic);el('span',b,looks[i]);observer.observe(b)
  }
 }
-const lookFamilies={'全部':looks.map((_,i)=>i),'基础黑白闪':[0,1,2,13],'放射冲击':[5,8,12,14],'角色冲击':[7,9,15],'彩色冲击':[3,4,6,11],'苍蓝回响':[10,16,17,18,19]}
+const lookFamilies={'全部':lookIds,'基础黑白闪':[0,1,2,13],'放射冲击':[5,8,14],'角色冲击':[7,9,15],'彩色冲击':[3,4,6,11],'星芒回旋':[16,17,18,19]}
 for(const [name,ids] of Object.entries(lookFamilies))$('family').add(new Option(name+' · '+ids.length,name))
 function gallery(name){
  $('family').value=name
- Array.from($('looks').children).forEach((b,i)=>b.hidden=!lookFamilies[name].includes(i))
+ Array.from($('looks').children).forEach((b,i)=>b.hidden=!lookFamilies[name].includes(+b.dataset.look))
  $('looks').scrollLeft=0
 }
 $('family').onchange=()=>gallery($('family').value)
@@ -2753,7 +2746,7 @@ $('looks').onwheel=e=>{if(e.deltaY){e.preventDefault();$('looks').scrollLeft+=e.
  try{await img.decode();ctx(shot).drawImage(img,0,0)}catch{ctx(shot).drawImage(sampleFor(4).source,0,0,988,460)}
  await Promise.all([ready,portraitReady])
  demoImages.set(15,{source:shot,name:'枪口对峙 · 示例'})
- thumbnails();gallery('全部');$('looks').children[11].style.order='-8';for(let k=16;k<20;k++)$('looks').children[k].style.order=String(k-23);$('looks').children[9].style.order='-3';$('looks').children[15].style.order='-2';$('looks').children[8].style.order='-1';storeFrame();cells=Array.from({length:state.frames},(_,i)=>i<15?{...cells[0],...sampleFor(i+5),s:make(i+5)}:cells[0]);pick(3);sel=1;activeLocal=null;sync();historyButtons();new ResizeObserver(fit).observe(stage)
+ thumbnails();gallery('全部');[11,16,17,18,19,9,15,8].forEach((id,i)=>$('looks').children[lookIds.indexOf(id)].style.order=String(i-8));storeFrame();cells=Array.from({length:state.frames},(_,i)=>i<demoIds.length?{...cells[0],...sampleFor(demoIds[i]),s:make(demoIds[i])}:cells[0]);pick(3);sel=1;activeLocal=null;sync();historyButtons();new ResizeObserver(fit).observe(stage)
 if(parent!==window)send({type:'fx:ready'})
 })()
 </script></body></html>

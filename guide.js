@@ -37,11 +37,19 @@
     ],
     "impact": [
       "黑白闪 / 双色闪",
-      "给打击瞬间做逐帧变化的高对比闪白、排线和速度线。",
-      "点「导入本帧 / 序列」或「示例」，选中底部的目标帧，再选风格预设。",
-      "按从上到下的顺序调整效果栈。先定亮暗部颜色，再加速度线。用「拖动中心」对准命中点。",
-      "复制当前帧并单独改效果。空格播放，调「停留」和 FPS 后，导出当前帧 PNG、序列帧 ZIP 或拼图 PNG。",
-      "只想改一帧就直接编辑该帧。想让部分帧共用效果，用 Shift 连选，再选「当前栈应用到选中帧」。"
+      "每帧都有自己的底图和效果栈。先做一帧，再复制并调整下一帧。",
+      "选中底部目标帧，点「导入本帧 / 序列」或「示例」。想从零开始，可新建空白帧。",
+      "选风格预设或逐层添加效果。效果从上到下处理，拖动换序会改变画面。试试「蓝电掠影」里的刀刃反光与十字星。",
+      "调整停留和 FPS，按空格预览。可导出当前帧 PNG、序列帧 ZIP 或拼图 PNG。",
+      "只想看几层？按住 Shift 连选或 Ctrl 逐层加选，再点「独显选中」或任一选中层的眼睛。独显只影响预览，导出仍按完整效果栈的启用状态处理。",
+      [
+        ["多层独显与改名","单独点眼睛可逐层加入或移出独显。点击组名选中整组后也能独显。再次点击「退出独显」或按 Esc 恢复完整预览。双击层名、按 F2 或点「改名」修改名称。"],
+        ["打组与解组","点第一层，按住 Shift 点最后一层，按 Ctrl+G 打组。只允许连续且未分组的图层，避免自动换序。点箭头折叠或展开，双击组名改名。选中组内一层，按 Ctrl+Shift+G 解组。"],
+        ["涂抹局部遮罩","在右侧「作用范围」选「仅涂抹区」或「保护涂抹区」，也可点「涂抹遮罩」。在中间画面按住左键画，右键擦除。青色为选区。前者只在选区内生效，没有笔迹时该层不显示。后者只在选区外生效。"],
+        ["软边、撤销与共享选区","画笔和橡皮擦都能调直径、不透明度和硬度。降低硬度可柔化边缘，抬笔后再画会叠加。Ctrl+Z 撤销、Ctrl+Y 重做笔画，保留独显。按 Esc 先完成绘制，再按一次退出独显。同一帧共用选区，清空会影响使用它的所有层。"],
+        ["复制效果与调整中心","用「从预设取单层」把效果加到当前帧，或按 Ctrl+Alt+C 复制本层，切到目标帧按 Ctrl+Alt+V 粘贴。需要单独移动爆点时，取消「跟随全局中心」再拖动本层中心。"],
+        ["批量应用与保存","在底部帧条用 Shift 连选或 Ctrl 多选，再从「更多操作」选「当前栈应用到选中帧」。想保留底图和多帧进度，选「保存工程」。只需复用效果参数时点「存预设」。"]
+      ]
     ],
     "optimize": [
       "贴图空间优化",
@@ -226,6 +234,9 @@
         background:#1b3738;color:#86e6ce;font-weight:600;height:23px;border-radius:7px;font-size:13px}
     #fxGuide .fg-tip{background:#121a23;color:#c0d2e4;padding:12px 14px;border-radius:8px;font-size:13px}
     #fxGuide .fg-tip b{color:#85ddcc;margin-right:9px}
+    #fxGuide .fg-help details{border-top:1px solid #354452;padding:9px 0}
+    #fxGuide .fg-help summary{cursor:pointer;color:#89e7d3;font-weight:600}
+    #fxGuide .fg-help details div{margin-top:6px;color:#d0dbea}
     #fxGuide .fg-extra{font-size:12px;margin-top:12px}
     @media(max-width:1100px){button.fx-guide-open,#kitNav button.fx-guide-open{padding:6px 7px;gap:4px}
       button.fx-guide-open span{display:none}#kitNav button.fx-guide-open span{display:inline}}
@@ -266,8 +277,22 @@
     body.querySelectorAll('li').forEach((li,i)=>li.textContent=[step1,step2,step3][i])
     body.querySelector('.fg-tip span').textContent = tip
     const foot = body.querySelector('.fg-extra')
-    foot.textContent = extra || ''
-    foot.hidden = !extra
+    body.querySelector('.fg-help')?.remove()
+    if(Array.isArray(extra)){
+      const help=document.createElement('div')
+      help.className='fg-help'
+      for(const [label,text] of extra){
+        const section=document.createElement('details')
+        const heading=document.createElement('summary'),description=document.createElement('div')
+        heading.textContent=label
+        description.textContent=text
+        section.append(heading,description)
+        help.append(section)
+      }
+      foot.before(help)
+    }
+    foot.textContent = typeof extra==='string'?extra:''
+    foot.hidden = !foot.textContent
     body.scrollTop = 0
   }
   picker.onchange = ()=>showTopic(picker.value)

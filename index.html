@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>纹光 / FX Studio 16</title>
-<script defer src="guide.js?v=23" data-page="index"></script>
+<script defer src="guide.js?v=24" data-page="index"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#111419;color:#dfE6ee;font:13px "Segoe UI","Microsoft YaHei",sans-serif;--hi:#76ddcb;--dim:#95a3b6;--border:#303640;height:100dvh;min-height:636px;display:flex;flex-direction:column}header,footer,.row,.bar,.line,.group,.tabs,.layer{display:flex;align-items:center;gap:7px}header,footer{padding:11px 17px;background:#1a1f26;border-bottom:1px solid var(--border)}footer{border-top:1px solid var(--border);border-bottom:none}header b{font-size:18px;letter-spacing:2px}em{color:var(--hi);font-style:normal}small,.note{font-size:12px;color:var(--dim)}i{flex:1}button,select,input{font:inherit;color:inherit;border:1px solid #333c48;background:#242b35;border-radius:6px;padding:6px 9px;min-width:0}button,select{cursor:pointer;white-space:nowrap}button:hover,select:hover{border-color:var(--hi);color:white;background:#303b45}button.on,.on{background:#183b3c;color:#90f1dc;border-color:#317b76}button:disabled{opacity:.36;cursor:default}button.primary{background:var(--hi);color:#12211f;font-weight:bold;border:none;padding:9px 24px}select{max-width:140px}input[type=color]{width:43px;height:29px;padding:2px;cursor:pointer}input[type=number]{width:66px;text-align:right;padding:4px;background:#151a20;font:12px Consolas,monospace;color:#c0ddd9;appearance:textfield}input::-webkit-inner-spin-button{appearance:none}input[type=range]{padding:0;width:100%;height:4px;margin:0;accent-color:var(--hi);cursor:pointer}input[type=checkbox]{accent-color:var(--hi)}
 main{display:grid;grid-template-columns:minmax(400px,1fr) clamp(375px,39vw,460px);flex:1;min-height:0}article,aside{display:flex;flex-direction:column;min-height:0;padding:13px;gap:10px}aside{background:#1a1f26;border-left:1px solid var(--border);padding:13px 0 0}aside>.row,aside>.tabs{padding:0 14px}#stage{position:relative;flex:1;display:grid;place-items:center;min-height:100px;container-type:size;overflow:hidden;border:1px solid #292f37;background:#0c0e12;border-radius:9px}canvas{width:min(96cqw,96cqh);aspect-ratio:1;touch-action:none;cursor:grab;background:repeating-conic-gradient(#333840 0 25%,#292e34 0 50%) 0/16px 16px}canvas:active{cursor:grabbing}#types{display:grid;gap:5px;grid-template-columns:repeat(5,1fr)}#types button{display:flex;align-items:center;gap:7px;padding:4px 6px}#types img{height:34px;width:34px;background:#11141a;border-radius:4px}#layers{max-height:113px;overflow:auto;display:flex;flex-direction:column-reverse;gap:4px;padding:0 14px;flex-shrink:0}.layer{border-radius:7px;border:1px solid #313842;padding:3px 6px}.layer button{flex:1;text-align:left;background:transparent;border:0}.layer select{font-size:12px;padding:4px;color:#e3ecf3}.tabs button{flex:1}.tabs{border-bottom:1px solid var(--border);padding-bottom:10px!important}.group{font-weight:bold;padding:12px 0 8px;color:#b2bfcc;letter-spacing:.5px}.group:not(:first-child){margin-top:12px;border-top:1px solid var(--border)}#params{overflow:auto;flex:1;padding:0 16px 20px;scrollbar-gutter:stable}.line{min-height:34px;gap:10px}.line span{width:94px;flex-shrink:0;color:#c0cbd8}.line span[title]{cursor:pointer}.line button{flex:1;font-size:12px;padding:5px 7px}.line .switch{max-width:59px}.line select{flex:1}.group button{font-weight:400}#msg{font-size:12px;max-width:36vw;color:var(--hi)}#note{padding:10px 0;line-height:1.7}*{scrollbar-width:thin;scrollbar-color:#42505f transparent}#branding{font:600 11px Consolas;letter-spacing:1.8px;color:#a5b6c9}#warn{position:absolute;max-width:80%;color:#ffbba1;background:#20242c;padding:12px;white-space:pre-wrap}#warn:empty{display:none}svg{flex-shrink:0}#stage small{position:absolute;left:9px;bottom:8px;pointer-events:none;background:#17191db8;padding:3px 6px;border-radius:4px;font:11px Consolas}
@@ -2156,7 +2156,7 @@ init()
  ['圆形法阵提取','拟合椭圆，展平并提取法阵','magic-circle.html?v=16','M26 14a12 12 0 1 1-24 0a12 12 0 1 1 24 0M14 4L23 19H5Z M14 24L5 9H23Z'],
  ['精灵图生成','多图合并、动画预览与视频抽帧','sprites.html?v=16','M3 3H12V12H3Z M16 3H25V12H16Z M3 16H12V25H3Z M17 16L25 20.5L17 25Z'],
  ['一键遮罩','黑白遮罩、Sobel 边缘与 Alpha 输出','mask-tool.html?v=16','M25 14a11 11 0 1 1-22 0a11 11 0 1 1 22 0 M14 3V25M18 5V23M22 7V21'],
- ['黑白闪','逐帧编辑、18 套风格预设与序列帧导出','impact.html?v=20261224-10','M17 1L4 16H12L10 27L25 10H16Z'],
+ ['黑白闪','逐帧编辑、18 套风格预设与序列帧导出','impact.html?v=20261224-11','M17 1L4 16H12L10 27L25 10H16Z'],
  ['贴图空间优化','统一裁剪、黑底识别与批量缩放','optimize.html?v=16','M4 10V4H10M18 4H24V10M24 18V24H18M10 24H4V18M9 9H19V19H9Z'],
  ['FlowMap 绘制','自由画笔、贝塞尔曲线与 RG 导出','flow.html?v=16','M2 8Q8 2 14 8T26 8M2 15Q8 9 14 15T26 15M2 22Q8 16 14 22T26 22'],
  ['贴图换色','渐变映射、局部替换与多方案对比','color.html?v=16','M14 3A11 11 0 1 0 14 25Q21 25 17 19Q15 15 22 15Q28 15 24 8Q20 3 14 3ZM8 12H10M12 8H14M17 9H19M9 17H11'],
@@ -2272,6 +2272,9 @@ init()
 ;(()=>{
  const releases=[
  ['2026-12-24',[
+ ['新增','黑白闪 · 自定义贴图层','在效果栈底部新建空白贴图层，按 Ctrl+V 粘贴图片。选中已有贴图层时会替换该层图片，其他情况下会在栈底新建贴图层，保留底图。'],
+ ['新增','黑白闪 · 贴图编辑','支持变换、黑底转透明、渐变映射、溶解、UV 扰动和本层后处理。贴图可跨帧复制，随预设和工程一起保存。'],
+ ['优化','黑白闪 · 图层快捷键','按 Delete 删除选中的一层或多层，Ctrl+Z 可撤销。'],
  ['优化','黑白闪 · 预设整理','移除「苍蓝回响」和「极昼升爆」，现有 18 套预设。冷辉星震等四套预设归入「星芒回旋」，已保存工程仍可载入。'],
  ['优化','黑白闪 · 琥珀星闪','重做方形示例，偏心星核、双层震环和交叉光束可分组调节。在「彩色冲击」中选择琥珀星闪即可体验。'],
  ['新增','黑白闪 · 速度线与柔光','尖头速度线可切换尖端朝外，爆点柔光可调光芯半径。'],
@@ -2323,7 +2326,7 @@ init()
  ['2026-12-18',[['新增','噪波生成器','可从水纹、焦散等预设开始制作，导出循环序列帧图集。']]]
  ]
  const box=document.getElementById('fxNews'), list=document.getElementById('newsList')
- const buttons=document.querySelectorAll('.fxNewsBtn'),key='fxStudio.news.seen',version='2026-12-24.10'
+ const buttons=document.querySelectorAll('.fxNewsBtn'),key='fxStudio.news.seen',version='2026-12-24.11'
  function badge(){let fresh=true;try{fresh=localStorage.getItem(key)!==version}catch{}
  buttons.forEach(b=>{b.classList.toggle('fresh',fresh);b.setAttribute('aria-label',fresh?'更新日志，有新内容':'更新日志')})}
  function node(parent,tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n}

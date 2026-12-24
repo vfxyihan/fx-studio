@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>纹光 · 黑白闪</title>
-<script defer src="guide.js?v=24" data-page="impact"></script>
+
 <style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#11151b;--panel:#191e26;--l:#303844;--dim:#94a3b7;--mint:#82ebd5;--on:#163b39;--ink:#e0e8f2}
 body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.55 "Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden}
@@ -150,6 +150,15 @@ dialog h2{font-size:16px;margin-bottom:12px}
 .texBar div{flex:1;min-width:0}.texBar strong,.texBar small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.texBar strong{font-size:13px;margin-bottom:4px}
 .appendTexture{display:block;width:100%;margin:6px 0;padding:8px;border:1px dashed #43535c;background:transparent;color:var(--mint)}.appendTexture:hover{background:#203a41;border-color:var(--mint)}
 #texAdd{color:var(--mint);white-space:nowrap;padding:6px 8px}#add{min-width:0;max-width:82px}
+
+#tfBar{padding:8px 12px;flex-wrap:wrap;font-size:12px;color:var(--mint)}
+#tfBar small{color:var(--dim)}#tfBar button{font-size:12px}
+.tfBox{position:absolute;z-index:5;outline:1px solid #86ffe5;box-shadow:0 0 0 2px #07151bb0;cursor:move;touch-action:none;user-select:none}
+.tfHandle,.tfRotate{position:absolute;transform:translate(-50%,-50%);background:#eafffb;border:1px solid #0f3f38;box-shadow:0 0 0 1px #63e2d0;width:10px;height:10px;border-radius:2px}
+.tfHandle:hover,.tfRotate:hover{background:#69ffda}
+.tfRotate{left:50%;top:-24px;border-radius:50%;width:19px;height:19px;line-height:17px;text-align:center;color:#102921;cursor:grab;font-size:16px}
+.tfRotate.inner{top:24px}
+.tfBox:after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:5px;height:5px;border-radius:50%;border:1px solid white;box-shadow:0 0 0 1px #111;pointer-events:none}
 </style>
 <body><div id="app"><header>
 <svg width="24" height="24" viewBox="0 0 24 24"><path fill="#82ebd5" d="M14 0 9 9 0 12 9 13 7 24 14 15 24 11 14 10Z"/></svg>
@@ -174,7 +183,7 @@ dialog h2{font-size:16px;margin-bottom:12px}
 <div class="foot"><button id="mask">局部遮罩</button><i></i><button id="resetAll">重置本帧</button></div></aside>
 <section>
 <div id="top" class="row"><button id="soloExit" hidden title="退出独看，恢复完整预览（Esc）"></button><button id="compare" title="按住查看原图">按住对比</button><button id="pin">拖动中心</button><i></i><select id="quality" aria-label="预览精度"><option value="720">预览 720</option><option selected value="1280">预览 1280</option><option value="2048">预览 2048</option></select><button id="fit">适应画布</button></div>
-<div id="stage"><div id="paper"><canvas id="view"></canvas><canvas id="overlay"></canvas></div><span id="badge"></span><div id="drop" hidden>松开导入本帧 · Shift 添加为贴图层</div></div>
+<div id="tfBar" class="row" hidden><b>自由变换</b><span id="tfRead"></span><i></i><small>Shift 自由拉伸 / 旋转吸附 · Alt 中心缩放</small><button id="tfFit">显示全框</button><button id="tfNo">取消 Esc</button><button class="on" id="tfOk">确认 ↵</button></div><div id="stage"><div id="paper"><canvas id="view"></canvas><canvas id="overlay"></canvas></div><span id="badge"></span><div id="drop" hidden>松开导入本帧 · Shift 添加为贴图层</div></div>
 <div id="strip" title="拖动排序 · Shift 连选 · Ctrl 多选"></div>
 <div id="tools"><button id="newFrame">＋ 空白帧</button><button id="copyFrame">复制当前帧</button><button id="removeFrame">删帧</button><small>停留</small><input id="hold" type="number" min="1" max="60" title="持续帧数"><button id="take">复制栈</button><button id="give">粘贴栈</button><select id="more"><option value="">更多操作</option><option value="all">当前栈应用到全部</option><option value="range">当前栈应用到选中帧</option><option value="between">选区首尾插值</option><option value="save">保存工程</option><option value="open">打开工程</option></select><input type="file" hidden id="project" accept=".zip"></div>
 <div id="time" class="row"><button id="play" title="空格播放或暂停">▶</button><input type="range" min="0" max="15" step="1" value="0" id="scrub" aria-label="当前帧"><span id="num"></span><small>帧数</small><input type="number" id="frames" min="1" max="240" value="16"><small>FPS</small><input type="number" id="fps" min="1" max="60" value="24"></div>
@@ -187,6 +196,7 @@ dialog h2{font-size:16px;margin-bottom:12px}
 <input multiple id="file" type="file" accept="image/*" hidden><input id="data" type="file" accept=".json" hidden>
 <dialog id="shapeDialog" aria-labelledby="shapeHeading"><div class="row"><h2 id="shapeHeading">选择形状</h2><i></i><button id="closeShape" aria-label="关闭形状选择">关闭</button></div><div id="shapeTabs"></div><div id="shapeBody"></div><p>缩略图展示标准造型。切换后会载入该造型的参数，保留颜色、中心、混合方式和本层后处理。可撤销。</p></dialog>
 <dialog id="modal"><h2 id="mt"></h2><div id="fields"></div><p id="summary" class="sub"></p><div class="row"><button id="cancel">取消</button><i></i><button class="main" id="go">确定</button></div></dialog><div id="toast" hidden></div>
+<script defer src="guide.js?v=25" data-page="impact"></script>
 <script src="jszip.min.js"></script>
 <script>
 'use strict';
@@ -1448,7 +1458,7 @@ function render(W,H,t=0,useCache=false){
 }
 const opts=['全部','仅涂抹区','保护涂抹区'],qualities=['低','中','高']
 const scheme={
-texture:['贴图变换',['scale','等比缩放 %',1,600,.1],['wide','横向比例 %',1,400],['tall','纵向比例 %',1,400],['angle','旋转 °',-180,180,.1],['mirrorX','水平镜像'],['mirrorY','垂直镜像'],
+texture:['贴图变换',['scale','等比缩放 %',1,600,.1],['wide','横向比例 %',1,400,.1],['tall','纵向比例 %',1,400,.1],['angle','旋转 °',-180,180,.1],['mirrorX','水平镜像'],['mirrorY','垂直镜像'],
 '透明与着色',['alphaMode','透明通道',['原透明度','黑底转透明','亮度遮罩','反相亮度']],['cut','黑场阈值 %',0,99],['mapping','着色方式',['原色','纯色','渐变映射']],['shadowColor','暗部颜色'],['color','亮部 / 纯色'],['mix','着色量 %',0,100],
 '噪波',['dissolve','溶解 %',0,100,.1],['feather','溶解柔和度 %',0,100],['warp','UV 扰动 %',0,50,.1],['frequency','噪波频率',1,80,.1],['seed','随机种子',0,99999]],
 swirl:['旋涡参数',['turn','扭曲角度 °',-720,720],['radius','范围 %',1,360],['aspect','横向比例 %',10,300],['falloff','衰减',.1,6,.1]],
@@ -1598,6 +1608,7 @@ function pick(i,fps=state.fps){
  state={...cloneFrameState(c.s),frames:cells.length,fps};source=c.source;sourceName=c.name;sel=c.sel;mode='view';lastEdit=''
 }
 function jump(i,keep=false){
+ if(transformSession)finishTransform(true,false)
  if(!playing)pause()
  storeFrame();if(!keep)marked.clear();pick(i);sync()
 }
@@ -1694,7 +1705,7 @@ $('more').onchange=e=>{
  pick(frame);sync();say('已插值中间帧的数值参数')
 }
 function historyButtons(){$('undo').disabled=!historyList.length;$('redo').disabled=!future.length}
-function record(k=''){if(playing)pause()
+function record(k=''){if(transformSession)finishTransform(true,false);if(playing)pause()
  let now=performance.now()
  if(!k||lastEdit!==k||now-lastTime>500){historyList.push(snapshot());if(historyList.length>45)historyList.shift()
  }
@@ -1768,6 +1779,7 @@ function chooseTexture(target=null){
 }
 async function importTexture(file,target=null){
  if(!file)return
+ if(transformSession)finishTransform(true)
  return locked(async()=>{
   if(!target&&state.layers.length>=120)throw Error('每帧最多 120 层')
   const c=await decode(file),fileName=(file.name||'贴图').slice(0,140)
@@ -1805,6 +1817,7 @@ function texturePanel(p,l){
  el('strong',info,l.fileName).title=l.fileName;el('small',info,src?src.width+' × '+src.height:'Ctrl+V 粘贴图片')
  btn(bar,src?'替换':'选图',()=>chooseTexture(l))
  const row=el('div',p,null,'row')
+ if(src)btn(row,'自由变换',startTransform,'on').title='Ctrl+T · 拖角等比缩放，拖边拉伸'
  centerButton(row,l,'移动贴图')
  btn(row,'居中适配',()=>{record();Object.assign(l,{link:false,x:50,y:50,scale:100,wide:100,tall:100,angle:0});sync(false)})
 }
@@ -2383,7 +2396,7 @@ function control(obj,spec,def,after){
  else if(typeof v==='boolean'){i.type='checkbox';i.checked=v;i.onchange=()=>update(i.checked,true)}
  else if(typeof v==='string'){i.type='color';i.value=v;i.oninput=()=>update(i.value,false)}
  else{num=el('input',r);num.type='number';i.type='range'
- for(let f of [i,num]){f.min=min;f.max=max;f.step=step;f.value=v}
+ for(let f of [i,num]){if(obj.k==='texture'&&['x','y','angle','wide','tall','scale'].includes(key))f.dataset.transformField=key;f.min=min;f.max=max;f.step=step;f.value=v}
  num.setAttribute('aria-label',label+' 数值');i.oninput=()=>update(+i.value,false);num.onchange=()=>update(num.valueAsNumber,true);num.onkeydown=e=>{if(e.key==='Enter')num.blur()}
  i.onchange=()=>{if(['lo','hi','min','max','dissolve'].includes(key))panel(false)}
  }
@@ -2603,17 +2616,151 @@ function sync(top=true){sweepTextures();state.frames=cells.length;state.fps=+$('
  stack();panel(top);fit();request()
 }
 let view=$('view'),over=$('overlay'),paper=$('paper'),stage=$('stage')
+let transformSession=null
+const transformBox=el('div',paper,null,'tfBox')
+transformBox.hidden=true
+const handles=[[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]]
+for(const [x,y] of handles){
+ const h=el('div',transformBox,null,'tfHandle')
+ h.dataset.x=x;h.dataset.y=y
+ h.style.left=(x+1)*50+'%';h.style.top=(y+1)*50+'%'
+}
+const knob=el('div',transformBox,'↻','tfRotate')
+knob.title='旋转 · Shift 吸附到 15°'
+const tfValues=l=>({x:l.x,y:l.y,link:l.link,scale:l.scale,wide:l.wide,tall:l.tall,angle:l.angle})
+function transformRect(l){
+ const src=texAssets.get(l.asset),b=paper.getBoundingClientRect(),[x,y]=pos(l)
+ const s=Math.min(b.width/src.width,b.height/src.height)*l.scale/100
+ return {b,x:x*b.width/100,y:y*b.height/100,w:src.width*s*l.wide/100,h:src.height*s*l.tall/100}
+}
+function paintTransform(){
+ if(!transformSession)return
+ const l=transformSession.layer,{b,x,y,w,h}=transformRect(l)
+ Object.assign(transformBox.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',transform:'translate(-50%,-50%) rotate('+l.angle+'deg)'})
+ const stageRect=stage.getBoundingClientRect()
+ const kx=b.left+x+(h/2+24)*Math.sin(rad(l.angle)),ky=b.top+y-(h/2+24)*Math.cos(rad(l.angle))
+ knob.classList.toggle('inner',kx<stageRect.left+12||kx>stageRect.right-12||ky<stageRect.top+12||ky>stageRect.bottom-12)
+ for(const input of panelBox.querySelectorAll('[data-transform-field]'))input.value=l[input.dataset.transformField]
+ for(const item of transformBox.querySelectorAll('.tfHandle')){
+  const deg=Math.atan2(+item.dataset.y,+item.dataset.x)*180/Math.PI+l.angle
+  item.style.cursor=['ew','nwse','ns','nesw'][(Math.round(deg/45)+16)%4]+'-resize'
+ }
+ $('tfRead').textContent=Math.round(w*source.width/b.width)+' × '+Math.round(h*source.height/b.height)+' · '+l.angle+'°'
+}
+function startTransform(){
+ if(transformSession||busy||drag)return
+ const l=current()
+ if(l?.k!=='texture'||!l.asset)return say('请先选中已导入图片的贴图层')
+ if(!l.on||soloLayers&&!soloLayers.has(l))return say('请先显示该贴图层')
+ pause();mode='view';pinTarget=null;panel(false)
+ transformSession={layer:l,initial:tfValues(l)}
+ transformBox.hidden=false;$('tfBar').hidden=false;$('top').hidden=true
+ fit();document.activeElement?.blur()
+}
+function finishTransform(commit,refresh=true){
+ if(!transformSession)return
+ const {layer:l,initial}=transformSession,final=tfValues(l)
+ transformSession=null
+ transformBox.hidden=true;$('tfBar').hidden=true;$('top').hidden=false
+ if(drag?.[0]==='transform')drag=null
+ Object.assign(l,initial)
+ if(commit&&JSON.stringify(final)!==JSON.stringify(initial)){
+  record();Object.assign(l,final);storeFrame()
+ }
+ if(refresh)panel(false)
+ fit();request()
+}
+$('tfFit').onclick=()=>{
+ const l=transformSession.layer,r=transformRect(l)
+ const c=Math.abs(Math.cos(rad(l.angle))),s=Math.abs(Math.sin(rad(l.angle)))
+ zoom=cl(zoom*Math.min((stage.clientWidth-80)/(c*r.w+s*r.h),(stage.clientHeight-80)/(s*r.w+c*r.h)),.02,8)
+ const factor=Math.min((stage.clientWidth-24)/source.width,(stage.clientHeight-22)/source.height)*zoom
+ pan=[(r.b.width/2-r.x)*factor*source.width/r.b.width,(r.b.height/2-r.y)*factor*source.height/r.b.height]
+ fit()
+}
+$('tfOk').onclick=()=>finishTransform(true)
+$('tfNo').onclick=()=>finishTransform(false)
+function beginTransformDrag(e){
+ if(!transformSession||drag||e.button!==0)return
+ const l=transformSession.layer,r=transformRect(l)
+ const dx=e.clientX-r.b.left-r.x,dy=e.clientY-r.b.top-r.y
+ drag=['transform']
+ Object.assign(drag,{id:e.pointerId,r,start:tfValues(l),px:e.clientX,py:e.clientY,axisX:+e.target.dataset.x||0,axisY:+e.target.dataset.y||0,rotate:e.target===knob,theta:Math.atan2(dy,dx)})
+ e.preventDefault()
+}
+function updateTransform(e){
+ const d=drag
+ if(!transformSession||d?.[0]!=='transform'||d.id!==e.pointerId)return
+ const {start:s,r,axisX:i,axisY:j}=d,l=transformSession.layer
+ const dx=e.clientX-d.px,dy=e.clientY-d.py,cs=Math.cos(rad(s.angle)),sn=Math.sin(rad(s.angle))
+ const round=n=>Math.round(n*10)/10
+ if(d.rotate){
+  const theta=Math.atan2(e.clientY-r.b.top-r.y,e.clientX-r.b.left-r.x)
+  let angle=s.angle+(theta-d.theta)*180/Math.PI
+  if(e.shiftKey)angle=Math.round(angle/15)*15
+  l.angle=round((angle+900)%360-180)
+ }else{
+  let mx=dx,my=dy
+  if(i||j){
+   const u=dx*cs+dy*sn,v=dy*cs-dx*sn,f=e.altKey?2:1
+   let rx=1,ry=1
+   l.scale=s.scale;l.wide=s.wide;l.tall=s.tall
+   if(i&&j&&!e.shiftKey){
+    const ratio=1+f*(u*i*r.w+v*j*r.h)/(r.w*r.w+r.h*r.h)
+    l.scale=round(cl(s.scale*ratio,1,600));rx=ry=l.scale/s.scale
+   }else{
+    l.wide=round(cl(s.wide*(1+f*i*u/r.w),1,400))
+    l.tall=round(cl(s.tall*(1+f*j*v/r.h),1,400))
+    rx=l.wide/s.wide;ry=l.tall/s.tall
+   }
+   const ax=i*r.w*(rx-1)/2,ay=j*r.h*(ry-1)/2
+   mx=e.altKey?0:ax*cs-ay*sn;my=e.altKey?0:ax*sn+ay*cs
+  }
+  if(mx||my){
+   l.link=false;l.x=round(cl(100*(r.x+mx)/r.b.width,0,100));l.y=round(cl(100*(r.y+my)/r.b.height,0,100))
+  }else Object.assign(l,{link:s.link,x:s.x,y:s.y})
+ }
+ paintTransform();request()
+}
+transformBox.onpointerdown=e=>{
+ beginTransformDrag(e)
+ if(drag?.id===e.pointerId)transformBox.setPointerCapture(e.pointerId)
+}
+transformBox.onpointermove=updateTransform
+transformBox.onlostpointercapture=e=>{
+ if(drag?.[0]==='transform'&&drag.id===e.pointerId){drag=null;request()}
+}
+transformBox.ondblclick=()=>finishTransform(true)
+document.addEventListener('pointerdown',e=>{
+ if(!transformSession||stage.contains(e.target)||$('tfBar').contains(e.target))return
+ finishTransform(true,false)
+},true)
+document.addEventListener('keydown',e=>{
+ if(busy||document.querySelector('dialog[open]'))return
+ if((e.ctrlKey||e.metaKey)&&e.code==='KeyT'&&!e.altKey&&!e.shiftKey&&!editingField(e)){
+  e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)startTransform();return
+ }
+ if(!transformSession)return
+ if(e.key==='Enter'||e.key==='Escape'||((e.ctrlKey||e.metaKey)&&e.code==='KeyZ')){
+  e.preventDefault();e.stopImmediatePropagation();finishTransform(e.key==='Enter');return
+ }
+ if(e.key==='Tab'||e.key===' '){e.preventDefault();e.stopImmediatePropagation();return}
+ if(e.key==='Delete'||e.ctrlKey||e.metaKey)finishTransform(true)
+},true)
+
+
 function fit(){
  let f=Math.min((stage.clientWidth-24)/source.width,(stage.clientHeight-22)/source.height)*zoom
  paper.style.width=Math.max(1,source.width*f)+'px';paper.style.height=Math.max(1,source.height*f)+'px'
  paper.style.left='calc(50% + '+pan[0]+'px)';paper.style.top='calc(50% + '+pan[1]+'px)';overlay()
 }
 $('fit').onclick=()=>{zoom=1;pan=[0,0];fit()}
-stage.onwheel=e=>{e.preventDefault();zoom=cl(zoom*Math.exp(-e.deltaY*.0012),.2,8);fit()}
+stage.onwheel=e=>{e.preventDefault();if(transformSession&&drag)return;zoom=cl(zoom*Math.exp(-e.deltaY*.0012),.2,8);fit()}
 const brushRing=el('div',paper)
 brushRing.style.cssText='position:absolute;pointer-events:none;display:none;transform:translate(-50%,-50%);border:1px solid white;box-shadow:0 0 0 1px #0009;border-radius:50%;z-index:3'
 over.onpointerleave=()=>brushRing.style.display='none'
 function overlay(){
+ paintTransform()
  if(mode!=='mask')brushRing.style.display='none'
  let w=over.width=Math.max(1,paper.clientWidth),h=over.height=Math.max(1,paper.clientHeight),g=ctx(over)
  over.style.cursor=mode==='view'?'grab':'crosshair'

@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>纹光 · 黑白闪</title>
-<script defer src="guide.js?v=18" data-page="impact"></script>
+<script defer src="guide.js?v=19" data-page="impact"></script>
 <style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#11151b;--panel:#191e26;--l:#303844;--dim:#94a3b7;--mint:#82ebd5;--on:#163b39;--ink:#e0e8f2}
 body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.55 "Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden}
@@ -131,7 +131,7 @@ dialog h2{font-size:16px;margin-bottom:12px}
 #stack .layer.member{margin-left:10px;border-left:1px solid #467772}
 #stack .folder{display:flex;align-items:center;background:#24323c;margin:4px 0;border-radius:5px;padding:3px;gap:4px}
 #stack .folder button,#groupBar button{padding:4px 6px;font-size:12px}
-#stack .folder b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
+#stack .folder input{flex:none;cursor:pointer;margin:0 2px}#stack .folder b{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
 #groupBar{display:flex;gap:5px;align-items:center;padding:5px 12px}
 #groupBar small{flex:1}#soloSelected[hidden]{display:none}#groupBar{flex-wrap:wrap}
 </style>
@@ -752,7 +752,29 @@ function referenceLook(j){
  }
  return {x,y,layers,look:j,strokes:[],maskMode:'全部',frames:16,fps:24}
 }
+// Group only consecutive effects. Keep the renderer's flat processing order.
 function make(j){
+ const preset=buildPreset(j)
+ const layouts={
+  classic:[[2,3,'径向拖影'],[5,6,'尖头速度线'],[7,10,'画面后处理']],
+  5:[[3,4,'白核主光']],
+  6:[[1,2,'外层虹环'],[4,5,'内层虹环']],
+  7:[[3,4,'墨刃切面'],[5,6,'刀锋排线'],[8,9,'人物轮廓']],
+  8:[[1,2,'晶面主光'],[3,4,'晶面切口']],
+  9:[[2,3,'暗场压光'],[4,6,'人物补光'],[7,11,'刀刃反光'],[12,14,'侧逆光'],[15,16,'斜向排线'],[17,18,'上沿掠光'],[19,21,'下沿掠光'],[23,24,'眼部光晕'],[27,28,'眼部高光'],[29,31,'刀口高光'],[32,34,'十字星芒']],
+  10:[[4,6,'震荡环'],[7,8,'尖头速度线']],
+  11:[[4,5,'震荡环']],
+  13:[[1,2,'径向拖影'],[3,4,'尖头速度线']],
+  15:[[2,4,'枪口爆点'],[5,6,'爆点柔化'],[8,24,'尖头速度线']]
+ }
+ for(const [a,b,name] of layouts[j<5?'classic':j]||[]){
+  for(const l of preset.layers.slice(a,b+1)){
+   l.groupId='preset-'+j+'-'+a;l.groupName=name
+  }
+ }
+ return preset
+}
+function buildPreset(j){
  if(j>=5)return referenceLook(j)
  let dark=['#10151a','#090b0f','#000000','#020307','#071933'][j],light=['#f4ffff','#ffffff','#ffffff','#fcffff','#e4feff'][j],neg=j===3
  let tone=layer('tone',{dark,light,lo:[15,20,16,31,16][j],hi:[78,46,51,68,68][j],orig:j===0?24:0,invert:neg,soft:42})
@@ -1049,7 +1071,8 @@ function process(c,l,m,time,isolate=false){
 // Solo is transient UI state. Normal rendering, thumbnails and exports always use the full stack.
 let soloLayers=null
 function soloPreview(W,H,t,before=false){
- const selected=state.layers.filter(l=>soloLayers.has(l))
+ const selected=state.layers.filter(l=>soloLayers.has(l)&&l.on)
+ if(!selected.length)return cv(W,H)
  const target=selected[0],generated=canIsolate(target)
  const m=state.strokes.length?maskCanvas(W,H):null
  let c=cv(W,H)
@@ -1244,7 +1267,10 @@ function layerKey(l){
 }
 function cloneFrameState(s){
  const result=clone(s)
- s.layers.forEach((l,i)=>layerKeys.set(result.layers[i],layerKey(l)))
+ s.layers.forEach((l,i)=>{
+  layerKeys.set(result.layers[i],layerKey(l))
+  if(l.groupId)foldStates.set(result.layers[i],folded.has(l))
+ })
  return result
 }
 function storeFrame(){
@@ -1399,7 +1425,7 @@ function blankState(){
 function hasName(l){return typeof l.customName==='string'&&l.customName.trim().length>0}
 function layerTitle(l){if(hasName(l))return l.customName.slice(0,32);if(l.shape==='柔光切线'&&typeof l.caption==='string')return l.caption.slice(0,24);return l.k==='burst'?l.shape:titles[l.k]}
 function packet(l,s){
- const data=clone(l);delete data.groupId;delete data.groupName
+ const data=clone(l);delete data.groupId;delete data.groupName;delete data.groupMuted
  if(data.link){data.x=s.x;data.y=s.y}
  if(data.auto&&data.k==='speed'){
   const t=s.layers.find(v=>v.k==='tone'&&v.on)||defs.tone
@@ -1577,7 +1603,11 @@ function localPanel(p,l){
  el('h3',p,'原始图层')
 }
 let chosen=new Set(),anchor=null
-const folded=new WeakSet()
+const foldStates=new WeakMap()
+const folded={
+ has(l){return foldStates.get(l)??(typeof l.groupId==='string'&&l.groupId.startsWith('preset-'))},
+ add(l){foldStates.set(l,true)},delete(l){foldStates.set(l,false)}
+}
 function members(l){return state.layers.filter(v=>v.groupId&&v.groupId===l.groupId)}
 function selectLayer(e,i){
  const l=state.layers[i],start=state.layers.indexOf(anchor)
@@ -1604,6 +1634,8 @@ function updateChosen(){
  toggle.textContent=matched?'退出独显':'独显选中'
  toggle.classList.toggle('on',matched)
  $('stack').querySelectorAll('.layer').forEach((r,j)=>{
+  const check=r.querySelector('input[type=checkbox]')
+  if(check)check.title=(layers[j].on?'隐藏':'显示')+(multi&&chosen.has(layers[j])?'选中的 '+chosen.size+' 层':'本层')
   const eye=r.querySelector('.eye')
   if(eye)eye.title=multi&&chosen.has(layers[j])?(matched?'退出独显':'独显选中的 '+chosen.size+' 层'):soloLayers?.has(layers[j])?'移出独看，Esc 退出全部':'加入独看，可多选，不影响导出'
   r.classList.toggle('on',j===sel);r.classList.toggle('chosen',chosen.has(layers[j]))
@@ -1628,13 +1660,28 @@ function packLayers(){
 function unpackLayers(){
  if(busy||!current()?.groupId)return
  record()
- for(const l of members(current())){delete l.groupId;delete l.groupName;folded.delete(l)}
+ for(const l of members(current())){delete l.groupId;delete l.groupName;delete l.groupMuted;folded.delete(l)}
  storeFrame();stack()
 }
 $('packLayers').onclick=packLayers
 $('unpackLayers').onclick=unpackLayers
 function folderRow(box,l,i){
  const items=members(l),bar=el('div',box,null,'folder')
+ const any=items.some(v=>v.on),all=items.every(v=>v.on)
+ const visibility=el('input',bar)
+ visibility.type='checkbox';visibility.checked=any;visibility.indeterminate=any&&!all
+ visibility.title=(any?'隐藏':'显示')+'整组 · '+l.groupName
+ visibility.setAttribute('aria-label',visibility.title)
+ visibility.onchange=()=>{
+  if(busy){stack();return}
+  record()
+  const restore=items.some(v=>v.groupMuted)
+  for(const v of items){
+   if(any){v.groupMuted=v.on;v.on=false}
+   else{v.on=restore?!!v.groupMuted:true;delete v.groupMuted}
+  }
+  sync(false)
+ }
  const fold=btn(bar,folded.has(l)?'▸':'▾',()=>{
   const close=!folded.has(l)
   for(const v of items)close?folded.add(v):folded.delete(v)
@@ -1646,6 +1693,17 @@ function folderRow(box,l,i){
  label.onclick=()=>{mode='view';chosen=new Set(items);anchor=l;sel=i;updateChosen();panel();overlay()}
  label.ondblclick=()=>renameEffect(i,true)
  el('small',bar,items.length+' 层')
+ const isolated=soloLayers?.size===items.length&&items.every(v=>soloLayers.has(v))
+ const solo=btn(bar,isolated?'退出':'独显',()=>{
+  if(busy)return
+  if(isolated)return setSolo(-1)
+  if(playing)pause()
+  soloLayers=new Set(items);sel=i;chosen=new Set([l]);anchor=l
+  mode='view';lastEdit='';activeLocal=null
+  stack();panel(false);overlay();request()
+ },isolated?'on':'')
+ solo.title=(isolated?'退出独显':'仅预览整组')+' · '+l.groupName
+ solo.setAttribute('aria-pressed',String(!!isolated))
  btn(bar,'改名',()=>renameEffect(i,true))
 }
 function validMove(list,i,j){
@@ -1690,6 +1748,14 @@ function renameEffect(i,group=false){
 $('nameDialog').onkeydown=e=>e.stopPropagation()
 $('nameCancel').onclick=()=>$('nameDialog').close()
 $('renameEffect').onclick=()=>renameEffect(sel)
+function setLayerVisibility(layer,enabled){
+ if(busy){stack();return}
+ const targets=chosen.has(layer)?chosen:[layer]
+ record()
+ for(const item of targets){item.on=enabled;delete item.groupMuted}
+ for(const item of targets)if(item.groupId&&item.on)for(const v of members(item))delete v.groupMuted
+ sync(false)
+}
 function stack(){
  if(soloLayers){
   for(const l of soloLayers)if(!state.layers.includes(l))soloLayers.delete(l)
@@ -1708,7 +1774,7 @@ function stack(){
  state.layers.forEach((l,i)=>{
  if(l.groupId&&state.layers[i-1]?.groupId!==l.groupId)folderRow(box,l,i)
  let row=el('div',box,null,'layer'+(i===sel?' on':'')+(l.on?'':' off')),check=el('input',row);check.type='checkbox';check.checked=l.on;check.setAttribute('aria-label','启用 '+titles[l.k]);check.onclick=e=>e.stopPropagation()
- check.onchange=()=>{record();l.on=check.checked;stack();panel(false);request()}
+ check.onchange=()=>setLayerVisibility(l,check.checked)
  el('div',row,'⠿','grip');el('small',row,String(i+1).padStart(2,'0'));el('span',row,icons[l.k])
  ids[l.k]=(ids[l.k]||0)+1
  let label=titles[l.k]+(ids[l.k]>1?' '+ids[l.k]:'')
@@ -1821,7 +1887,7 @@ function panel(top=true){
  }else{
  if(emptyStack()){el('h2',h,'空白帧');el('p',p,'左侧可粘贴已复制的图层，或展开「从预设取单层」直接加入效果。');el('p',p,'默认保留原效果的位置。勾选跟随目标帧中心，可让多层共用同一个爆点。');return}
  el('h2',h,titles[l.k]);el('i',h)
- btn(h,l.on?'已启用':'已关闭',()=>{record();l.on=!l.on;sync(false)},l.on?'on':'')
+ const visibility=btn(h,l.on?'已启用':'已关闭',()=>setLayerVisibility(l,!l.on),l.on?'on':'');visibility.title=chosen.size>1?'切换所有选中层的显示状态':'切换当前层的显示状态'
  btn(h,'重置本模块',()=>{record();state.layers[sel]=layer(l.k,{groupId:l.groupId,groupName:l.groupName,customName:l.customName,...(l.fx?{fx:l.fx}:{}),link:l.link,x:l.link?l.x:50,y:l.link?l.y:50});sync(false);say('已重置当前层，其他效果和联动中心保持原样')})
  if(l.k==='burst')shapeHeader(p,l)
  if(canIsolate(l))localPanel(p,l)
@@ -2055,7 +2121,7 @@ function draw(){
  let pic=soloLayers?soloPreview(w,h,frame/state.frames,comparing):comparing?source:render(w,h,frame/state.frames,true)
  if(!playing)queueThumbs();if(!comparing&&!soloLayers)mini($('strip').children[frame].firstChild,pic);if(view.width!==w||view.height!==h){view.width=w;view.height=h}
  let g=ctx(view);g.clearRect(0,0,w,h);g.drawImage(pic,0,0,w,h)
- $('badge').textContent=soloLayers?(comparing?'首层输入':(canIsolate(state.layers.find(l=>soloLayers.has(l)))?'独看 · 透明底':'独看 · 含输入')+'　导出完整效果栈'):comparing?'原图':w+' × '+h+'   /   '+(playing?'播放中':mode==='mask'?'遮罩':mode==='pin'?'定位中心':'预览')
+ $('badge').textContent=soloLayers?(comparing?'首层输入':(!state.layers.some(l=>soloLayers.has(l)&&l.on)?'独显层已隐藏':canIsolate(state.layers.find(l=>soloLayers.has(l)&&l.on))?'独看 · 透明底':'独看 · 含输入')+'　导出完整效果栈'):comparing?'原图':w+' × '+h+'   /   '+(playing?'播放中':mode==='mask'?'遮罩':mode==='pin'?'定位中心':'预览')
  $('num').textContent=(frame+1)+' / '+state.frames;$('scrub').value=frame
  }catch(e){pause();say('渲染失败，尝试调低预览精度');console.error(e)}
 }

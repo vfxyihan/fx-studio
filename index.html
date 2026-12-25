@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>纹光 / FX Studio 16</title>
-<script defer src="guide.js?v=27" data-page="index"></script>
+<script defer src="guide.js?v=28" data-page="index"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#111419;color:#dfE6ee;font:13px "Segoe UI","Microsoft YaHei",sans-serif;--hi:#76ddcb;--dim:#95a3b6;--border:#303640;height:100dvh;min-height:636px;display:flex;flex-direction:column}header,footer,.row,.bar,.line,.group,.tabs,.layer{display:flex;align-items:center;gap:7px}header,footer{padding:11px 17px;background:#1a1f26;border-bottom:1px solid var(--border)}footer{border-top:1px solid var(--border);border-bottom:none}header b{font-size:18px;letter-spacing:2px}em{color:var(--hi);font-style:normal}small,.note{font-size:12px;color:var(--dim)}i{flex:1}button,select,input{font:inherit;color:inherit;border:1px solid #333c48;background:#242b35;border-radius:6px;padding:6px 9px;min-width:0}button,select{cursor:pointer;white-space:nowrap}button:hover,select:hover{border-color:var(--hi);color:white;background:#303b45}button.on,.on{background:#183b3c;color:#90f1dc;border-color:#317b76}button:disabled{opacity:.36;cursor:default}button.primary{background:var(--hi);color:#12211f;font-weight:bold;border:none;padding:9px 24px}select{max-width:140px}input[type=color]{width:43px;height:29px;padding:2px;cursor:pointer}input[type=number]{width:66px;text-align:right;padding:4px;background:#151a20;font:12px Consolas,monospace;color:#c0ddd9;appearance:textfield}input::-webkit-inner-spin-button{appearance:none}input[type=range]{padding:0;width:100%;height:4px;margin:0;accent-color:var(--hi);cursor:pointer}input[type=checkbox]{accent-color:var(--hi)}
 main{display:grid;grid-template-columns:minmax(400px,1fr) clamp(375px,39vw,460px);flex:1;min-height:0}article,aside{display:flex;flex-direction:column;min-height:0;padding:13px;gap:10px}aside{background:#1a1f26;border-left:1px solid var(--border);padding:13px 0 0}aside>.row,aside>.tabs{padding:0 14px}#stage{position:relative;flex:1;display:grid;place-items:center;min-height:100px;container-type:size;overflow:hidden;border:1px solid #292f37;background:#0c0e12;border-radius:9px}canvas{width:min(96cqw,96cqh);aspect-ratio:1;touch-action:none;cursor:grab;background:repeating-conic-gradient(#333840 0 25%,#292e34 0 50%) 0/16px 16px}canvas:active{cursor:grabbing}#types{display:grid;gap:5px;grid-template-columns:repeat(5,1fr)}#types button{display:flex;align-items:center;gap:7px;padding:4px 6px}#types img{height:34px;width:34px;background:#11141a;border-radius:4px}#layers{max-height:113px;overflow:auto;display:flex;flex-direction:column-reverse;gap:4px;padding:0 14px;flex-shrink:0}.layer{border-radius:7px;border:1px solid #313842;padding:3px 6px}.layer button{flex:1;text-align:left;background:transparent;border:0}.layer select{font-size:12px;padding:4px;color:#e3ecf3}.tabs button{flex:1}.tabs{border-bottom:1px solid var(--border);padding-bottom:10px!important}.group{font-weight:bold;padding:12px 0 8px;color:#b2bfcc;letter-spacing:.5px}.group:not(:first-child){margin-top:12px;border-top:1px solid var(--border)}#params{overflow:auto;flex:1;padding:0 16px 20px;scrollbar-gutter:stable}.line{min-height:34px;gap:10px}.line span{width:94px;flex-shrink:0;color:#c0cbd8}.line span[title]{cursor:pointer}.line button{flex:1;font-size:12px;padding:5px 7px}.line .switch{max-width:59px}.line select{flex:1}.group button{font-weight:400}#msg{font-size:12px;max-width:36vw;color:var(--hi)}#note{padding:10px 0;line-height:1.7}*{scrollbar-width:thin;scrollbar-color:#42505f transparent}#branding{font:600 11px Consolas;letter-spacing:1.8px;color:#a5b6c9}#warn{position:absolute;max-width:80%;color:#ffbba1;background:#20242c;padding:12px;white-space:pre-wrap}#warn:empty{display:none}svg{flex-shrink:0}#stage small{position:absolute;left:9px;bottom:8px;pointer-events:none;background:#17191db8;padding:3px 6px;border-radius:4px;font:11px Consolas}
@@ -82,7 +82,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rad=x=>x*Math.PI/180
 const schemas=[
 '形状:0:圆,方块,菱形,星形,六边形|列数:29:1:128:1|行数:29:1:128:1|交错排列:1:?|渐变方向°:0:-180:180:1|渐变起点:0.06:-1:2|渐变终点:1.04:-1:2|Gamma:1:.1:5|反转渐变:0:?|径向渐变:0:?|最小直径:0:0:2|最大直径:1.55:0:3|边缘羽化:0:0:1|形状旋转°:0:0:360:1|锁定行列:1:?|反相遮罩:0:?|网格旋转°:0:-180:180:1',
 '四方连续:1:?|尺度:4:2:40:1|边数:0:三角形,四边形,六边形|抖动:0.85:0:1|尺寸随机:0.8:0:1|棱线深度:0:0:1|棱线宽度:0.01:0:.15:.001|切面差异:1:0:1|光照角度°:55:-180:180:1|面内渐变:0:0:1|构图:1:经典,自由切面,中心放射,双轴镜像|内部折射:0:0:1|细棱高光:0:0:1|纵向拉伸:1:.5:3:.05|暗部着色:0:?',
-'二方连续:0:?|弯曲频率:4:1:14:1|转角圆润:0:0:1|锯齿:.6:0:1|锯齿频率:10:1:30:1|路径偏移:.45:0:1.5|宽度:1:.02:4|粗细变化:1:0:3|两端收尖:1:?|收尖急缓:.2:.01:1|噪波溶解:0:0:1|噪波 X 平铺:.5:.1:5|噪波 Y 平铺:2:.1:5|噪波变化:0:0:5|分叉:0:?|分叉数量:1:1:10:1|分叉长度:.22:.02:.49|分叉角度°:32:0:85:1|层数:1:1:4:1|长度:.62:.05:1|分叉宽度:1:0:2|路径模式:0:经典,横向电弧,竖向落雷|分叉回接:0:?|辉光强度:0:0:1|辉光范围:.5:.05:1|回折幅度:.3:0:1|轮廓风格:0:原始,卡通雷霆,飘带电弧|转折增粗:.75:0:3|轮廓偏侧:.55:0:1|尖刺长度:.48:0:1|局部收束:.55:0:1|分叉偏斜:.55:0:1',
+'二方连续:0:?|弯曲频率:4:1:14:1|转角圆润:0:0:1|锯齿:.6:0:1|锯齿频率:10:1:30:1|路径偏移:.45:0:1.5|宽度:1:.02:4|粗细变化:1:0:3|两端收尖:1:?|收尖急缓:.2:.01:1|噪波溶解:0:0:1|噪波 X 平铺:.5:.1:5|噪波 Y 平铺:2:.1:5|噪波变化:0:0:5|分叉:0:?|分叉数量:1:1:10:1|分叉长度:.22:.02:.49|分叉角度°:32:0:85:1|层数:1:1:4:1|长度:.62:.05:1|分叉宽度:1:0:2|路径模式:0:经典,横向电弧,竖向落雷|分叉回接:0:?|辉光强度:0:0:1|辉光范围:.5:.05:1|回折幅度:.3:0:1|轮廓风格:0:原始,卡通雷霆,飘带电弧|转折增粗:.75:0:3|轮廓偏侧:.55:0:1|尖刺长度:.48:0:1|局部收束:.55:0:1|分叉偏斜:.55:0:1|溶解方式:1:原噪波,沿线收尖',
 '频率:3:.5:7|形态:1:写实烟,卡通烟|元球数量:8:2:10:1|边缘羽化:.1:.01:1.5|立体纵深:1:0:1.5|液桥:0:0:1|色阶:0:0:8:1|受光角度°:-55:-180:180:1|轮廓描边:0:0:1|竖直拉伸:1:.3:3|上升倾斜:0:-1:1|卷曲:.88:0:4|顶部透明度:0:0:1|烟团尺寸:1:.4:1.8|暗部亮度:.62:0:1|明暗过渡:.22:.01:1|内部层次:.65:0:1|细烟团:3:0:18:1|亮面强度:1:0:1|烟雾浓度:.47:0:2|中心聚集:.65:0:1|外围薄雾:.32:0:1|轮廓破碎:.56:0:1|烟丝细节:.48:0:1|细节频率:4:1:10|翻卷强度:.42:0:1.5|扩散范围:1:.35:1.6|纵向拉伸:1:.3:3|飘动倾斜:0:-1:1|顶部渐隐:0:0:1|明暗反差:1.2:.4:2.5',
 '二方连续:1:?|激光模式:0:?|光束粗细:1.2:.05:3|尺度:2.2:.5:10|扭曲样式:1:平滑波纹,噪波起伏,破碎拉伸|硬边缘:0:?|扭曲:.6:0:3|剖面过渡:1:.01:1|边缘锐化:2:.1:5|偏移 X:-.42:-1:1|光芯强度:.85:0:2|光芯宽度:1:.03:4|光芯亮度:1:0:2.5|边缘柔化:.15:0:2|外发光强度:.8:0:2.5|外发光范围:1:0:4|外发光硬度:.35:0:1|能量脉动:0:0:1.5|脉动密度:8:1:24:1|脉动样式:0:内流纹,光晕起伏|暗纹宽度:.45:.05:.85|边缘扰动:.65:0:1.5|光束造型:0:常规,放射星芒,柔光散射,扇形光束|光线数量:8:1:32:1|延伸长度:.48:.08:1.2|旋转角度°:0:-180:180:1|起始宽度:.01:.001:.12:.001|展开半角°:9:.2:40:.1|内部柔化:1:.1:2|内部纹理:.5:0:1.5|随机差异:.6:0:1|光源半径:.04:.001:.25:.001|光束亮度:1:0:2.5|辉光强度:.23:0:1|横向光线:0:0:1.5|起点位置:.1:0:.85|暗心模式:0:?|边缘硬度:0:0:1|径向衰减:1:0:5|衰减起点:0:0:.95|起点形状:0:尖角,小圆弧,平头|头部淡入:0:0:.6:.005|长度渐变:0:径向向外,反向渐变,中段亮 · 两端暗,两端亮 · 中段暗|中段位置:.5:.05:.95|镜像渐变:0:均匀,中间亮,两侧亮|横向衰减:.85:0:1|渐变曲线:1.5:.1:8:.05|双层光束:0:?|内层宽度:.5:.05:.95|外层亮度:.44:0:1|亮边宽度:.009:.001:.08:.001|亮边强度:0:0:1|对称轴:.5:.05:.95',
 '二方连续:0:?|尺寸:1:.05:1.5|对比度:1:.05:6|Power:1:.05:5|镜像:0:?|径向:0:?|实边显现:0:?|反向:0:?|重复:1:1:12:1|边缘宽度:.02:0:.30:.001|边缘柔化:0:0:1|边缘亮度:1:0:1|光晕强度:.4:0:2|光晕 Power:1.6:.1:5|边缘扰动:0:0:4|色带平移:0:-1:1|扰动频率:2:.1:10|扰动图:0:平滑波纹,噪波起伏,破碎拉伸|光晕范围:.45:.01:1',
@@ -334,6 +334,17 @@ float crystal(vec2 uv){
 #endif
 #if MODULE == 2
 // A circular sample along the travel axis preserves the seam at any tiling.
+// Erode the stroke radius before rasterization; retain the original mask for saved looks.
+float boltProfile(float t){
+ if(a[32]<.5||a[10]<=0.)return 1.;
+ if(a[10]>=1.)return 0.;
+ float phase=TAU*(t+.17*a[13]+hash(vec2(37.,81.)));
+ float freq=clamp(floor(2.+2.*a[11]),2.,12.);
+ float q=phase*freq+1.1*sin(phase+.4)+.55*sin(phase*2.+a[13]);
+ float peak=.5+.34*cos(q)+.11*sin(phase*(freq-1.)+.7)+.05*sin(q*2.+1.);
+ float r=clamp(.04+.032*a[12],.04,.2);
+ return smoothstep(-r,r,mix(r,1.-r,clamp((peak-.5)*1.18+.5,0.,1.))-a[10]);
+}
 float boltMask(vec2 uv){
  if(a[10]<=0.)return 1.;
  if(a[10]>=1.)return 0.;
@@ -352,13 +363,13 @@ float boltY(float x,float id){
 }
 float bolt(vec2 uv){
  float span=a[0]>.5?1.:a[19],x=(uv.x-.5)/span+.5; if(x<0.||x>1.)return 0.;
- float mask=0.,aa=.65/size;
+ float mask=0.,aa=.65/size,profile=boltProfile(x);
  for(int l=0;l<4;l++){
  if(float(l)>=a[18])break;float id=float(l)*14.+3.;
  float y=uv.y-.5-boltY(x,id);
  float fall=a[0]>.5||a[8]<.5?1.:pow(sat(min(x,1.-x)*2.),a[9]*3.);
  float thick=.0105*a[6]*max(.07,1.+a[7]*(1.6*noise1(x,a[4],id+1.,.4)+.62*noise1(x,31.,id+4.,.3)));
- float d=abs(y)-thick*fall;
+ float d=abs(y)-thick*fall*profile;
  if(a[14]>.5&&a[20]>.0)for(int j=0;j<10;j++){
  if(float(j)>=a[15])break;
  vec2 z=h2(vec2(j+1,l+78));float origin=mix(.12,.88,z.x);
@@ -367,11 +378,11 @@ float bolt(vec2 uv){
  float u=dx/a[16];if(u<0.||u>1.)continue;
  float h=boltY(origin,id)+dx*span*tan(radians(a[17]))*(hash(vec2(j,43))>.5?1.:-1.)+sin(u*3.14159)*a[3]*.071*noise1(u,7.,id+15.+float(j),a[2]);
  float branch=.0066*a[20]*pow(1.-u,.86);
- d=min(d,abs(uv.y-.5-h)-branch);
+ d=min(d,abs(uv.y-.5-h)-branch*profile);
  }
  mask=max(mask,(1.-smoothstep(-aa,aa,d))*sat(fall*9.));
  }
- return mask*boltMask(uv);
+ return mask*(a[32]>.5?smoothstep(0.,.12,profile):boltMask(uv));
 }
 #endif
 #if MODULE == 3
@@ -1258,7 +1269,7 @@ void main(){
 // Sample the same periodic path at every resolution, then offset along its normals.
 // Stylized arcs use a periodic spine and independent left/right silhouettes.
 // Coordinates stay in UV space so changing the export size preserves the shape.
-function drawArcSilhouette(g,a,k,rand,wave,span){
+function drawArcSilhouette(g,a,k,rand,wave,span,profile){
  const bolt=a[26]===1,loop=!!a[0],n=a[1],m=a[4],tau=Math.PI*2
  const wrap=i=>loop?(i%n+n)%n:i
  function knot(i){
@@ -1284,7 +1295,7 @@ function drawArcSilhouette(g,a,k,rand,wave,span){
   const swell=.5+.5*wave(t,m,k+54,1)
   const brush=1+a[7]*(.82*(swell-.5)+.17*wave(t,m*3,k+55,1))
   const neck=1-.9*a[30]*(.5+.5*Math.cos(tau*(v-.37)))**3
-  return .006*a[6]*Math.max(.07,brush)*neck*(1+corner*a[27])*taper(t)
+  return .006*a[6]*Math.max(.07,brush)*neck*(1+corner*a[27])*taper(t)*profile(t)
  }
  function fillArc(path,repeat){
   path.closePath();g.fill(path)
@@ -1317,13 +1328,15 @@ function drawArcSilhouette(g,a,k,rand,wave,span){
  // Tapered fins grow out of a bend, on the outside of the turn.
  if(bolt&&a[29])for(let j=loop?0:1;j<n;j++){
   const t=j/n,[x,y]=spine(t),side=j%2?1:-1
+  const strength=profile(t)
+  if(!strength)continue
   const dir=rand(j,k+72)>.5?1:-1
-  const reach=a[29]*Math.min(.085,.46/n)*(.34+.66*rand(j,k+73))*taper(t)
-  const [bx,by]=spine(t+dir*.115/n)
+  const reach=a[29]*Math.min(.085,.46/n)*(.34+.66*rand(j,k+73))*taper(t)*strength
+  const [bx,by]=spine(t+dir*.115*strength/n)
   const path=new Path2D()
   path.moveTo(bx,by);path.lineTo(x,y-side*halfWidth(t)*.42)
   path.lineTo(x-dir*reach*.48,y+side*(halfWidth(t)*.55+reach*(.3+a[5])))
-  path.quadraticCurveTo(x+dir*.012,y+side*halfWidth(t)*.36,bx,by)
+  path.quadraticCurveTo(x+dir*.012*strength,y+side*halfWidth(t)*.36,bx,by)
   fillArc(path,true)
  }
  if(!a[14]||!a[20])return
@@ -1345,6 +1358,7 @@ function drawArcSilhouette(g,a,k,rand,wave,span){
 function arcTexture(layer,N){
  const a=layer.a,loop=a[0],vertical=a[21]===2,span=loop?1:a[19]
  const g=surface(N),tau=Math.PI*2
+ if(a[10]>=1)return g.canvas
  g.scale(N,N)
  if(vertical)g.transform(0,1,1,0,0,0)
  g.fillStyle=layer.color
@@ -1373,13 +1387,26 @@ function arcTexture(layer,N){
  }
  for(let l=0;l<a[18];l++){
   const k=1000*l,n=a[1],m=a[4]
-  if(a[26]){drawArcSilhouette(g,a,k,rand,wave,span);continue}
+  // Use the same longitudinal coordinate for the trunk, forks and accent fins.
+  const along=vertical?a[12]:a[11],cross=vertical?a[11]:a[12]
+  const freq=Math.floor(2+2*along),r=Math.min(.2,.04+.032*cross)
+  const offset=.17*a[13]+rand(37,k+81)
+  function profile(t){
+   if(!a[32]||!a[10])return 1
+   if(a[10]>=1)return 0
+   const phase=tau*(t+offset)
+   const q=phase*freq+1.1*Math.sin(phase+.4)+.55*Math.sin(phase*2+a[13])
+   const peak=.5+.34*Math.cos(q)+.11*Math.sin(phase*(freq-1)+.7)+.05*Math.sin(q*2+1)
+   const v=Math.max(0,Math.min(1,(2*r+(1-2*r)*Math.max(0,Math.min(1,(peak-.5)*1.18+.5))-a[10])/(2*r)))
+   return v*v*(3-2*v)
+  }
+  if(a[26]){drawArcSilhouette(g,a,k,rand,wave,span,profile);continue}
   function main(t){
    const rough=a[3]*(.072*wave(t,m,k+1)+.026*wave(t,m*3,k+2)+.009*wave(t,m*8,k+3)+.003*wave(t,m*18,k+4))
    const x=t+a[25]*(.045*wave(t,n*2,k+5,1)+.012*wave(t,m*2,k+6,1))*(loop?1:Math.sin(Math.PI*t))
    return [.5+(x-.5)*span,.5+a[5]*(.21*wave(t,n,k)+rough)]
   }
-  const width=t=>.006*a[6]*Math.max(.09,1+a[7]*(.57*wave(t,m,k+7,.9)+.31*wave(t,m*3,k+8)+.15*wave(t,m*9,k+9)))
+  const width=t=>profile(t)*.006*a[6]*Math.max(.09,1+a[7]*(.57*wave(t,m,k+7,.9)+.31*wave(t,m*3,k+8)+.15*wave(t,m*9,k+9)))
   if(a[14]&&a[20])for(let b=0;b<a[15];b++){
    const id=k+100+b*10,len=a[16]*(.58+.42*rand(b,id))
    const start=(loop?1:1-len)*(b+.2+.6*rand(b,id+1))/a[15]
@@ -1406,7 +1433,7 @@ function arcTexture(layer,N){
  }
  g.resetTransform();g.globalAlpha=1
  // Dissolve the core before both blur passes so missing segments stop emitting.
- const core=a[10]?gpu(2,a,N,layer.color,layer.seed,g.canvas):g.canvas
+ const core=a[10]&&!a[32]?gpu(2,a,N,layer.color,layer.seed,g.canvas):g.canvas
  if(!a[23]||a[10]===1)return core
  const out=surface(N),halo=surface(N)
  for(const [radius,gain] of [[.037,5],[.007,1.25]]){
@@ -1513,7 +1540,11 @@ async function decode(src){
 }
 function adapt03(t,arr){
  if(+t===6&&Array.isArray(arr)&&arr.length===15)return arr.concat(fresh(6).a.slice(15))
- if(+t===2&&Array.isArray(arr)&&[21,26].includes(arr.length))return arr.concat(fresh(2).a.slice(arr.length))
+ if(+t===2&&Array.isArray(arr)&&[20,21,26,32].includes(arr.length)){
+  const next=arr.concat(fresh(2).a.slice(arr.length))
+  next[32]=0
+  return next
+ }
  if(+t===0&&Array.isArray(arr)&&arr.length===15)return arr.concat(0,0)
  if(+t===1&&Array.isArray(arr)&&arr.length===10)return arr.concat(0,0,0,1,0)
 if(+t===3&&Array.isArray(arr)&&[14,19].includes(arr.length))return arr.concat(fresh(3).a.slice(arr.length))
@@ -1529,7 +1560,7 @@ if(+t===3&&Array.isArray(arr)&&[14,19].includes(arr.length))return arr.concat(fr
  if(+t===4&&Array.isArray(arr)&&arr.length===19){
   let out=arr.concat(fresh(4).a.slice(19));if(arr[17]>0)out[19]=1;return out
  }
- const lengths={2:20,4:11,5:9,9:21}
+ const lengths={4:11,5:9,9:21}
  if(Array.isArray(arr)&&Object.hasOwn(lengths,t)&&arr.length===lengths[t]){
  let out=arr.concat(fresh(+t).a.slice(arr.length))
  if(+t===4&&arr[1]){out[11]=arr[2];out[12]=arr[10]}
@@ -1590,7 +1621,7 @@ function previewReady(){
  const ids=new Set()
  if(isRG())ids.add(20)
  else {
-  for(const l of doc.list)if(l.show&&!(l.t===2&&l.a[21]&&!l.a[10]))ids.add(l.t===11?20:l.t)
+  for(const l of doc.list)if(l.show&&!(l.t===2&&l.a[21]&&(!l.a[10]||l.a[32])))ids.add(l.t===11?20:l.t)
   const p=doc.post
   if(p.bright!=1||p.contrast!=1||p.invert||p.style||p.chain.some(f=>f.on))ids.add(10)
  }
@@ -1828,8 +1859,10 @@ function panel(reset=false){
  if(p.t===2){
   arcSelector(p)
   order=a[21]?[21,0,19,1,2,3,4,5,25,6,7,8,9,10,11,12,13,14,22,15,16,17,20,18,23,24]:[21,...order.slice(0,21)]
+  order.splice(order.indexOf(10),0,32)
+  groups[2][32]='溶解';delete groups[2][10]
   if(a[21]){
-   el('div',box,'note','横向电弧沿左右平铺，竖向落雷沿上下平铺。关闭二方连续可调长度与收尖。溶解 0 保留整条闪电，1 完全消失。调节噪波变化可移动断口。')
+   el('div',box,'note','横向电弧沿左右平铺，竖向落雷沿上下平铺。关闭二方连续可调长度与收尖。溶解从 0 到 1 逐渐消失。用「噪波变化」移动断口。')
    groups[2][23]='电弧辉光'
    order.splice(1,0,26)
    if(a[26]){
@@ -1886,6 +1919,10 @@ function panel(reset=false){
  if(p.t===4&&a[22]===3&&i===26)title=a[40]===2?"平头半宽":"圆弧半径"
  if(p.t===4&&!a[22]&&(a[1]?i>1&&i<11||a[19]&&i>=20:i>=11))return
  if(p.t===5&&i>=9&&!a[6])return
+ if(p.t===2&&a[32]){
+  if(i===10)title='溶解进度'
+  if(i===11||i===12)title=i===(a[21]===2?12:11)?'断口密度':'收尖长度'
+ }
  if(p.t==2&&((!a[14]&&[15,16,17,20].includes(i))||(a[0]&&[8,9,19].includes(i))))return
  if(p.t==9&&((!a[17]&&(i==18||i==19))||(!a[15]&&i==16)))return
  if(p.t===1&&!a[10]&&i===9)title='内面凸起'
@@ -2371,6 +2408,7 @@ init()
 ;(()=>{
  const releases=[
  ['2026-12-25',[
+ ['优化','闪电 · 沿线收尖','新建闪电默认沿走向收细再断开，分叉随主干一起消退。可调断口密度和收尖长度。旧工程保留原噪波，也可手动切换。'],
  ['新增','闪电 · 卡通雷霆与飘带电弧','卡通雷霆突出尖刺和转折，飘带电弧沿曲线分离再汇合。可调转折增粗、轮廓偏侧、局部收束和分叉偏斜。'],
  ['修复','闪电 · 参数面板','恢复路径模式、分叉回接和辉光等控件。新风格可用「重置本模块」恢复对应预设。'],
  ['优化','FlowMap · 多步撤销','局部笔画只记录发生变化的区域，高分辨率下通常能撤销更多笔。整图操作仍受历史内存上限限制。'],
@@ -2432,7 +2470,7 @@ init()
  ['2026-12-18',[['新增','噪波生成器','可从水纹、焦散等预设开始制作，导出循环序列帧图集。']]]
  ]
  const box=document.getElementById('fxNews'), list=document.getElementById('newsList')
- const buttons=document.querySelectorAll('.fxNewsBtn'),key='fxStudio.news.seen',version='2026-12-25.2'
+ const buttons=document.querySelectorAll('.fxNewsBtn'),key='fxStudio.news.seen',version='2026-12-25.3'
  function badge(){let fresh=true;try{fresh=localStorage.getItem(key)!==version}catch{}
  buttons.forEach(b=>{b.classList.toggle('fresh',fresh);b.setAttribute('aria-label',fresh?'更新日志，有新内容':'更新日志')})}
  function node(parent,tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n}

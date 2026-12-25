@@ -45,9 +45,10 @@ function scan(f){
 }
 function analyze(){
  let k=$('t').value;if(k!==scanKey){items.forEach(scan);scanKey=k}
- let alpha=idx('channel')===1||(!idx('channel')&&items.some(f=>f.alpha))
+ const channel=idx('channel')
  boxAll=null
  for(let f of items){
+ const alpha=channel===1||(channel===0&&f.alpha)
  f.black=!alpha;f.box=alpha?f.a:f.b
  if(!f.box)continue
  let x=f.img.width/2,y=f.img.height/2,b=f.box.map((v,i)=>v-(i%2?y:x))

@@ -194,7 +194,7 @@ function initTools(){
  })
  $('autoPt').onclick=()=>modify(p=>delete p.points[selected].handle)
  $('flat').onclick=()=>{
-   record();compose(false);raster=F;paths=[];active=-1
+   record('full');compose(false);raster=F;paths=[];active=-1
    mode(false);compose();say('曲线已合并，可用撤销恢复锚点')
  }
  $('demo').onclick=()=>spiral(true)
@@ -255,25 +255,68 @@ function syncMask(){
  for(let i=0;i<mask.length;i++)mask[i]=(a[i*4]*.21+a[i*4+1]*.72+a[i*4+2]*.07)*a[i*4+3]/65025}
 }
 function buttons(){$('undo').disabled=!undo.length;$('redo').disabled=!redo.length}
-function snapshot(){
- return {raster,paths:structuredClone(paths),active,selected,curving,freeStyle:{...freeStyle},smooth:+$('vsmoothAll').value}
+function snapshot(full=false){
+ return {raster:full?raster:null,paths:structuredClone(paths),active,selected,curving,freeStyle:{...freeStyle},smooth:+$('vsmoothAll').value}
 }
-function record(){
- brushHistory=null
- undo.push(snapshot())
- // Curve commands share immutable raster buffers. Limit memory as well as command count.
- let seen=new Set()
+function trimHistory(){
+ let bytes=0
  for(let i=undo.length-1;i>=0;i--){
-   seen.add(undo[i].raster)
-   if(undo.length-i>60||seen.size*raster.byteLength>134217728){undo.splice(0,i+1);break}
+   const s=undo[i]
+   bytes+=s.raster?.byteLength||s.delta?.byteLength||0
+   if(undo.length-i>60||bytes>128*1024*1024){undo.splice(0,i+1);break}
  }
+}
+// Curve edits only need vector state. Finalize ink after the last queued render.
+function record(kind='curve'){
+ brushHistory=null
+ undo.push(snapshot(kind!=='curve'))
+ if(kind!=='ink')trimHistory()
  redo=[];buttons()
+}
+// Compare 64 RG pixels per block. XOR on the raw words is lossless in both
+// directions, even for tiny changes that disappear in an 8-bit PNG.
+const historyBlock=128
+function finishInk(prev){
+ const s=undo[undo.length-1]
+ if(!s||s.raster!==prev||prev===raster)return
+ const a=new Uint32Array(prev.buffer,prev.byteOffset,prev.length)
+ const b=new Uint32Array(raster.buffer,raster.byteOffset,raster.length)
+ const offsets=[]
+ for(let i=0;i<a.length;i+=historyBlock){
+   const end=Math.min(i+historyBlock,a.length)
+   for(let j=i;j<end;j++)if(a[j]!==b[j]){offsets.push(i);break}
+ }
+ const words=offsets.length*(historyBlock+1)
+ // Keep the original snapshot when the brush touched almost every block.
+ if(words<a.length){
+   const delta=new Uint32Array(words)
+   let k=0
+   for(const i of offsets){
+     delta[k++]=i
+     const end=Math.min(i+historyBlock,a.length)
+     for(let j=i;j<end;j++)delta[k++]=a[j]^b[j]
+     k+=i+historyBlock-end
+   }
+   s.delta=delta;s.raster=null
+ }
+ trimHistory()
+}
+function applyInk(delta){
+ const bits=new Uint32Array(raster.buffer,raster.byteOffset,raster.length)
+ for(let k=0;k<delta.length;k+=historyBlock+1){
+   const i=delta[k],count=Math.min(historyBlock,bits.length-i)
+   for(let j=0;j<count;j++)bits[i+j]^=delta[k+1+j]
+ }
 }
 function restore(from,to){
  if(!from.length||stroke)return
- brushHistory=null;to.push(snapshot())
+ brushHistory=null
  let s=from.pop()
- ;({raster,paths,active,selected,curving,freeStyle}=s)
+ const inverse=snapshot(!!s.raster)
+ if(s.delta){inverse.delta=s.delta;applyInk(s.delta)}
+ else if(s.raster)raster=s.raster
+ to.push(inverse)
+ ;({paths,active,selected,curving,freeStyle}=s)
  $('smoothAll').value=$('vsmoothAll').value=s.smooth
  showPath=true;cursor=null;setStyle(path()?.style||freeStyle);controlsUI();compose()
 }
@@ -286,10 +329,10 @@ function resetLayers(){
  $('smoothAll').value=$('vsmoothAll').value=0
 }
 $('clear').onclick=()=>{
- record();resetLayers();controlsUI();compose();say('已清空，可撤销')
+ record('full');resetLayers();controlsUI();compose();say('已清空，可撤销')
 }
 function spiral(save){
- if(save)record()
+ if(save)record('full')
  resetLayers()
  let points=[],r=Math.min(W,H)
  for(let j=0;j<=13;j++){
@@ -302,7 +345,7 @@ function spiral(save){
  say('可编辑示例 · 拖动白色锚点，或清空流向后自己画')
 }
 function preset(k,save=true){
- if(save)record()
+ if(save)record('full')
  resetLayers();mode(false)
  for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=2){
  let a=(x+.5)/W*2-1,b=(y+.5)/H*2-1,r=Math.hypot(a,b)+.001,f=cl(r*4),u,v
@@ -569,7 +612,7 @@ function dragCurve(c){
  queueRender()
 }
 function beginInk(c,k){
- if(k!==0)record()
+ if(k!==0)record('ink')
  let prev=raster
  if(k!==0)F=raster=prev.slice()
  stroke={kind:'ink',k,points:[c],prev,style:styleNow(),last:c,remaining:Math.max(1,val('radius')*.17)}
@@ -580,7 +623,7 @@ function moveInk(c){
  const s=stroke,a=s.last,d=lengthOf(a,c)
  if(d<.35)return
  if(s.k===0){
-   if(s.points.length===1){record();raster=s.prev.slice()}
+   if(s.points.length===1){record('ink');raster=s.prev.slice()}
    s.points.push(c)
  }
  else{
@@ -618,7 +661,9 @@ function endStroke(e){
    if(stroke.kind==='ink')moveInk(point(e))
    else if(stroke.moved)dragCurve(point(e))
  }
- flush();stroke=null
+ flush()
+ if(stroke.kind==='ink')finishInk(stroke.prev)
+ stroke=null
  controlsUI();draw()
 }
 paint.onpointerup=paint.onpointercancel=paint.onlostpointercapture=endStroke
@@ -759,7 +804,7 @@ async function read(file,kind){
  if(autoBase&&Math.abs(img.width/img.height-W/H)>.00001){
    src=fitSmoke(img.width,img.height);size()
  }
- record();resetLayers();mode(false);$('layer').selectedIndex=1;let g=cv(W,H).getContext('2d');g.drawImage(img,0,0,W,H);let d=g.getImageData(0,0,W,H).data
+ record('full');resetLayers();mode(false);$('layer').selectedIndex=1;let g=cv(W,H).getContext('2d');g.drawImage(img,0,0,W,H);let d=g.getImageData(0,0,W,H).data
  for(let i=0;i<F.length;i+=2){F[i]=d[2*i]===128?0:d[2*i]/127.5-1;F[i+1]=d[2*i+1]===128?0:1-d[2*i+1]/127.5}
  img.close();say('流向图已载入 · 可用右侧「一键整体平滑」柔化原有笔迹')
  }else{autoBase=false;src=img;size();say('底图已替换，保留流向。点击「清空流向」可重新绘制。')}

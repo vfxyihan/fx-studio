@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>纹光 / FX Studio 16</title>
-<script defer src="guide.js?v=28" data-page="index"></script>
+<script defer src="guide.js?v=34" data-page="index"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#111419;color:#dfE6ee;font:13px "Segoe UI","Microsoft YaHei",sans-serif;--hi:#76ddcb;--dim:#95a3b6;--border:#303640;height:100dvh;min-height:636px;display:flex;flex-direction:column}header,footer,.row,.bar,.line,.group,.tabs,.layer{display:flex;align-items:center;gap:7px}header,footer{padding:11px 17px;background:#1a1f26;border-bottom:1px solid var(--border)}footer{border-top:1px solid var(--border);border-bottom:none}header b{font-size:18px;letter-spacing:2px}em{color:var(--hi);font-style:normal}small,.note{font-size:12px;color:var(--dim)}i{flex:1}button,select,input{font:inherit;color:inherit;border:1px solid #333c48;background:#242b35;border-radius:6px;padding:6px 9px;min-width:0}button,select{cursor:pointer;white-space:nowrap}button:hover,select:hover{border-color:var(--hi);color:white;background:#303b45}button.on,.on{background:#183b3c;color:#90f1dc;border-color:#317b76}button:disabled{opacity:.36;cursor:default}button.primary{background:var(--hi);color:#12211f;font-weight:bold;border:none;padding:9px 24px}select{max-width:140px}input[type=color]{width:43px;height:29px;padding:2px;cursor:pointer}input[type=number]{width:66px;text-align:right;padding:4px;background:#151a20;font:12px Consolas,monospace;color:#c0ddd9;appearance:textfield}input::-webkit-inner-spin-button{appearance:none}input[type=range]{padding:0;width:100%;height:4px;margin:0;accent-color:var(--hi);cursor:pointer}input[type=checkbox]{accent-color:var(--hi)}
 main{display:grid;grid-template-columns:minmax(400px,1fr) clamp(375px,39vw,460px);flex:1;min-height:0}article,aside{display:flex;flex-direction:column;min-height:0;padding:13px;gap:10px}aside{background:#1a1f26;border-left:1px solid var(--border);padding:13px 0 0}aside>.row,aside>.tabs{padding:0 14px}#stage{position:relative;flex:1;display:grid;place-items:center;min-height:100px;container-type:size;overflow:hidden;border:1px solid #292f37;background:#0c0e12;border-radius:9px}canvas{width:min(96cqw,96cqh);aspect-ratio:1;touch-action:none;cursor:grab;background:repeating-conic-gradient(#333840 0 25%,#292e34 0 50%) 0/16px 16px}canvas:active{cursor:grabbing}#types{display:grid;gap:5px;grid-template-columns:repeat(5,1fr)}#types button{display:flex;align-items:center;gap:7px;padding:4px 6px}#types img{height:34px;width:34px;background:#11141a;border-radius:4px}#layers{max-height:113px;overflow:auto;display:flex;flex-direction:column-reverse;gap:4px;padding:0 14px;flex-shrink:0}.layer{border-radius:7px;border:1px solid #313842;padding:3px 6px}.layer button{flex:1;text-align:left;background:transparent;border:0}.layer select{font-size:12px;padding:4px;color:#e3ecf3}.tabs button{flex:1}.tabs{border-bottom:1px solid var(--border);padding-bottom:10px!important}.group{font-weight:bold;padding:12px 0 8px;color:#b2bfcc;letter-spacing:.5px}.group:not(:first-child){margin-top:12px;border-top:1px solid var(--border)}#params{overflow:auto;flex:1;padding:0 16px 20px;scrollbar-gutter:stable}.line{min-height:34px;gap:10px}.line span{width:94px;flex-shrink:0;color:#c0cbd8}.line span[title]{cursor:pointer}.line button{flex:1;font-size:12px;padding:5px 7px}.line .switch{max-width:59px}.line select{flex:1}.group button{font-weight:400}#msg{font-size:12px;max-width:36vw;color:var(--hi)}#note{padding:10px 0;line-height:1.7}*{scrollbar-width:thin;scrollbar-color:#42505f transparent}#branding{font:600 11px Consolas;letter-spacing:1.8px;color:#a5b6c9}#warn{position:absolute;max-width:80%;color:#ffbba1;background:#20242c;padding:12px;white-space:pre-wrap}#warn:empty{display:none}svg{flex-shrink:0}#stage small{position:absolute;left:9px;bottom:8px;pointer-events:none;background:#17191db8;padding:3px 6px;border-radius:4px;font:11px Consolas}
@@ -89,7 +89,7 @@ const schemas=[
 '光线数:4:1:12:1|宽度:1.7:.05:9|光线长度:.46:.02:1|核心大小:1.5:0:8|宽度随机:.3:0:1|长度随机:.3:0:1|光线柔边:.39:0:1|内角圆化:0:0:1|层数:2:1:3:1|小芒:.4:0:1|核心硬度:.5:0:1|核心拉伸:0:-1:1|旋转抖动:0:0:45:1|光晕:.25:0:1|衰减:1:.05:4|造型:0:经典,精细星芒|主轴角度°:0:-180:180:1|光晕半径:.25:.02:.6|方形光晕:0:0:1|芒边辉光:0:0:1|平行细线:0:0:1|细线间距:.012:.002:.05:.001|小芒错落:0:0:1|纵向比例:1:.25:2:.01',
 '频率:1.52:.1:8|宽度:.10:.01:3|扭曲:.23:0:1.6|波纹频率:1.9:.1:12|相位:2.9:0:20|缺口大小:.07:0:.45|缺口相位:.51:0:1|硬边缘:0:?|浮雕锐利:0:-1:1|两端收尖:1:?|收尖急缓:.18:.01:.5|二方连续:0:?|条带数量:1:1:8:1',
 '主体强度:.8:0:2|半径:.4:.01:.79|内圆半径:.35:0:.8|缺口拉伸:.5:0:3|边缘软化:.01:0:.2:.001|内缘羽化:.07:.001:.3:.001|泛光强度:0:0:2|泛光半径:.1:.001:.5|圆心偏移:0:?|圆环亮边:.01:0:.1:.001|收尖急缓:.6:0:2|缺口角度°:135:-180:180:1',
-'裂网形态:0:放射裂纹,龟裂网|凹槽剖面:.85:0:1|裂口张角:1:.01:2|边缘消散:.65:0:1|噪波溶解:.12:0:1|主干数:7:2:24:1|主干粗细:.32:0:1|半径:.6:.05:1.3|粗细随机:.65:0:1|末端收尖:3.4:0:6|抖动:.48:0:1|自然弯折:.9:0:2.5|弯折频率:1.3:.1:4|横连与侧裂:.36:0:1|像素描边:.73:0:1|球状化:0:-1:1|球面半径:.5:.1:1.2|龟裂地面:1:?|蔓延范围:.14:0:1|地面不透明:.48:0:1|输出:0:完整材质,裂缝遮罩,边缘高光|中心厚度:.85:0:2',
+'裂网形态:0:放射裂纹,龟裂网,熔光震裂,环形碎岩,横向地裂|凹槽剖面:.85:0:1|裂口张角:1:.01:2|边缘消散:.65:0:1|噪波溶解:.12:0:1|主干数:7:2:24:1|主干粗细:.32:0:1|半径:.6:.05:1.3|粗细随机:.65:0:1|末端收尖:3.4:0:6|抖动:.48:0:1|自然弯折:.9:0:2.5|弯折频率:1.3:.1:4|横连与侧裂:.36:0:1|像素描边:.73:0:1|球状化:0:-1:1|球面半径:.5:.1:1.2|龟裂地面:1:?|蔓延范围:.14:0:1|地面不透明:.48:0:1|输出:0:完整材质,裂缝遮罩,边缘高光|中心厚度:.85:0:2|裂缝辉光:0:0:1|光晕范围:.6:.05:1|线型:0:折面,棘刺|方向:0:横向,竖向|主干弯折:.58:0:1|转折数量:7:2:18:1|粗细变化:.72:0:1|局部收窄:.57:0:1',
 '重复 X:1:1:12:1|重复 Y:1:1:12:1|亮度转透明:0:?|反转 Alpha:0:?|保持宽高比:1:?',
 '噪波类型:3:Perlin 梯度,Simplex 单纯形,Voronoi 细胞,Clouds 云雾,Gaussian 颗粒,Crystal 晶体,Grunge 斑驳,Directional 拉丝,Curl 卷流,Glitter 闪点,Fractal 分形,Veins 脉络,水面焦散,细胞亮边,柔边水纹,层云,流痕|连续方式:3:不连续,X 二方,Y 二方,四方连续|尺度 X:4:.25:48|尺度 Y:4:.25:48|XY 联动:1:?|旋转 °:0:-180:180:1|偏移 X:0:-2:2|偏移 Y:0:-2:2|镜像:0:关闭,水平,垂直,双向|叠加层数:5:1:8:1|细节强度:.52:0:1|频率倍率:2:1.1:4|粗糙度:.25:0:1|扰动强度:.2:0:2|扰动频率:3:.1:20|定向拉伸:0:0:1|拉伸角度 °:90:-180:180:1|旋涡:0:-4:4|极坐标:0:?|侵蚀:0:0:1|亮度:0:-1:1|对比度:1.3:0:6|黑场:0:0:.99|白场:1:.01:1|中间调:1:.1:4|阈值混合:0:0:1|阈值:.5:0:1|边缘柔度:.08:0:1|反相:0:?|流动 X:0:-5:5:1|流动 Y:0:-5:5:1|演化次数:1:0:6:1|循环秒数:4:.5:20:.1|输出方式:0:灰度 RGB,亮度转透明,灰度 + 透明|纹理宽度:.35:.01:1|细节尺度:1:.25:5|聚光强度:.88:0:2|柔化程度:.17:0:1|光晕强度:.69:0:2|亮部集中:1.58:.3:5|色散距离:0:0:.25:.001|表面细节:0:0:.4:.005'
 ].map(s=>s.split('|').map(x=>x.split(':')))
@@ -1448,6 +1448,243 @@ function arcTexture(layer,N){
  out.globalAlpha=1;out.drawImage(core,0,0)
  return out.canvas
 }
+// Build the load-bearing cracks first. All secondary cuts grow from sampled
+// points on those same paths, so reducing detail never breaks the silhouette.
+function fractureTexture(layer,N){
+ const a=layer.a,web=a[0]===3,n=a[5],tau=2*Math.PI
+ const rand=(i,j)=>{
+  let h=Math.imul(i+731,1597334677)^Math.imul(j+layer.seed,1013904223)
+  h=Math.imul(h^(h>>>16),0x7feb352d);h=Math.imul(h^(h>>>15),0x846ca68b)
+  return ((h^(h>>>16))>>>0)/4294967296
+ }
+ const mix=(x,y,t)=>x+(y-x)*t
+ const lerp=(p,q,t)=>[mix(p[0],q[0],t),mix(p[1],q[1],t)]
+ const shift=(p,angle,r)=>[p[0]+r*Math.cos(angle),p[1]+r*Math.sin(angle)]
+ const radius=.61*a[7],gap=tau/n,rotation=tau*rand(0,8)
+ const width=(.001+.046*a[6])*a[2]*(web ? .59:1)
+ const mask=surface(N)
+ mask.translate(N/2,N/2);mask.scale(N,N);mask.fillStyle='#fff'
+ function polygon(points){
+  mask.beginPath()
+  for(const p of points)mask.lineTo(...p)
+  mask.closePath();mask.fill()
+ }
+ function at(line,t){
+  const x=t*(line.length-1),i=Math.min(line.length-2,Math.floor(x))
+  return lerp(line[i],line[i+1],x-i)
+ }
+ // A fracture follows a broken centerline. Broad bends and edge chips use
+ // separate noise scales so a stronger edge never severs the main cut.
+ const horizontal=a[0]>=4,origin=[0,0]
+ function jag(p,q,key,amount,steps){
+  let line=[p,q]
+  for(let level=0;level<steps;level++){
+   const next=[p]
+   for(let i=1;i<line.length;i++){
+    const l=line[i-1],r=line[i],u=.35+.3*rand(i,key+level*2)
+    const v=amount*(rand(i,key+level*2+1)-.5)*(.94**level)
+    const c=lerp(l,r,u)
+    next.push([c[0]+(l[1]-r[1])*v,c[1]+(r[0]-l[0])*v],r)
+   }
+   line=next
+  }
+  return line
+ }
+ function vein(line,w,id,profile){
+  const left=[],right=[]
+  for(let i=0;i<line.length;i++){
+   const t=i/(line.length-1),p=line[i],l=line[Math.max(0,i-2)],r=line[Math.min(i+2,line.length-1)]
+   const angle=Math.atan2(r[1]-l[1],r[0]-l[0])+Math.PI/2
+   const size=profile(t)*w*(1+a[8]*.85*(rand(i,id)-.5))
+   const bias=(rand(i,id+1)-.5)*a[10]*.92
+   left.push(shift(p,angle,size*(1+bias)));right.push(shift(p,angle,-size*(1-bias)))
+  }
+  polygon(left.concat(right.reverse()))
+ }
+ function spur(root,theta,length,w,key){
+  const tip=shift(root,theta,length)
+  vein(jag(root,tip,key,.12*a[11]+.47*a[10],3),w,key+9,t=>(1-t)**(.64+.14*a[9]))
+ }
+ const thin=t=>(1-t)**(.24+.14*a[9])
+ if(horizontal){
+  // Both profiles use a local longitudinal axis. Swap axes before drawing
+  // to keep the taper and points identical in portrait exports.
+  const span=Math.min(1,1.22*a[7]),unit=width/.012
+  if(a[25])mask.transform(0,1,1,0,0,0)
+  // Long bends, angular kinks and width modulation have distinct seed channels.
+  const knots=a[27]
+  function band(t,f,key,soft){
+   const v=t*f,i=Math.floor(v),u=v-i
+   return mix(rand(i,key),rand(i+1,key),mix(u,u*u*(3-2*u),soft))*2-1
+  }
+  function axis(t){
+   const bow=.012*a[11]*Math.sin(t*tau+rotation)
+   const bends=a[24]?a[26]*(.023*band(t,knots,119,.18)+.006*band(t,knots*2+1,120,.08)+.0016*band(t,knots*5,121,.1)):0
+   return Math.sin(t*Math.PI)*(bow+bends)
+  }
+  const point=(t,h)=>[(t-.5)*span,axis(t)+h*unit]
+  if(!a[24]){
+   // Two long cutting edges, one offset belly and one counter-facing sliver.
+   const peak=.54+.16*(a[8]-.5)+.08*(rand(1,20)-.5)*a[10]
+   const shoulder=.27+.15*(rand(2,20)-.5)*a[10]
+   const end=.09+.035*a[9],notch=.78+.04*(rand(3,20)-.5)*a[10]
+   const depth=.038*a[21],rise=.032*a[13]
+   const edge=[[0,0],[Math.min(end,shoulder-.024),-.008],[shoulder,-rise],
+    [peak-.12,-.001],[peak+.06,-.007],[notch,-.002],
+    [notch-.083*a[12],-.012],[Math.max(.83,1-end*.6),-.01],[1,0],
+    [Math.max(.78,1-end),.009],[peak+.18,.011],[peak,depth],
+    [peak-.19,.009],[0,0]]
+   polygon(edge.map(([t,y])=>point(t,y)))
+  }else{
+   // Nonuniform intervals and side choices are independent of the tooth widths.
+   const spacing=Math.sqrt(a[10]),variation=Math.sqrt(a[8])
+   function half(t){
+    const taper=Math.max(0,Math.sin(Math.PI*t))**(.35+.11*a[9])
+    const swell=1+a[28]*(.84*band(t,knots+2,122,.42)+.31*band(t,knots*3,123,.14))
+    const neck=Math.max(0,band(t,knots+4,124,.15))
+    return .0064*(.45+.55*a[21])*taper*Math.max(.18,swell*(1-.94*a[29]*neck))
+   }
+   const left=[],right=[]
+   const steps=knots*60
+   for(let i=0;i<=steps;i++){
+    const t=i/steps,h=half(t),bias=.29*a[28]*band(t,knots*4,125,.12)
+    left.push(point(t,-h*(1+bias)));right.push(point(t,h*(1-bias)))
+   }
+   polygon(left.concat(right.reverse()))
+   const weights=Array.from({length:n-1},(_,i)=>mix(1,.24+2.2*rand(i,42)**2,spacing))
+   const first=.085+.06*rand(0,43)*spacing,last=.92-.06*rand(1,43)*spacing
+   const scale=(last-first)/weights.reduce((u,v)=>u+v,0)
+   const nodes=[]
+   let t=first
+   for(let j=0;j<n;j++){
+    const prev=nodes[j-1],near=prev&&t-prev.t<.57/n
+    const same=prev&&nodes[j-2]?.side===prev.side
+    const side=!prev?(rand(j,44)<.5?-1:1):(near||same||rand(j,44)<.64?-prev.side:prev.side)
+    nodes.push({t,side})
+    if(j<n-1)t+=weights[j]*scale
+   }
+   for(let j=0;j<n;j++){
+    const {t,side}=nodes[j]
+    const before=nodes.slice(0,j).reverse().find(v=>v.side===side)?.t??0
+    const after=nodes.slice(j+1).find(v=>v.side===side)?.t??1
+    const base=(.017+.025*a[12])*(.64+.84*rand(j,45))
+    const lead=Math.min((t-before)*.62,base*(.48+rand(j,46)))
+    const tail=Math.min((after-t)*.62,base*(.5+rand(j,47)))
+    const reach=a[13]*.066*mix(.72,.19+.91*rand(j,48)**1.35,variation)
+    const lean=(2*rand(j,49)-1)*Math.min(lead,tail)*.8
+    const root=(offset,amount)=>point(t+offset,side*(half(t+offset)*.8+reach*amount))
+    const tip=root(lean,1)
+    mask.beginPath();mask.moveTo(...point(t-lead,0))
+    mask.bezierCurveTo(...root(-lead*.67,.04),...root(lean*.58-lead*.15,.13+.39*rand(j,50)),...tip)
+    mask.bezierCurveTo(...root(lean*.71+tail*.07,.18+.36*rand(j,51)),...root(tail*.53,.08),...point(t+tail,0))
+    mask.lineTo(...point(t,0));mask.closePath();mask.fill()
+   }
+  }
+ }else if(web){
+  // Ring sectors meet at staggered junctions. Fewer spokes reach the center.
+  const polar=(j,ring)=>{
+   j=(j+n)%n
+   const angle=rotation+gap*(j+(rand(j,71+ring)-.5)*.32*a[11]+ring*.07)
+   const r=radius*((ring ? .78:.41)+.16*(rand(j,81+ring)-.5)*a[11])
+   return shift(origin,angle,r)
+  }
+  for(let j=0;j<n;j++){
+   const p=polar(j,0),q=polar(j,1),theta=Math.atan2(q[1],q[0])
+   const core=j%2===0
+   if(core)vein(jag(origin,p,100+j*17,.14*a[11]+.32*a[10],3),width,250+j,t=>.57+a[21]*2.5*(1-t)**5)
+   vein(jag(p,q,300+j*17,.12*a[11]+.34*a[10],3),width,480+j,t=>.46+.45*(2*t-1)**4)
+   if(rand(j,9)<.42+a[13])spur(q,theta+.42*(rand(j,28)-.5),radius*(.11+.14*rand(j,29)),width*1.35,710+j*15)
+   for(let ring=0;ring<2;ring++){
+    const u=polar(j,ring),v=polar(j+1,ring),key=1000+ring*500+j*16
+    const mid=lerp(u,v,.5),dir=Math.atan2(mid[1],mid[0])
+    const lift=radius*(ring ? .8:.4)*(1-Math.cos(gap/2))*(.36+.9*rand(j,116+ring))
+    const line=jag(u,v,key,.06*a[11]+a[10]*.26,Math.round(2+a[12]))
+    for(let k=0;k<line.length;k++)line[k]=shift(line[k],dir,lift*Math.sin(Math.PI*k/(line.length-1)))
+    vein(line,width*(ring ? .86:1),key+13,t=>.46+(.5+.81*rand(j,key))*(2*t-1)**6)
+    const d=Math.min(width*3.7,radius*gap*.19)*(.23+.8*rand(j,91+ring))
+    const inner=shift(u,theta+Math.PI,d*.72),outer=shift(u,theta,d*(.82+.75*rand(j,129)))
+    polygon([inner,shift(u,theta+Math.PI/2,d*.6),outer,shift(u,theta-Math.PI/2,d*.53)])
+   }
+  }
+ }else{
+  for(let j=0;j<n;j++){
+   const id=200+j*100,theta=rotation+gap*(j+.52*(rand(j,10)-.5))
+   const len=radius*(1-a[8]*(.28*rand(j,11)+(j%3===1 ? .28:0)))
+   const side=rand(j,8)>.5?1:-1
+   const w=width*(1+a[8]*(.57*rand(j,12)-(j%3===1 ? .58:.28)))
+   const points=[origin]
+   for(let i=1;i<=4;i++){
+    const t=i/4,offset=Math.min(gap*.32,.24)*a[11]*(rand(i,id)-.5)*1.8
+    const end=shift(origin,theta+offset,len*t)
+    const part=jag(points.at(-1),end,id+10*i,a[10]*.78,Math.round(2+a[12]))
+    points.push(...part.slice(1))
+   }
+   vein(points,w,id+50,t=>thin(t)*(.72+.29*Math.sin(t*16+j)+a[21]*.29*(1-t)**5))
+   for(let b=0;b<3;b++){
+    if(b+rand(b,id+53)>a[13]*3)continue
+    const t=.26+.21*b+.16*rand(b,id+52),root=at(points,t)
+    const angle=theta+side*(b%2?-1:1)*(.48+rand(b,id+54)*.63)
+    const dist=Math.min(1-t,.16+.23*rand(b,id+55))*len
+    spur(root,angle,dist,w*(.49+.31*rand(b,id+56)),id+60+b*12)
+   }
+  }
+ }
+ mask.resetTransform()
+ // Fade only at the perimeter. The structural mask remains solid in the center.
+ const fade=horizontal?mask.createLinearGradient(0,0,a[25]?0:N,a[25]?N:0):mask.createRadialGradient(N/2,N/2,0,N/2,N/2,N*radius)
+ if(horizontal){
+  fade.addColorStop(0,a[3]?'transparent':'white')
+  fade.addColorStop(.12*a[3],'white')
+  fade.addColorStop(1-.12*a[3],'white')
+ }else{
+  fade.addColorStop(0,'white');fade.addColorStop(1-.38*a[3],'white')
+ }
+ fade.addColorStop(1,a[3]?'transparent':'white')
+ mask.globalCompositeOperation='destination-in';mask.fillStyle=fade;mask.fillRect(0,0,N,N)
+ mask.globalCompositeOperation='source-over'
+ const out=surface(N)
+ function coat(color,blur=0){
+  out.save()
+  if(blur)out.filter='blur('+Math.max(.45,blur*N)+'px)'
+  out.drawImage(mask.canvas,0,0);out.restore()
+  out.globalCompositeOperation='source-in';out.fillStyle=color;out.fillRect(0,0,N,N)
+  out.globalCompositeOperation='source-over'
+ }
+ if(a[20]===1){
+  coat(layer.color)
+  if(a[22]>0){
+   const source=out.canvas
+   const lit=surface(N)
+   for(const [scale,gain] of [[1,1.8],[.34,.8]]){
+    lit.filter='blur('+Math.max(.45,N*scale*a[23]*.035)+'px)'
+    lit.globalCompositeOperation='lighter'
+    const strength=gain*a[22]
+    for(let j=0;j<strength;j++){lit.globalAlpha=Math.min(1,strength-j);lit.drawImage(source,0,0)}
+   }
+   lit.globalAlpha=1;lit.filter='none';lit.globalCompositeOperation='source-over';lit.drawImage(source,0,0)
+   return lit.canvas
+  }
+  return out.canvas
+ }
+ if(a[14]){
+  coat(layer.color,.008*a[14])
+  out.globalCompositeOperation='lighter'
+  out.drawImage(out.canvas,0,0)
+ }
+ out.globalCompositeOperation='destination-out';out.drawImage(mask.canvas,0,0)
+ if(a[20]===0){
+  out.globalCompositeOperation='destination-over'
+  if(a[17]&&a[19]){
+   const ground=surface(N)
+   ground.filter='blur('+Math.max(.5,N*a[18]*.23)+'px)';ground.drawImage(mask.canvas,0,0)
+   ground.filter='none';ground.globalCompositeOperation='source-in';ground.fillStyle=layer.color;ground.globalAlpha=.46;ground.fillRect(0,0,N,N)
+   out.globalAlpha=a[19];out.drawImage(ground.canvas,0,0);out.globalAlpha=1
+  }
+  mask.globalCompositeOperation='source-in';mask.fillStyle='rgb('+Array(3).fill(Math.round(44*(1-a[1]))).join(',')+')';mask.fillRect(0,0,N,N)
+  out.globalCompositeOperation='source-over';out.drawImage(mask.canvas,0,0)
+ }
+ return out.canvas
+}
 function render(N,black=0){
  if(!gpu)gpu=setupGPU()
  if(isRG())return renderRG(N,nTesting?rgView:0)
@@ -1459,7 +1696,7 @@ function render(N,black=0){
  let c=surface(N),w=N/a[0],h=N/a[1],s=Math.min(w/im.width,h/im.height),u=a[4]?im.width*s:w,v=a[4]?im.height*s:h
  for(let j=0;j<a[1];j++)for(let i=0;i<a[0];i++)c.drawImage(im,w*i+(w-u)/2,h*j+(h-v)/2,u,v)
  src=c.canvas}
- let pic=l.t===2&&a[21]?arcTexture(l,N):l.t===3?gpu(3,[...a,+!!l.smokeDuo],N,l.color,l.seed,src,l.smokeDark||'#697894'):gpu(l.t,a,N,l.color,l.seed,src,l.t===1?l.gemDark||'#697894':undefined)
+ let pic=l.t===9&&a[0]>=2?fractureTexture(l,N):l.t===2&&a[21]?arcTexture(l,N):l.t===3?gpu(3,[...a,+!!l.smokeDuo],N,l.color,l.seed,src,l.smokeDark||'#697894'):gpu(l.t,a,N,l.color,l.seed,src,l.t===1?l.gemDark||'#697894':undefined)
  g.save();g.translate(N*(.5+l.x/100),N*(.5+l.y/100));g.rotate(rad(l.angle));g.scale(l.sx/100,l.sy/100)
  g.globalCompositeOperation=l.blend;g.globalAlpha=l.opacity/100
  if(l.gain!=100||l.blur)g.filter='brightness('+l.gain+'%) blur('+l.blur*N/1024+'px)'
@@ -1476,6 +1713,33 @@ function render(N,black=0){
 }
 
 const blends={'source-over':'正常',lighter:'线性减淡',screen:'滤色',multiply:'正片叠底',overlay:'叠加','destination-out':'擦除','destination-in':'遮罩'}
+const fractureLooks=[
+ ['熔光震裂',{0:2,5:10,6:.27,7:.78,8:.72,9:3.1,10:.48,11:1.1,12:.85,13:.41,20:1,21:.55,22:.49,23:.69}],
+ ['环形碎岩',{0:3,5:9,6:.28,7:.76,8:.45,9:2.4,10:.34,11:1.13,12:1.1,13:.18,20:1,21:1.3,22:.45,23:.61}],
+ ['横向地裂',{0:4,2:1,3:0,5:9,6:.24,7:.76,8:.73,9:3.5,10:.78,11:0,12:.75,13:.63,20:1,21:1,22:0,23:.36,24:0,25:0}]
+]
+function fractureSelector(p){
+ const grid=el('div',box)
+ grid.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0'
+ for(const [name,params] of fractureLooks){
+  const values=Object.assign(fresh(9).a,params)
+  btn(grid,name,()=>{mark();p.a=values;ui(true)},values.every((v,i)=>p.a[i]===v))
+ }
+ if(p.a[0]>=4){
+  const style=el('div',box,'row')
+  for(const [i,label] of ['横向折面','竖向棘刺'].entries()){
+   btn(style,label,()=>{mark();p.a[24]=i;p.a[25]=i;panel();preview()},p.a[24]===i&&p.a[25]===i)
+  }
+  el('div',box,'note','可独立切换线型与方向。长条按钮沿所选方向居中裁切合成画面，底部仍导出方图。')
+  const row=el('div',box,'row')
+  for(const ratio of [4,8])btn(row,'导出 '+(p.a[25]?'1:'+ratio:ratio+':1')+' PNG',()=>output(false,ratio))
+ }else if(p.a[0]>=2)el('div',box,'note','先看主干，再调分支和辉光。需要纯硬边遮罩时，将裂缝辉光设为 0。')
+}
+function startingLayer(t){
+ const p=fresh(t)
+ if(t===9)Object.assign(p.a,fractureLooks[0][1])
+ return p
+}
 const samples=[
 ['闪电 · 细分叉',2,{14:1,15:3,20:.4,19:.86},'#ffffff',0],
 ['闪电 · 粗分叉',2,{14:1,15:3,20:1.85,19:.86},'#ffffff',0],
@@ -1497,6 +1761,7 @@ const samples=[
 ['条带 · 流光',7,{0:1,1:.19,2:.55,5:0,11:1,12:4},'#efcfff',8]
 ]
 const gallery=[{}, {3:.6},{0:1,14:1,15:6,5:.77,18:2},{1:0,11:1.52,13:1.16},{6:1.12},{},{2:.7,7:.45},{12:4,11:1,1:.19,5:0,2:.55,0:1},{3:1.35,2:.304,8:1},{0:1,7:.68,14:.83}]
+for(const [name,params] of fractureLooks)samples.push(['地裂 · '+name,9,params,'#ffffff',0])
 gallery.forEach((values,t)=>samples.push(['图例 '+String(t+1).padStart(2,'0')+' · '+names[t],t,values,'#ffffff',0]))
 const clone=o=>structuredClone(o)
 let undoStack=[],redoStack=[],presets=[],batch='',last=0
@@ -1539,6 +1804,7 @@ async function decode(src){
  let im=new Image;im.src=src;await im.decode();imgs.set(src,im)
 }
 function adapt03(t,arr){
+ if(+t===9&&Array.isArray(arr)&&arr.length===24&&arr[0]===5)arr=[4,...arr.slice(1)]
  if(+t===6&&Array.isArray(arr)&&arr.length===15)return arr.concat(fresh(6).a.slice(15))
  if(+t===2&&Array.isArray(arr)&&[20,21,26,32].includes(arr.length)){
   const next=arr.concat(fresh(2).a.slice(arr.length))
@@ -1560,7 +1826,8 @@ if(+t===3&&Array.isArray(arr)&&[14,19].includes(arr.length))return arr.concat(fr
  if(+t===4&&Array.isArray(arr)&&arr.length===19){
   let out=arr.concat(fresh(4).a.slice(19));if(arr[17]>0)out[19]=1;return out
  }
- const lengths={4:11,5:9,9:21}
+ if(+t===9&&Array.isArray(arr)&&[21,22,24,26].includes(arr.length))return arr.concat(fresh(9).a.slice(arr.length))
+ const lengths={4:11,5:9}
  if(Array.isArray(arr)&&Object.hasOwn(lengths,t)&&arr.length===lengths[t]){
  let out=arr.concat(fresh(+t).a.slice(arr.length))
  if(+t===4&&arr[1]){out[11]=arr[2];out[12]=arr[10]}
@@ -1605,12 +1872,23 @@ async function accept(files){
 for(let el of [$('file'),$('json')])el.onchange=e=>{accept(e.target.files);e.target.value=''}
 document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault();accept(e.dataTransfer.files)}
 document.onpaste=e=>{if(e.clipboardData.files.length)accept(e.clipboardData.files)}
-async function output(copy){
+function centerStrip(canvas,ratio,vertical=false){
+ const w=vertical?Math.round(canvas.width/ratio):canvas.width
+ const h=vertical?canvas.height:Math.round(canvas.height/ratio)
+ const strip=document.createElement('canvas')
+ strip.width=w;strip.height=h
+ strip.getContext('2d').drawImage(canvas,Math.floor((canvas.width-w)/2),Math.floor((canvas.height-h)/2),w,h,0,0,w,h)
+ return strip
+}
+async function output(copy,ratio=1){
  try{
  let n=+$('res').value,mode=$('alpha').selectedIndex;msg('正在渲染 '+n+' px…')
- let c=render(n,mode);let blob=await new Promise(r=>c.toBlob(r,'image/png'))
+ let c=render(n,mode)
+ if(ratio!==1)c=centerStrip(c,ratio,!!L().a[25])
+ const dimensions=ratio===1?n:c.width+'x'+c.height
+ let blob=await new Promise(r=>c.toBlob(r,'image/png'))
  if(copy){await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);msg('已复制 '+n+' px 图像')}
- else{download(blob,isRG()?'NoiseRG_'+L().seed+'_'+L().rg.g.seed+'_'+n+'.png':names[L().t]+'_'+L().seed+'_'+n+['','_RGB','_Alpha'][mode]+'.png');msg('已生成 '+n+' px PNG')}
+ else{download(blob,isRG()?'NoiseRG_'+L().seed+'_'+L().rg.g.seed+'_'+n+'.png':names[L().t]+'_'+L().seed+'_'+dimensions+['','_RGB','_Alpha'][mode]+'.png');msg('已生成 '+dimensions+' px PNG')}
  }catch(e){msg(copy?'复制失败，请改用导出 PNG':e.message)}
 }
 $('copy').onclick=()=>output(true);$('png').onclick=()=>output(false)
@@ -1621,7 +1899,7 @@ function previewReady(){
  const ids=new Set()
  if(isRG())ids.add(20)
  else {
-  for(const l of doc.list)if(l.show&&!(l.t===2&&l.a[21]&&(!l.a[10]||l.a[32])))ids.add(l.t===11?20:l.t)
+  for(const l of doc.list)if(l.show&&!(l.t===9&&l.a[0]>=2)&&!(l.t===2&&l.a[21]&&(!l.a[10]||l.a[32])))ids.add(l.t===11?20:l.t)
   const p=doc.post
   if(p.bright!=1||p.contrast!=1||p.invert||p.style||p.chain.some(f=>f.on))ids.add(10)
  }
@@ -1718,6 +1996,7 @@ function moduleLabel(p){
 function resetModule(){
  if(isRG()&&tab===0){mark();let p=L();p.a=fresh(11).a;p.seed=7518;delete p.noiseLook;rgStart(p);chan=0;ui(true);return}
  const p=L(),defaults=fresh(p.t)
+ if(p.t===9&&p.a[0]>=2)Object.assign(defaults.a,fractureLooks[p.a[0]-2][1])
  const label=tab===0?moduleLabel(p):tab===1?'图层外观与变换':'全局后期'
  mark()
  if(tab===0){
@@ -1913,7 +2192,21 @@ function panel(reset=false){
   }else{order=order.slice(0,22);order.splice(17,3,19,17,18)}
  }
  // Lightning order is built above for the active path mode.
- if(p.t===9)order=[0,5,6,7,21,8,9,1,2,3,4,10,11,12,13,14,15,16,17,18,19,20]
+ if(p.t===9){
+  fractureSelector(p)
+  if(a[0]<2)order=[0,5,6,7,21,8,9,1,2,3,4,10,11,12,13,14,15,16,17,18,19,20]
+  else{
+   groups[9]={5:'主裂缝',13:'侧裂与弯折',20:'材质输出'}
+   order=[0,5,6,7,21,2,8,9,13,10,11,12,3,20]
+   if(a[0]>=4){
+    groups[9]={24:'长条轮廓',26:'主干变化',13:a[24]?'棘刺造型':'折面造型',20:'材质输出'}
+    order=[0,24,25,6,7,21,2,9,...(a[24]?[26,27,28,29]:[]),11,13,...(a[24]?[5]:[]),8,10,12,3,20]
+   }
+   if(a[20]===1)order.push(22,23)
+   else order.push(14)
+   if(a[20]===0)order.push(1,17,18,19)
+  }
+ }
  order.forEach(i=>{
  let [title,val,min,max,step]=schemas[p.t][i];if(p.t===3&&a[1])title=({2:"主烟团",5:"团块融合",0:"团块频率"})[i]||title;if(p.t===4&&a[22]===2&&a[36]&&i===31)title="中心暗部"
  if(p.t===4&&a[22]===3&&i===26)title=a[40]===2?"平头半宽":"圆弧半径"
@@ -1924,6 +2217,14 @@ function panel(reset=false){
   if(i===11||i===12)title=i===(a[21]===2?12:11)?'断口密度':'收尖长度'
  }
  if(p.t==2&&((!a[14]&&[15,16,17,20].includes(i))||(a[0]&&[8,9,19].includes(i))))return
+ if(p.t===9&&a[0]>=2){
+  title=({13:a[0]===3?'外围分叉':'侧裂密度',14:'亮边宽度'})[i]||title
+  if(a[0]>=4){
+   title=({5:'尖刺数量',6:'裂缝粗细',7:'长轴长度',21:a[24]?'主缝厚度':'下缘深度',9:'两端收尖',13:a[24]?'尖刺长度':'上缘高度',8:a[24]?'长度随机':'主峰偏移',10:a[24]?'间距变化':'折点变化',11:'起伏幅度',12:a[24]?'刺根宽度':'倒刺长度'})[i]||title
+   if(i===7)max=.82
+  }
+  val=fractureLooks[a[0]-2][1][i]??val
+ }
  if(p.t==9&&((!a[17]&&(i==18||i==19))||(!a[15]&&i==16)))return
  if(p.t===1&&!a[10]&&i===9)title='内面凸起'
  if(p.t===1&&a[10])title=({3:'横向抖动',4:'纵向抖动',5:'暗棱深度',6:'暗棱宽度'})[i]||title
@@ -1982,13 +2283,13 @@ function select(t){
  if(L().t===t){tab=0;panel(true);return}
  let p=L();mark()
  if(!p.bank)p.bank={}
- p.bank[p.t]=p.a;p.a=p.bank[t]||fresh(t).a;p.t=t
+ p.bank[p.t]=p.a;p.a=p.bank[t]||startingLayer(t).a;p.t=t
  if(t===10&&!p.src){$('imp').click();return}
  tab=0;ui(true)
 }
 
-$('reset').onclick=()=>{mark();if(isRG()){rgStart(doc.list[doc.k]=fresh(11));chan=rgView=0;ui(true);return}doc.list[doc.k]={...fresh(L().t),src:L().src};tab=0;ui(true)}
-$('add').onclick=()=>add(fresh(L().t===10?6:L().t));$('dup').onclick=()=>add(clone(L()))
+$('reset').onclick=()=>{mark();if(isRG()){rgStart(doc.list[doc.k]=fresh(11));chan=rgView=0;ui(true);return}doc.list[doc.k]={...startingLayer(L().t),src:L().src};tab=0;ui(true)}
+$('add').onclick=()=>add(startingLayer(L().t===10?6:L().t));$('dup').onclick=()=>add(clone(L()))
 $('del').onclick=()=>{if(doc.list.length>1){mark();doc.list.splice(doc.k,1);doc.k=Math.max(0,doc.k-1);ui(true)}}
 for(let [id,j] of [['up',1],['down',-1]])$(id).onclick=()=>{if(doc.list[doc.k+j]){mark();let p=L();doc.list.splice(doc.k,1);doc.k+=j;doc.list.splice(doc.k,0,p);ui()}}
 for(let i=0;i<=2;i++)$('t'+i).onclick=()=>{tab=i;batch='';panel(true)}
@@ -2269,7 +2570,7 @@ function rgShow(){
  if(active)Array.from($('rgViews').children).forEach((b,i)=>b.classList.toggle('on',rgView===i))
 }
 doc.list[0]=fresh(11)
-if(location.hash==='#star'){doc.list[0]=fresh(6);L().a=starValues(starLooks[0][1])}else if(location.hash==='#lightning'){doc.list[0]=fresh(2);Object.assign(L().a,arcLooks[0][1])}else if(location.hash==='#halftone')doc.list[0]=fresh(0);else if(location.hash==='#crystal')doc.list[0]=fresh(1);else if(location.hash==='#real-smoke'){doc.list[0]=fresh(3);L().a[1]=0}else if(location.hash==='#smoke')doc.list[0]=fresh(3);else if(location.hash==='#rg')rgStart(L());else nLook(L(),0)
+if(location.hash==='#crack')doc.list[0]=startingLayer(9);else if(location.hash==='#star'){doc.list[0]=fresh(6);L().a=starValues(starLooks[0][1])}else if(location.hash==='#lightning'){doc.list[0]=fresh(2);Object.assign(L().a,arcLooks[0][1])}else if(location.hash==='#halftone')doc.list[0]=fresh(0);else if(location.hash==='#crystal')doc.list[0]=fresh(1);else if(location.hash==='#real-smoke'){doc.list[0]=fresh(3);L().a[1]=0}else if(location.hash==='#smoke')doc.list[0]=fresh(3);else if(location.hash==='#rg')rgStart(L());else nLook(L(),0)
 $('bg').value='black'
 
 function init(){
@@ -2408,6 +2709,8 @@ init()
 ;(()=>{
  const releases=[
  ['2026-12-25',[
+ ['新增','地裂 · 横向地裂','折面和棘刺均可切换横竖方向。棘刺主干可独立调弯折、转折数量、粗细变化和局部收窄，按 4:1、8:1 或对应竖版比例导出。底部仍导出方图。'],
+ ['优化','地裂 · 熔光震裂与环形碎岩','调整主干转折、分叉与环状交点。新增三个预设，裂缝遮罩可调辉光和光晕范围。保留原放射裂纹、龟裂网。'],
  ['优化','闪电 · 沿线收尖','新建闪电默认沿走向收细再断开，分叉随主干一起消退。可调断口密度和收尖长度。旧工程保留原噪波，也可手动切换。'],
  ['新增','闪电 · 卡通雷霆与飘带电弧','卡通雷霆突出尖刺和转折，飘带电弧沿曲线分离再汇合。可调转折增粗、轮廓偏侧、局部收束和分叉偏斜。'],
  ['修复','闪电 · 参数面板','恢复路径模式、分叉回接和辉光等控件。新风格可用「重置本模块」恢复对应预设。'],
@@ -2470,7 +2773,7 @@ init()
  ['2026-12-18',[['新增','噪波生成器','可从水纹、焦散等预设开始制作，导出循环序列帧图集。']]]
  ]
  const box=document.getElementById('fxNews'), list=document.getElementById('newsList')
- const buttons=document.querySelectorAll('.fxNewsBtn'),key='fxStudio.news.seen',version='2026-12-25.3'
+ const buttons=document.querySelectorAll('.fxNewsBtn'),key='fxStudio.news.seen',version='2026-12-25.9'
  function badge(){let fresh=true;try{fresh=localStorage.getItem(key)!==version}catch{}
  buttons.forEach(b=>{b.classList.toggle('fresh',fresh);b.setAttribute('aria-label',fresh?'更新日志，有新内容':'更新日志')})}
  function node(parent,tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n}
